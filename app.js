@@ -126,7 +126,18 @@ function construirPanel(M) {
       return '<tr><td><span class="chip" style="background:' + CLASES[r.clase_cv][1] + '"></span>' + CLASES[r.clase_cv][0] + '</td><td>' +
              r.pct_area + '</td><td><b>' + r.pct_ench + '</b></td></tr>';
     }).join('') + '</table>' +
-    '<p class="nota">Como referencia, el índice de peligro por inundación del Atlas de Riesgos (por AGEB) obtiene un AUC de 0.58 con los mismos reportes, porque clasifica más de la mitad de los AGEB como «Muy alto».</p>';
+    '<h3 class="h3">Métricas en validación espacial</h3>' +
+    '<p class="nota">Solo el ' + (M.prevalencia * 100).toFixed(1) + ' % de las celdas tiene reportes (clases desbalanceadas), por eso además del AUC se reportan PR-AUC, precisión, exhaustividad (recall) y F1.</p>' +
+    '<table class="efic"><tr><th>Métrica</th><th>IA</th><th>Atlas oficial</th><th>Azar</th></tr>' +
+    '<tr><td>AUC-ROC</td><td><b>' + M.auc_cv_espacial.toFixed(2) + '</b></td><td>' + M.auc_atlas.toFixed(2) + '</td><td>0.50</td></tr>' +
+    '<tr><td>PR-AUC</td><td><b>' + M.pr_auc.toFixed(3) + '</b></td><td>' + M.pr_auc_atlas.toFixed(3) + '</td><td>' + M.prevalencia.toFixed(3) + '</td></tr></table>' +
+    '<table class="efic"><tr><th>Si se marca como «riesgo»…</th><th>Precisión</th><th>Recall</th><th>F1</th></tr>' +
+    Object.keys(M.umbrales).map(function (k) {
+      var u = M.umbrales[k];
+      return '<tr><td>' + k + (u.pct_area ? ' (' + u.pct_area + ' % del área)' : '') + '</td><td>' + u.precision.toFixed(2) + '</td><td>' + u.recall.toFixed(2) + '</td><td><b>' + u.f1.toFixed(2) + '</b></td></tr>';
+    }).join('') + '</table>' +
+    '<p class="nota">Lectura: la PR-AUC del modelo es ' + (M.pr_auc / M.prevalencia).toFixed(1) + ' veces la del azar. Marcando solo el 25 % de la ciudad se detecta el ' + Math.round(M.umbrales['Media o superior (25 % del área)'].recall * 100) +
+    ' % de las celdas con reportes. La precisión es baja porque muchos lugares susceptibles no tuvieron reporte en 2016–2018, lo cual no significa que no se encharquen. El índice del Atlas (por AGEB) marca más de la mitad de los AGEB como «Muy alto», por eso distingue poco.</p>';
 }
 
 // ---------- Ventana de una celda: probabilidad, factores y lluvia ----------
@@ -135,10 +146,10 @@ function nivel(v, p, inverso) {          // compara contra los percentiles de la
   var alto = inverso ? v <= p[1] : v >= p[3], bajo = inverso ? v >= p[3] : v <= p[1];
   return alto ? ' <span class="sube">▲ favorece</span>' : (bajo ? ' <span class="baja">▼ reduce</span>' : '');
 }
-function abrirCelda(p, latlng) {
+function abrirCelda(p, latlng, lugar) {
   var P = M.percentiles, cl = CLASES[p.c];
   var zonas = { 1: 'I · Lomas', 2: 'II · Transición', 3: 'III · Lacustre' };
-  var html = '<div class="popup"><h3>Susceptibilidad: <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
+  var html = '<div class="popup">' + (lugar ? '<div class="lugar">📍 ' + lugar + '</div>' : '') + '<h3>Susceptibilidad: <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
     'Probabilidad estimada por la IA: <b>' + p.p + ' %</b><br>' + (p.a || '') +
     (p.n ? '<br><b>' + p.n + '</b> encharcamiento(s) reportado(s) en esta celda (2016–2018)' : '') +
     '<table>' +
@@ -170,12 +181,14 @@ function lluviaNASA(ll) {
              '<text x="' + (i * bw + bw / 2) + '" y="' + (h - 2) + '" font-size="9" text-anchor="middle" fill="#555">' + 'EFMAMJJASOND'[i] + '</text>';
     }).join('');
     var el = document.getElementById('lluvia');
-    if (el) el.innerHTML = '<b>Lluvia mensual promedio (NASA POWER):</b> ' + Math.round(mm.reduce(function (a, b) { return a + b; }, 0)) + ' mm/año' +
+    var rango = (j.header && j.header.range) ? (j.header.range.match(/(\d{4})\D+(\d{4})/) || []).slice(1).join('–') : '';
+    if (el) el.innerHTML = '<b>Lluvia mensual promedio (NASA POWER' + (rango ? ', ' + rango : '') + '):</b> ' + Math.round(mm.reduce(function (a, b) { return a + b; }, 0)) + ' mm/año' +
       '<svg width="' + w + '" height="' + h + '">' + barras + '</svg>';
   }).catch(function () { var el = document.getElementById('lluvia'); if (el) el.textContent = 'No se pudo consultar NASA POWER.'; });
 }
 
 // ---------- Buscador de lugares (Nominatim / OpenStreetMap) ----------
+var marcaBusqueda = null;
 document.getElementById('buscador').addEventListener('submit', function (e) {
   e.preventDefault();
   var q = document.getElementById('q').value.trim();
@@ -184,8 +197,95 @@ document.getElementById('buscador').addEventListener('submit', function (e) {
     .then(function (r) { return r.json(); })
     .then(function (res) {
       if (!res.length) { alert('No encontré ese lugar dentro de la CDMX.'); return; }
-      var ll = L.latLng(+res[0].lat, +res[0].lon);
-      map.flyTo(ll, 15);
-      L.popup().setLatLng(ll).setContent('<b>' + res[0].display_name.split(',').slice(0, 3).join(',') + '</b><br>Da clic en las celdas de colores para ver su susceptibilidad.').openOn(map);
+      var ll = L.latLng(+res[0].lat, +res[0].lon), lugar = res[0].display_name.split(',').slice(0, 2).join(',');
+      var celda = null;
+      capaIA.eachLayer(function (l) { if (!celda && l.getBounds().contains(ll)) celda = l; });
+      if (!celda) {          // si cae justo fuera, toma la celda más cercana a menos de 300 m
+        var dmin = 300;
+        capaIA.eachLayer(function (l) { var d = l.getBounds().getCenter().distanceTo(ll); if (d < dmin) { dmin = d; celda = l; } });
+      }
+      if (!map.hasLayer(capaIA)) map.addLayer(capaIA);
+      if (marcaBusqueda) map.removeLayer(marcaBusqueda);
+      marcaBusqueda = L.circleMarker(ll, { radius: 7, color: '#e4572e', weight: 3, fill: false }).addTo(map);
+      map.flyTo(ll, 16, { duration: 1.2 });
+      map.once('moveend', function () {
+        if (celda) abrirCelda(celda.feature.properties, ll, lugar);
+        else L.popup().setLatLng(ll).setContent('<b>' + lugar + '</b><br>Este punto está fuera de la zona urbana analizada (suelo de conservación o fuera de la CDMX).').openOn(map);
+      });
     });
+});
+
+// =====================================================================
+// Modo presentación: recorrido guiado de 6 pasos (para exponer en 5 min)
+// =====================================================================
+var PASOS = [
+  { t: '1 · El problema', txt: 'Cada temporada de lluvias la CDMX reporta cientos de encharcamientos. Cada punto es un reporte real del Atlas de Riesgos (2016–2018). La pregunta: ¿podemos anticipar dónde ocurrirán?',
+    capas: ['ench'], vista: 'ciudad' },
+  { t: '2 · Los datos', txt: 'Para cada celda de 200 m reuní 16 variables: relieve (altitud, pendiente, altura sobre el drenaje), agua (ríos, lluvia), suelo (zona lacustre, hundimientos) y ciudad (avenidas y pasos a desnivel).',
+    capas: ['rios', 'desn', 'ench'], vista: [19.40, -99.11, 13] },
+  { t: '3 · La IA', txt: 'Un Random Forest aprendió qué combinación de variables tienen las celdas con encharcamientos. Lo validé en zonas que no vio: AUC 0.74. El 60 % de los encharcamientos cae en el 25 % de la ciudad que marca como media a muy alta.',
+    capas: ['ia'], vista: 'ciudad' },
+  { t: '4 · Comparación oficial', txt: 'El Atlas de Riesgos clasifica más de la mitad de los AGEB como peligro «Muy alto», por lo que distingue poco (AUC 0.58). El modelo de IA prioriza mejor dónde actuar.',
+    capas: ['atlas'], vista: 'ciudad' },
+  { t: '5 · Un caso: Iztacalco', txt: 'Zona lacustre, plana y con avenidas primarias: la IA la marca como «Muy alta» y efectivamente tiene 8 reportes. Al dar clic se explica por qué y se consulta la lluvia en vivo de NASA POWER.',
+    capas: ['ia', 'ench'], vista: [19.4088, -99.0976, 15], celda: [19.4088, -99.0976] },
+  { t: '6 · Conclusión', txt: 'Un web map con IA permite priorizar drenaje y protección civil. Limitaciones: reportes con sesgo y datos 2016–2018. Siguiente paso: aplicar el mismo método a una cuenca (mi tesis).',
+    capas: ['ia', 'ench'], vista: 'ciudad' }
+];
+var pasoActual = -1;
+var tour = L.control({ position: 'bottomleft' });
+tour.onAdd = function () {
+  var d = L.DomUtil.create('div', 'tour');
+  d.innerHTML = '<button id="tourBtn" class="btn primario">▶ Modo presentación</button>' +
+    '<div id="tourCaja" style="display:none"><div id="tourTit"></div><p id="tourTxt"></p>' +
+    '<div class="tour-nav"><button class="btn" id="tourPrev">◀</button><span id="tourNum"></span>' +
+    '<button class="btn primario" id="tourNext">▶</button><button class="btn" id="tourFin" title="Salir">✕</button></div></div>';
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  return d;
+};
+tour.addTo(map);
+
+function capasPaso(lista) {
+  var todas = { ia: capaIA, ench: capaEnch, atlas: capaAtlas, rios: capaRios, desn: capaDesn };
+  Object.keys(todas).forEach(function (k) {
+    if (!todas[k]) return;
+    if (lista.indexOf(k) >= 0) { if (!map.hasLayer(todas[k])) map.addLayer(todas[k]); }
+    else if (map.hasLayer(todas[k])) map.removeLayer(todas[k]);
+  });
+  if (capaEnch && map.hasLayer(capaEnch)) capaEnch.bringToFront();
+}
+function irPaso(i) {
+  if (!capaIA) return;
+  pasoActual = Math.max(0, Math.min(PASOS.length - 1, i));
+  var p = PASOS[pasoActual];
+  map.closePopup();
+  capasPaso(p.capas);
+  if (p.vista === 'ciudad') map.flyToBounds(capaIA.getBounds(), { duration: 1.2 });
+  else map.flyTo([p.vista[0], p.vista[1]], p.vista[2], { duration: 1.5 });
+  document.getElementById('tourTit').textContent = p.t;
+  document.getElementById('tourTxt').textContent = p.txt;
+  document.getElementById('tourNum').textContent = (pasoActual + 1) + ' / ' + PASOS.length;
+  if (p.celda) setTimeout(function () {
+    var ll = L.latLng(p.celda), hit = null;
+    capaIA.eachLayer(function (l) { if (!hit && l.getBounds().contains(ll)) hit = l; });
+    if (hit) abrirCelda(hit.feature.properties, hit.getBounds().getCenter());
+  }, 1800);
+}
+document.getElementById('tourBtn').onclick = function () {
+  document.getElementById('tourBtn').style.display = 'none';
+  document.getElementById('tourCaja').style.display = 'block';
+  irPaso(0);
+};
+document.getElementById('tourNext').onclick = function () { irPaso(pasoActual + 1); };
+document.getElementById('tourPrev').onclick = function () { irPaso(pasoActual - 1); };
+document.getElementById('tourFin').onclick = function () {
+  pasoActual = -1;
+  document.getElementById('tourCaja').style.display = 'none';
+  document.getElementById('tourBtn').style.display = 'inline-block';
+  capasPaso(['ia', 'ench']); map.closePopup();
+};
+document.addEventListener('keydown', function (e) {
+  if (pasoActual < 0 || document.activeElement.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') irPaso(pasoActual + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') irPaso(pasoActual - 1);
 });

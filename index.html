@@ -27,7 +27,7 @@
         <input id="q" type="text" placeholder="Ej. Pantitlán, Iztacalco" autocomplete="off">
         <button class="btn primario" type="submit">Buscar</button>
       </form>
-      <p class="nota">Después da clic sobre el mapa para ver la susceptibilidad del lugar y por qué.</p>
+      <p class="nota">El mapa te lleva al lugar y te muestra de inmediato su susceptibilidad y por qué. También puedes dar clic en cualquier celda.</p>
     </section>
 
     <section>
@@ -53,12 +53,21 @@
     </section>
 
     <section class="creditos">
+      <h2>Notas técnicas</h2>
+      <ul>
+        <li><b>Sistemas de referencia (CRS):</b> las capas del Atlas vienen en ITRF2008 época 2010.0 (EPSG:6365). Todo el análisis (malla de 200 m, distancias, relieve e hidrología) se hizo en UTM zona 14N, WGS84 (EPSG:32614), para medir en metros. Las capas del visor están en coordenadas geográficas WGS84 (EPSG:4326) y Leaflet las muestra en Web Mercator (EPSG:3857).</li>
+        <li><b>Periodos de los datos:</b> los encharcamientos (lo que aprende la IA) son reportes de 2016 a 2018. La lluvia de temporada usada como variable viene de las normales climatológicas 1981–2010 del Atlas, es decir, un promedio de largo plazo que describe el clima típico de cada zona y no la lluvia de esos años. La gráfica de NASA POWER es la climatología mensual 2001–2025 (reanálisis MERRA-2), consultada en vivo al dar clic: sirve como contexto actual de lluvia en el punto y no se usó para entrenar el modelo.</li>
+        <li><b>Validación:</b> la ciudad se dividió en bloques de 3 km asignados a 5 grupos. El modelo se entrenó con 4 grupos y se evaluó en el que no vio, de modo que las métricas reflejan su desempeño en zonas nuevas.</li>
+      </ul>
+    </section>
+
+    <section class="creditos">
       <h2>Datos y herramientas</h2>
       <ul>
         <li>Encharcamientos 2016–2018, zonificación geotécnica, hundimientos, ríos, cuerpos de agua, lluvia (normales 1981–2010) y peligro por AGEB: <a href="https://www.atlas.cdmx.gob.mx/datosabiertos.html" target="_blank">Atlas de Riesgos CDMX – Datos abiertos</a>.</li>
         <li>Relieve: modelo digital de elevación Terrain Tiles (AWS / Mapzen), remuestreado a 30 m.</li>
         <li>Vialidades primarias y pasos a desnivel: © colaboradores de OpenStreetMap.</li>
-        <li>Lluvia en el punto: <a href="https://power.larc.nasa.gov" target="_blank">NASA POWER</a> (consulta en vivo).</li>
+        <li>Lluvia en el punto: climatología mensual 2001–2025 de <a href="https://power.larc.nasa.gov" target="_blank">NASA POWER</a> (MERRA-2), consultada en vivo.</li>
         <li>Procesamiento: Python (pysheds, GeoPandas, scikit-learn). Visor: Leaflet 1.9.4.</li>
       </ul>
       <p class="nota">Aviso: es un ejercicio académico. Los reportes ciudadanos tienen sesgos y el mapa no sustituye al Atlas de Riesgos oficial.</p>
