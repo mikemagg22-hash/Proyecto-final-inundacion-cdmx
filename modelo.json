@@ -1,0 +1,134 @@
+{
+ "celdas": 15918,
+ "tam_celda_m": 200,
+ "encharcamientos": 1112,
+ "celdas_con_ench": 779,
+ "auc_cv_espacial": 0.742,
+ "auc_bloques": [
+  0.762,
+  0.76,
+  0.794,
+  0.707,
+  0.727
+ ],
+ "importancia": {
+  "dens_vial": 0.0872,
+  "tpi": 0.0457,
+  "dens_pob": 0.0437,
+  "dist_via": 0.0317,
+  "pend": 0.0295,
+  "elev": 0.0293,
+  "dist_desnivel": 0.0259,
+  "hand": 0.0244,
+  "dist_rio": 0.0209,
+  "lluvia_temp": 0.0189,
+  "dist_agua": 0.0181,
+  "depresion": 0.0181,
+  "twi": 0.0153,
+  "logacc": 0.0144,
+  "hundimiento": 0.0043,
+  "zona_geo": 0.001
+ },
+ "tabla_cv": [
+  {
+   "clase_cv": 1,
+   "celdas": 7959,
+   "ench": 158,
+   "pct_area": 50.0,
+   "pct_ench": 14.2
+  },
+  {
+   "clase_cv": 2,
+   "celdas": 3979,
+   "ench": 282,
+   "pct_area": 25.0,
+   "pct_ench": 25.4
+  },
+  {
+   "clase_cv": 3,
+   "celdas": 2388,
+   "ench": 296,
+   "pct_area": 15.0,
+   "pct_ench": 26.6
+  },
+  {
+   "clase_cv": 4,
+   "celdas": 1114,
+   "ench": 208,
+   "pct_area": 7.0,
+   "pct_ench": 18.7
+  },
+  {
+   "clase_cv": 5,
+   "celdas": 478,
+   "ench": 168,
+   "pct_area": 3.0,
+   "pct_ench": 15.1
+  }
+ ],
+ "spearman_atlas": 0.218,
+ "cortes_prob": [
+  0.263,
+  0.4281,
+  0.5735,
+  0.733
+ ],
+ "percentiles": {
+  "elev": [
+   2236.62,
+   2239.57,
+   2248.31,
+   2306.72,
+   2478.04
+  ],
+  "hand": [
+   0.0,
+   0.0,
+   0.0,
+   2.54,
+   20.9
+  ],
+  "pend": [
+   1.7,
+   2.12,
+   2.8,
+   4.6,
+   8.73
+  ],
+  "dist_via": [
+   19.48,
+   70.09,
+   183.5,
+   393.51,
+   769.99
+  ],
+  "dist_desnivel": [
+   592.78,
+   1138.11,
+   2127.26,
+   4082.45,
+   6687.2
+  ],
+  "dist_rio": [
+   89.14,
+   239.41,
+   733.31,
+   1790.2,
+   3109.15
+  ],
+  "lluvia_temp": [
+   541.0,
+   590.0,
+   631.0,
+   700.0,
+   730.0
+  ],
+  "tpi": [
+   -5.98,
+   -1.69,
+   -0.29,
+   0.97,
+   4.25
+  ]
+ }
+}

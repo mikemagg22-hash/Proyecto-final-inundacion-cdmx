@@ -1,0 +1,70 @@
+:root { --azul: #0b3954; --azul2: #087e8b; --tinta: #1f2933; --gris: #5f6b76; --fondo: #f6f8fa; --ancho: 400px; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: var(--tinta); }
+#app { display: flex; height: 100%; }
+#panel { width: var(--ancho); height: 100%; overflow-y: auto; background: var(--fondo); border-right: 1px solid #d9dee3; }
+#mapa { flex: 1; height: 100%; }
+
+header { background: linear-gradient(160deg, var(--azul), var(--azul2)); color: #fff; padding: 22px 22px 18px; }
+header h1 { margin: 6px 0 6px; font-size: 25px; line-height: 1.15; }
+.kicker { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; opacity: .85; }
+.sub { margin: 0 0 10px; font-size: 15px; opacity: .95; }
+.autor { margin: 0; font-size: 12px; opacity: .85; }
+
+section { padding: 14px 20px 6px; border-bottom: 1px solid #e3e7eb; }
+section h2 { font-size: 15px; margin: 4px 0 8px; color: var(--azul); }
+.nota { font-size: 12px; color: var(--gris); margin: 6px 0 8px; }
+.pasos { padding-left: 18px; margin: 0 0 8px; font-size: 13px; line-height: 1.45; }
+.pasos li { margin-bottom: 6px; }
+
+.cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 20px; }
+.cifra { background: #fff; border: 1px solid #e3e7eb; border-radius: 8px; padding: 8px 10px; }
+.cifra b { display: block; font-size: 21px; color: var(--azul); }
+.cifra span { font-size: 11.5px; color: var(--gris); }
+.cifra.destacada { grid-column: span 2; background: #fff8e6; border-color: #f2c14e; }
+.cifra.destacada b { color: #b26b00; }
+
+#buscador { display: flex; gap: 6px; }
+#buscador input { flex: 1; padding: 8px 10px; border: 1px solid #c9d1d9; border-radius: 6px; font-size: 13px; }
+.btn { font-size: 13px; padding: 7px 12px; border-radius: 6px; border: 1px solid #c9d1d9; background: #fff; cursor: pointer; }
+.btn.primario { background: var(--azul2); border-color: var(--azul2); color: #fff; font-weight: 600; }
+.btn.primario:hover { background: #066a75; }
+
+.barra { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 3px 0; }
+.barra .nom { width: 150px; text-align: right; color: var(--tinta); }
+.barra .bar { height: 12px; background: var(--azul2); border-radius: 3px; }
+.barra .val { color: var(--gris); font-size: 11px; }
+.barra.grupo-ciudad .bar { background: #8d6cab; }
+.barra.grupo-relieve .bar { background: #087e8b; }
+.barra.grupo-agua .bar { background: #3c91e6; }
+.barra.grupo-suelo .bar { background: #a2672e; }
+
+table.efic { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+table.efic th, table.efic td { padding: 4px 6px; border-bottom: 1px solid #e3e7eb; text-align: right; }
+table.efic th:first-child, table.efic td:first-child { text-align: left; }
+.chip { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.2); }
+.creditos ul { font-size: 12px; padding-left: 16px; color: var(--gris); line-height: 1.45; }
+.creditos a { color: var(--azul2); }
+
+/* Controles del mapa */
+.leyenda { background: #fff; padding: 8px 10px; border-radius: 6px; box-shadow: 0 1px 5px rgba(0,0,0,.35); font-size: 12px; line-height: 18px; }
+.leyenda h4 { margin: 0 0 4px; font-size: 13px; }
+.leyenda i { display: inline-block; width: 14px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
+.leyenda .pt { width: 9px; height: 9px; border-radius: 50%; background: #111; border: 1px solid #fff; margin: 0 8px 0 3px; }
+.leyenda .ln { width: 18px; height: 0; border: 0; border-top: 3px solid #3c91e6; }
+.leyenda .ln.des { border-top: 4px solid #e4572e; }
+.popup h3 { margin: 0 0 4px; font-size: 15px; }
+.popup .clase { display: inline-block; padding: 2px 8px; border-radius: 10px; color: #fff; font-weight: 600; font-size: 12px; }
+.popup table { border-collapse: collapse; margin: 6px 0; font-size: 12px; }
+.popup td { padding: 2px 6px; border-bottom: 1px solid #eee; }
+.popup .sube { color: #c0392b; font-weight: 600; }
+.popup .baja { color: #2e7d32; }
+.popup .lluvia svg { display: block; margin-top: 4px; }
+.leaflet-popup-content { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; }
+.cargando { position: absolute; z-index: 2000; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; padding: 12px 18px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.3); font-size: 14px; }
+
+@media (max-width: 820px) {
+  #app { flex-direction: column-reverse; }
+  #panel { width: 100%; height: 50%; }
+  #mapa { height: 50%; flex: none; }
+}

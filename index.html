@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Dónde se encharca la CDMX? · Susceptibilidad a inundación pluvial con IA</title>
+<meta name="description" content="Mapa web en Leaflet de susceptibilidad a encharcamientos e inundación pluvial en la Ciudad de México, calculado con un modelo de inteligencia artificial (Random Forest).">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <p class="kicker">Proyecto final · Web Mapping 2026 · MIIGAiK</p>
+      <h1>¿Dónde se encharca la Ciudad de México?</h1>
+      <p class="sub">Susceptibilidad a inundación pluvial estimada con inteligencia artificial</p>
+      <p class="autor">Miguel Ángel González García · Ing. Topográfica y Fotogramétrica · ESIA Ticomán, IPN</p>
+    </header>
+
+    <section class="cifras" id="cifras"></section>
+
+    <section>
+      <h2>Busca tu colonia o calle</h2>
+      <form id="buscador">
+        <input id="q" type="text" placeholder="Ej. Pantitlán, Iztacalco" autocomplete="off">
+        <button class="btn primario" type="submit">Buscar</button>
+      </form>
+      <p class="nota">Después da clic sobre el mapa para ver la susceptibilidad del lugar y por qué.</p>
+    </section>
+
+    <section>
+      <h2>¿Cómo funciona la IA?</h2>
+      <ol class="pasos">
+        <li><b>Malla de análisis.</b> Dividí la zona urbana de la CDMX en celdas de 200 × 200 m.</li>
+        <li><b>16 variables por celda</b>: relieve (altitud, pendiente, posición topográfica, altura sobre el drenaje <i>HAND</i>, depresiones, índice de humedad), agua (distancia a ríos y cuerpos de agua, lluvia de temporada), suelo (zona geotécnica, hundimientos) y ciudad (vialidades primarias, pasos a desnivel, población).</li>
+        <li><b>Entrenamiento.</b> Un modelo <i>Random Forest</i> (500 árboles) aprendió a distinguir las celdas con encharcamientos reportados entre 2016 y 2018.</li>
+        <li><b>Validación espacial.</b> Se probó en zonas de la ciudad que el modelo no vio (bloques de 3 km).</li>
+        <li><b>Mapa final.</b> Se calcula la probabilidad en toda la ciudad y se agrupa en 5 clases.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>¿Qué pesa más?</h2>
+      <p class="nota">Importancia de cada variable (cuánto empeora el modelo si se revuelve esa variable).</p>
+      <div id="importancia"></div>
+    </section>
+
+    <section>
+      <h2>¿Qué tan bien funciona?</h2>
+      <div id="desempeno"></div>
+    </section>
+
+    <section class="creditos">
+      <h2>Datos y herramientas</h2>
+      <ul>
+        <li>Encharcamientos 2016–2018, zonificación geotécnica, hundimientos, ríos, cuerpos de agua, lluvia (normales 1981–2010) y peligro por AGEB: <a href="https://www.atlas.cdmx.gob.mx/datosabiertos.html" target="_blank">Atlas de Riesgos CDMX – Datos abiertos</a>.</li>
+        <li>Relieve: modelo digital de elevación Terrain Tiles (AWS / Mapzen), remuestreado a 30 m.</li>
+        <li>Vialidades primarias y pasos a desnivel: © colaboradores de OpenStreetMap.</li>
+        <li>Lluvia en el punto: <a href="https://power.larc.nasa.gov" target="_blank">NASA POWER</a> (consulta en vivo).</li>
+        <li>Procesamiento: Python (pysheds, GeoPandas, scikit-learn). Visor: Leaflet 1.9.4.</li>
+      </ul>
+      <p class="nota">Aviso: es un ejercicio académico. Los reportes ciudadanos tienen sesgos y el mapa no sustituye al Atlas de Riesgos oficial.</p>
+    </section>
+  </aside>
+  <main id="mapa"></main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
