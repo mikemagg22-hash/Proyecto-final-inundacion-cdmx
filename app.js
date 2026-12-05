@@ -61,7 +61,7 @@ Promise.all([
   var colAnio = { 2016: '#111', 2017: '#555', 2018: '#999' };
   capaEnch = L.geoJSON(d[2], {
     pointToLayer: function (f, ll) {
-      return L.circleMarker(ll, { radius: 3.5, color: '#fff', weight: 1, fillColor: colAnio[f.properties.anio] || '#000', fillOpacity: 0.95 });
+      return L.circleMarker(ll, { radius: 2.6, color: '#fff', weight: 0.6, fillColor: colAnio[f.properties.anio] || '#000', fillOpacity: 0.8 });
     },
     onEachFeature: function (f, l) {
       var p = f.properties;
@@ -75,7 +75,7 @@ Promise.all([
     { 'Susceptibilidad (modelo de IA)': capaIA, 'Encharcamientos 2016–2018': capaEnch,
       'Atlas de Riesgos: peligro por inundación (AGEB)': capaAtlas, 'Ríos y canales': capaRios,
       'Pasos a desnivel (OSM)': capaDesn },
-    { collapsed: false }
+    { collapsed: true }
   ).addTo(map);
   map.fitBounds(capaIA.getBounds());
   aviso.remove();
