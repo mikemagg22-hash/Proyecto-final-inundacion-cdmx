@@ -25,6 +25,10 @@ function crearMapa(id, centro, zoom) {
   var map = L.map(id, { preferCanvas: true }).setView(centro || [19.39, -99.13], zoom || 11);
   L.control.scale({ imperial: false }).addTo(map);
   controlPantallaCompleta(map);
+  controlMedicion(map);
+  // La etiqueta del mapa se oculta mientras hay una ventana emergente abierta
+  map.on('popupopen', function () { var e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = 'none'; });
+  map.on('popupclose', function () { var e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = ''; });
   return map;
 }
 
@@ -190,4 +194,42 @@ function celdaEn(capa, ll) {
   capa.eachLayer(function (l) { if (!hit && l.getBounds().contains(ll)) hit = l; });
   if (!hit) { var dmin = 300; capa.eachLayer(function (l) { var d = l.getBounds().getCenter().distanceTo(ll); if (d < dmin) { dmin = d; hit = l; } }); }
   return hit;
+}
+
+// ---------- Herramienta de medición de distancias ----------
+function controlMedicion(map) {
+  var activo = false, puntos = [], linea = null, marcas = L.layerGroup().addTo(map), etiqueta = null, boton;
+  function formato(m) { return m >= 1000 ? (m / 1000).toFixed(2) + ' km' : Math.round(m) + ' m'; }
+  function limpiar() { puntos = []; marcas.clearLayers(); linea = null; etiqueta = null; }
+  function alClic(e) {
+    puntos.push(e.latlng);
+    L.circleMarker(e.latlng, { radius: 4, color: '#e4572e', weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(marcas);
+    if (!linea) linea = L.polyline(puntos, { color: '#e4572e', weight: 3, dashArray: '6,6' }).addTo(marcas);
+    else linea.setLatLngs(puntos);
+    var total = 0;
+    for (var i = 1; i < puntos.length; i++) total += map.distance(puntos[i - 1], puntos[i]);
+    if (etiqueta) marcas.removeLayer(etiqueta);
+    etiqueta = L.marker(e.latlng, { opacity: 0, interactive: false }).bindTooltip('Distancia: ' + formato(total), { permanent: true, direction: 'right', className: 'tt-medida' }).addTo(marcas);
+  }
+  function alternar() {
+    activo = !activo;
+    boton.classList.toggle('activo', activo);
+    map.getContainer().style.cursor = activo ? 'crosshair' : '';
+    if (activo) {
+      limpiar(); map.closePopup();
+      map.on('click', alClic);          // mientras se mide, las capas no reciben clics (CSS .midiendo)
+      map.getContainer().classList.add('midiendo');
+    } else {
+      map.off('click', alClic); limpiar();
+      map.getContainer().classList.remove('midiendo');
+    }
+  }
+  var c = L.control({ position: 'topleft' });
+  c.onAdd = function () {
+    boton = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
+    boton.href = '#'; boton.title = 'Medir distancia (clic en el mapa para agregar puntos; clic de nuevo aquí para terminar)'; boton.innerHTML = '📏';
+    L.DomEvent.on(boton, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); alternar(); });
+    return boton;
+  };
+  c.addTo(map);
 }
