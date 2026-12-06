@@ -165,6 +165,7 @@ function htmlCelda(p, lugar) {
     '</table><div class="lluvia" id="lluvia">Consultando lluvia mensual en NASA POWER…</div></div>';
 }
 function abrirCelda(map, p, latlng, lugar) {
+  if (map.getContainer().classList.contains('midiendo')) return;   // en modo medición no se abren fichas
   L.popup({ maxWidth: 330 }).setLatLng(latlng).setContent(htmlCelda(p, lugar) + htmlAlcaldia(p.a)).openOn(map);
   lluviaNASA(latlng);
 }
@@ -211,16 +212,18 @@ function controlMedicion(map) {
     if (etiqueta) marcas.removeLayer(etiqueta);
     etiqueta = L.marker(e.latlng, { opacity: 0, interactive: false }).bindTooltip('Distancia: ' + formato(total), { permanent: true, direction: 'right', className: 'tt-medida' }).addTo(marcas);
   }
+  function cerrarPopup() { setTimeout(function () { map.closePopup(); }, 0); }
   function alternar() {
     activo = !activo;
     boton.classList.toggle('activo', activo);
     map.getContainer().style.cursor = activo ? 'crosshair' : '';
     if (activo) {
       limpiar(); map.closePopup();
-      map.on('click', alClic);          // mientras se mide, las capas no reciben clics (CSS .midiendo)
+      map.on('click', alClic);          // mientras se mide, no se abren ventanas emergentes
+      map.on('popupopen', cerrarPopup);
       map.getContainer().classList.add('midiendo');
     } else {
-      map.off('click', alClic); limpiar();
+      map.off('click', alClic); map.off('popupopen', cerrarPopup); limpiar();
       map.getContainer().classList.remove('midiendo');
     }
   }
