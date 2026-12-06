@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 · Factores y validación | ¿Dónde se encharca la CDMX?</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="menu">
+  <div class="marca">¿Dónde se encharca la CDMX?<small>Susceptibilidad a inundación pluvial con IA</small></div>
+  <nav>
+    <a href="index.html"><span class="n">1</span>Panorama general</a>
+    <a href="factores.html" class="activo"><span class="n">2</span>Factores y validación</a>
+    <a href="explorador.html"><span class="n">3</span>Explorador local</a>
+  </nav>
+</div>
+
+<div id="app">
+  <aside id="panel">
+    <header class="pag">
+      <p class="kicker">Página 2 de 3</p>
+      <h1>2 · ¿Por qué ahí? Factores de riesgo y validación del modelo</h1>
+      <p>Cómo se construyó la IA, qué variables pesan más y cómo se compara con el Atlas de Riesgos oficial.</p>
+    </header>
+
+    <section>
+      <h2>Mapas 2a y 2b · IA vs. Atlas oficial</h2>
+      <p>Los dos mapas están <b>sincronizados</b>: al mover o acercar uno, el otro lo sigue. A la izquierda, la susceptibilidad estimada por la IA con ríos y pasos a desnivel. A la derecha, el peligro por inundación del Atlas de Riesgos de la CDMX por AGEB. El Atlas marca más de la mitad de los AGEB como «Muy alto», mientras que la IA concentra el riesgo en zonas más específicas.</p>
+    </section>
+
+    <section>
+      <h2>¿Cómo funciona la IA?</h2>
+      <figure>
+        <img src="flujo_modelo.svg" alt="Diagrama del flujo de trabajo: fuentes de datos, preprocesamiento, malla, Random Forest, validación y mapa">
+        <figcaption>Figura 2. Flujo de trabajo del modelo. Elaboración propia.</figcaption>
+      </figure>
+      <p><b>16 variables por celda:</b> relieve (altitud, pendiente, posición topográfica, altura sobre el drenaje <i>HAND</i>, depresiones, índice de humedad TWI, acumulación de flujo), agua (distancia a ríos y cuerpos de agua, lluvia de temporada), suelo (zona geotécnica, hundimientos) y ciudad (densidad y distancia a vialidades primarias, pasos a desnivel, población).</p>
+      <p class="nota">Para que el mapa no premie solo a las zonas con más gente (que reportan más), al calcular el resultado final la densidad de población se fijó en su valor mediano.</p>
+      <figure>
+        <img src="variables.png" alt="Cuatro mapas pequeños: altitud, HAND, densidad de vialidades primarias y probabilidad de la IA">
+        <figcaption>Figura 3. Algunas de las variables que «ve» la IA en cada celda y la probabilidad resultante. Elaboración propia.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>¿Qué pesa más?</h2>
+      <p class="nota">Importancia por permutación: cuánto empeora el modelo (AUC) si se revuelve esa variable.</p>
+      <div id="importancia"></div>
+    </section>
+
+    <section>
+      <h2>¿Qué tan bien funciona?</h2>
+      <div id="metricas"></div>
+      <figure>
+        <img src="eficacia.png" alt="Gráfica de barras: porcentaje del área y de encharcamientos por clase de susceptibilidad">
+        <figcaption>Figura 4. Si la IA no supiera nada, cada clase tendría el mismo % de encharcamientos que de área. Las clases Media, Alta y Muy alta (25 % del área) reúnen el 60 % de los encharcamientos. Elaboración propia.</figcaption>
+      </figure>
+    </section>
+
+    <section class="creditos">
+      <h2>Notas técnicas</h2>
+      <ul>
+        <li><b>Sistemas de referencia (CRS):</b> las capas del Atlas vienen en ITRF2008 época 2010.0 (EPSG:6365). El análisis (malla, distancias, relieve e hidrología) se hizo en UTM zona 14N, WGS84 (EPSG:32614), para medir en metros. Las capas del visor están en WGS84 geográficas (EPSG:4326) y Leaflet las muestra en Web Mercator (EPSG:3857).</li>
+        <li><b>Periodos de los datos:</b> los encharcamientos (lo que aprende la IA) son reportes de 2016 a 2018. La lluvia de temporada usada como variable viene de las normales climatológicas 1981–2010 del Atlas (clima típico de largo plazo). La gráfica de NASA POWER del explorador es la climatología mensual 2001–2025 (MERRA-2), consultada en vivo como contexto. No se usó para entrenar el modelo.</li>
+        <li><b>Validación:</b> la ciudad se dividió en bloques de 3 km asignados a 5 grupos. El modelo se entrenó con 4 grupos y se evaluó en el que no vio.</li>
+      </ul>
+    </section>
+
+    <a class="siguiente" href="explorador.html">Siguiente: explora tu colonia →</a>
+  </aside>
+
+  <div class="mapas">
+    <main id="mapa2a" class="mapa"><div class="etiqueta-mapa">Mapa 2a · Modelo de IA + ríos y pasos a desnivel</div></main>
+    <main id="mapa2b" class="mapa"><div class="etiqueta-mapa">Mapa 2b · Atlas de Riesgos: peligro por AGEB</div></main>
+  </div>
+</div>
+
+<script src="comun.js"></script>
+<script src="pagina2.js"></script>
+</body>
+</html>

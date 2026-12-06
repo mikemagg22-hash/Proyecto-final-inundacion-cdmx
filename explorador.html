@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 · Explorador local | ¿Dónde se encharca la CDMX?</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="menu">
+  <div class="marca">¿Dónde se encharca la CDMX?<small>Susceptibilidad a inundación pluvial con IA</small></div>
+  <nav>
+    <a href="index.html"><span class="n">1</span>Panorama general</a>
+    <a href="factores.html"><span class="n">2</span>Factores y validación</a>
+    <a href="explorador.html" class="activo"><span class="n">3</span>Explorador local</a>
+  </nav>
+</div>
+
+<div id="app">
+  <aside id="panel">
+    <header class="pag">
+      <p class="kicker">Página 3 de 3</p>
+      <h1>3 · Explorador local: tu colonia y tu calle</h1>
+      <p>Busca un lugar, filtra por alcaldía o por clase, y consulta la susceptibilidad y la lluvia de cada celda de 200 m.</p>
+    </header>
+
+    <section>
+      <h2>Busca tu colonia o calle</h2>
+      <form class="buscar" id="buscador">
+        <input id="q" type="text" placeholder="Ej. Pantitlán, Iztacalco" autocomplete="off">
+        <button class="btn primario" type="submit">Buscar</button>
+      </form>
+      <p class="nota">El mapa te lleva al lugar y abre de inmediato su ficha: probabilidad, factores que la suben o bajan y lluvia mensual (NASA POWER). También puedes usar el botón ◎ del mapa para ir a tu ubicación.</p>
+    </section>
+
+    <section class="filtros">
+      <h2>Filtros</h2>
+      <div class="grupo"><b>Alcaldía</b>
+        <select id="fAlc"><option value="">Toda la ciudad</option></select>
+      </div>
+      <div class="grupo"><b>Clases de susceptibilidad visibles</b><div id="fClases"></div></div>
+      <div class="grupo"><b>Encharcamientos por año</b>
+        <label><input type="checkbox" class="fAnio" value="2016" checked> 2016</label>
+        <label><input type="checkbox" class="fAnio" value="2017" checked> 2017</label>
+        <label><input type="checkbox" class="fAnio" value="2018" checked> 2018</label>
+      </div>
+      <p class="contador" id="contador"></p>
+    </section>
+
+    <section>
+      <h2>Mapa 3 · Detalle local</h2>
+      <p>A esta escala se distinguen las calles: las celdas más oscuras siguen las avenidas, los pasos a desnivel y las partes bajas del antiguo lago. Los puntos son los encharcamientos reportados. Da clic en un punto para ver la fecha y la dirección.</p>
+      <p><b>Lugares para probar:</b><br>
+        <a href="#" class="ir" data-ll="19.4088,-99.0976,15">Iztacalco (8 reportes, «Muy alta»)</a> ·
+        <a href="#" class="ir" data-ll="19.4329,-99.1410,15">Centro, Eje Central</a> ·
+        <a href="#" class="ir" data-ll="19.3700,-99.0700,15">Iztapalapa centro</a>
+      </p>
+    </section>
+
+    <section>
+      <h2>¿Cuándo se encharca?</h2>
+      <figure>
+        <img src="temporada.png" alt="Gráfica de barras de encharcamientos por mes, con máximo en julio">
+        <figcaption>Figura 5. Encharcamientos reportados por mes (2016–2018, reportes con fecha). El 73 % ocurre de junio a septiembre, igual que el máximo de lluvia que muestra NASA POWER en cada celda. Elaboración propia con datos del Atlas de Riesgos.</figcaption>
+      </figure>
+    </section>
+
+    <section class="creditos">
+      <h2>Datos y herramientas</h2>
+      <ul>
+        <li>Encharcamientos 2016–2018, zonificación geotécnica, hundimientos, ríos, cuerpos de agua, lluvia (normales 1981–2010) y peligro por AGEB: <a href="https://www.atlas.cdmx.gob.mx/datosabiertos.html" target="_blank">Atlas de Riesgos CDMX – Datos abiertos</a>.</li>
+        <li>Relieve: Terrain Tiles (AWS / Mapzen), remuestreado a 30 m. Vialidades y pasos a desnivel: © colaboradores de OpenStreetMap.</li>
+        <li>Lluvia en el punto: climatología mensual 2001–2025 de <a href="https://power.larc.nasa.gov" target="_blank">NASA POWER</a> (MERRA-2), consultada en vivo. Buscador: Nominatim (OpenStreetMap).</li>
+        <li>Procesamiento: Python (pysheds, GeoPandas, scikit-learn). Visor: Leaflet 1.9.4, publicado en GitHub Pages.</li>
+      </ul>
+      <p class="nota">Aviso: es un ejercicio académico. Los reportes ciudadanos tienen sesgos y el mapa no sustituye al Atlas de Riesgos oficial.</p>
+    </section>
+
+    <a class="siguiente" href="index.html">← Volver al panorama general</a>
+  </aside>
+
+  <div class="mapas"><main id="mapa3" class="mapa"><div class="etiqueta-mapa">Mapa 3 · Explorador local (clic en una celda)</div></main></div>
+</div>
+
+<script src="comun.js"></script>
+<script src="pagina3.js"></script>
+</body>
+</html>
