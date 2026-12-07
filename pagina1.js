@@ -2,7 +2,7 @@
 var map = crearMapa('mapa1', [19.39, -99.13], 11);
 var base = mapasBase(); base['Gris claro (Esri)'].addTo(map);
 var av = aviso(map, 'Cargando mapa…');
-var LAGO = null, CAPAS = null;
+var LAGO = null, CAPAS = null, DATOS3D = null;
 
 Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON('alcaldias.geojson'), getJSON('encharcamientos.geojson'), getJSON('lago.geojson')])
 .then(function (d) {
@@ -18,6 +18,14 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   leyendaDinamica(map, capasLey);
   LAGO = controlLago(map, d[4], function (on) { if (on && !map.hasLayer(ench)) map.addLayer(ench); });
   capasLey.lago = LAGO.capa;
+  DATOS3D = { ia: d[1], lago: d[4], ench: d[3], alc: d[2] };
+  var c3 = L.control({ position: 'topleft' });
+  c3.onAdd = function () {
+    var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton'); a.href = '#'; a.title = 'Ver la cuenca en 3D'; a.innerHTML = '🏔';
+    L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); abrir3D(DATOS3D); });
+    return a;
+  };
+  c3.addTo(map);
   CAPAS = { ia: ia, alc: alc, ench: ench };
   map.fitBounds(ia.getBounds());
   av.remove();
@@ -60,7 +68,7 @@ var PASOS = [
     txt: '<b>Cuauhtémoc, Benito Juárez y Venustiano Carranza</b> juntan suelo lacustre plano, muchas avenidas y pasos a desnivel. Las celdas oscuras siguen las vialidades primarias: el agua corre por el asfalto y se junta en los bajos.',
     ir: function () { mostrar({ lago: 0, ench: true }); map.flyTo([19.415, -99.125], 13, { duration: 2.5 }); }, dur: 10000 },
   { tit: 'Una calle de Iztacalco',
-    txt: 'Esta celda tiene <b>86 %</b> de probabilidad y <b>8 encharcamientos</b> reportados. Está a 2 m de un canal, a 10 m de una avenida primaria y sobre suelo lacustre: todo suma. La ficha muestra también la lluvia mensual de NASA POWER.',
+    txt: 'Esta celda tiene <b>86 %</b> y <b>8 encharcamientos</b> reportados. La IA explica por qué: la <b>densidad de avenidas</b> le suma 27 puntos y estar a 10 m de una <b>vialidad primaria</b>, otros 12. No es una caja negra: cada celda trae su explicación.',
     ir: function () {
       mostrar({ lago: 0, ench: true }); var ll = L.latLng(19.4088, -99.0976);
       map.flyTo(ll, 16, { duration: 3 });
@@ -126,3 +134,14 @@ function pintarTarjetaPausa() {
 document.getElementById('btnRec').addEventListener('click', function (e) { e.stopPropagation(); iniciarRecorrido(); });
 document.getElementById('btnRec2').addEventListener('click', iniciarRecorrido);
 L.DomEvent.disableClickPropagation(document.getElementById('btnRec'));
+
+// Control con teclado para presentar: → siguiente, ← anterior, espacio pausa, Esc salir, R iniciar
+document.addEventListener('keydown', function (e) {
+  if (/INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
+  if (!REC.activo) { if (e.key === 'r' || e.key === 'R') { iniciarRecorrido(); e.preventDefault(); } return; }
+  var accion = { ArrowRight: 'sig', PageDown: 'sig', ArrowLeft: 'ant', PageUp: 'ant', ' ': 'pausa', Escape: 'salir' }[e.key];
+  if (!accion) return;
+  e.preventDefault();
+  var b = tarjeta.querySelector('[data-a="' + accion + '"]'); if (b) b.click();
+});
+document.getElementById('btn3d2').addEventListener('click', function () { if (DATOS3D) { if (REC.activo) salirRecorrido(); abrir3D(DATOS3D); } });

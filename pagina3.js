@@ -68,6 +68,7 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
 
   dibujar();
   av.remove();
+  abrirDesdeLink();
 }).catch(function (e) { av.textContent = 'No se pudieron cargar los datos: ' + e; });
 
 // Ir a un punto y abrir su ficha
@@ -184,3 +185,10 @@ function detenerTemporada() {
   document.getElementById('btnTemp').textContent = '▶ Ver la temporada de lluvias en el mapa';
 }
 document.getElementById('btnTemp').addEventListener('click', animarTemporada);
+
+// Si se abrió con un link compartido (#ll=lat,lng), ir a esa celda
+function abrirDesdeLink() {
+  var m = /ll=(-?[\d.]+),(-?[\d.]+)/.exec(location.hash);
+  if (m) irYMostrar(L.latLng(+m[1], +m[2]), 'Celda compartida', 16);
+}
+window.addEventListener('hashchange', abrirDesdeLink);

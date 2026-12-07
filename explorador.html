@@ -6,7 +6,7 @@
 <title>3 · Explorador local | ¿Dónde se encharca la CDMX?</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="menu">
@@ -69,6 +69,20 @@
       </figure>
     </section>
 
+    <section>
+      <h2>Descargar datos</h2>
+      <p class="nota">Datos abiertos del proyecto, listos para QGIS, ArcGIS o Excel (WGS84, EPSG:4326).</p>
+      <ul class="descargas">
+        <li><a href="celdas_susceptibilidad.csv" download>📊 Celdas con susceptibilidad y sus 3 factores principales (CSV, 15,471 filas)</a></li>
+        <li><a href="resumen_alcaldias.csv" download>📊 Resumen por alcaldía (CSV)</a></li>
+        <li><a href="susceptibilidad.geojson" download>🗺 Malla de susceptibilidad 200 m (GeoJSON)</a></li>
+        <li><a href="encharcamientos.geojson" download>📍 Encharcamientos 2016–2018 (GeoJSON)</a></li>
+        <li><a href="lago.geojson" download>🌊 Antigua zona lacustre, Zona III (GeoJSON)</a></li>
+        <li><a href="shap.json" download>🧠 Explicación de la IA por celda (SHAP, JSON)</a></li>
+      </ul>
+      <p class="nota">Cada ficha tiene además el botón <b>🔗 Copiar link de esta celda</b>, para compartir un punto exacto del mapa.</p>
+    </section>
+
     <section class="creditos">
       <h2>Datos y herramientas</h2>
       <ul>
@@ -86,7 +100,7 @@
   <div class="mapas"><main id="mapa3" class="mapa"><div class="etiqueta-mapa">Mapa 3 · Explorador local (clic en una celda)</div></main></div>
 </div>
 
-<script src="comun.js?v=3"></script>
-<script src="pagina3.js?v=3"></script>
+<script src="comun.js?v=4"></script>
+<script src="pagina3.js?v=4"></script>
 </body>
 </html>

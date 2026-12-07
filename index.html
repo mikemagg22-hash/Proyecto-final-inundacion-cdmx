@@ -7,7 +7,7 @@
 <meta name="description" content="Susceptibilidad a encharcamientos e inundación pluvial en la Ciudad de México estimada con inteligencia artificial (Random Forest). Proyecto final de Web Mapping.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="menu">
@@ -29,7 +29,8 @@
 
     <section>
       <button class="btn-panel" id="btnRec2">▶ Ver recorrido guiado (1 min)</button>
-      <p class="nota">El mapa cuenta la historia solo: del antiguo lago de la Cuenca de México hasta una calle que se encharca.</p>
+      <button class="btn-panel btn-3d" id="btn3d2">🏔 Ver la cuenca en 3D</button>
+      <p class="nota">El mapa cuenta la historia solo: del antiguo lago de la Cuenca de México hasta una calle que se encharca. Teclado: <b>R</b> inicia, <b>← →</b> cambian de paso, <b>espacio</b> pausa y <b>Esc</b> sale.</p>
     </section>
 
     <section>
@@ -67,7 +68,8 @@
   <div class="mapas"><main id="mapa1" class="mapa"><div class="etiqueta-mapa">Mapa 1 · Susceptibilidad a encharcamientos (IA) en la CDMX</div><button class="btn-recorrido" id="btnRec">▶ Ver recorrido</button></main></div>
 </div>
 
-<script src="comun.js?v=3"></script>
-<script src="pagina1.js?v=3"></script>
+<script src="comun.js?v=4"></script>
+<script src="vista3d.js?v=4"></script>
+<script src="pagina1.js?v=4"></script>
 </body>
 </html>

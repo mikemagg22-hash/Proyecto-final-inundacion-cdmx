@@ -151,3 +151,45 @@ path.pt-mes { animation: pulso 1.1s ease-out; }
 @keyframes pulso { 0% { stroke-width: 14; stroke-opacity: .9; } 100% { stroke-width: 1.5; stroke-opacity: 1; } }
 .lago-divisor.lleno .lago-asa, .lago-divisor.lleno::before { display: none; }
 .con-lago .btn-recorrido { display: none; }
+
+/* ---------- Ficha: IA explicable ---------- */
+.cascada { margin: 6px 0 4px; padding-top: 6px; border-top: 1px solid #eee; font-size: 12.5px; }
+.cascada .nota-c { display: block; font-size: 10.5px; color: #777; margin-bottom: 3px; }
+.popup .neutro { color: #999; }
+.leaflet-popup-content { max-height: 62vh; overflow-y: auto; }
+
+/* ---------- Vista 3D ---------- */
+#vista3d { display: none; position: fixed; top: var(--nav); left: 0; right: 0; bottom: 0; z-index: 2500; background: #0b1d26; }
+#vista3d:fullscreen { top: 0; }
+#mapa3d { position: absolute; inset: 0; }
+.btn-panel.btn-3d { background: var(--azul); color: #fff; }
+.btn-panel.btn-3d:hover { background: #134d6e; }
+.v3d-titulo { position: absolute; z-index: 5; top: 12px; left: 14px; background: rgba(11,57,84,.9); color: #fff; padding: 8px 14px; border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.35); }
+.v3d-titulo b { display: block; font-size: 17px; }
+.v3d-titulo span { font-size: 12px; opacity: .85; }
+.v3d-cerrar { position: absolute; z-index: 5; top: 12px; left: 50%; transform: translateX(-50%); border: 0; border-radius: 18px; padding: 8px 16px;
+              background: #fff; color: var(--azul); font-weight: 700; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.35); }
+.v3d-panel { position: absolute; z-index: 5; top: 84px; left: 14px; width: 230px; background: rgba(255,255,255,.96); border-radius: 10px; padding: 10px 12px;
+             box-shadow: 0 3px 12px rgba(0,0,0,.35); font-size: 12.5px; }
+.v3d-panel label { display: block; margin: 3px 0; cursor: pointer; }
+.v3d-panel p { font-size: 11px; color: var(--gris); margin: 8px 0 0; line-height: 1.35; }
+.v3d-vuelo { width: 100%; border: 0; border-radius: 8px; padding: 9px; margin-bottom: 6px; background: #f2c14e; color: var(--azul); font-weight: 800; font-size: 14px; cursor: pointer; }
+.v3d-vuelo:hover { background: #ffd36b; }
+.v3d-exa { margin: 6px 0 4px; }
+.v3d-exa input { width: 100%; }
+.v3d-ley { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px 6px; margin-top: 4px; font-size: 11.5px; }
+.v3d-ley i { display: inline-block; width: 12px; height: 10px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
+.v3d-texto { position: absolute; z-index: 5; left: 50%; bottom: 40px; transform: translateX(-50%); max-width: min(560px, 90%); background: rgba(11,57,84,.94); color: #fff;
+             padding: 12px 18px; border-radius: 12px; font-size: 15px; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,.4); transition: opacity .6s; pointer-events: none; }
+.v3d-texto b { color: #f2c14e; }
+.maplibregl-popup-content { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; }
+@media (max-width: 900px) { .v3d-panel { top: auto; bottom: 10px; width: 200px; } .v3d-titulo span { display: none; } .v3d-texto { bottom: auto; top: 70px; font-size: 13px; } }
+
+/* ---------- Compartir y descargas ---------- */
+.btn-compartir { display: block; width: 100%; margin: 6px 0 2px; padding: 6px; border: 1px solid var(--azul2); border-radius: 6px; background: #fff; color: var(--azul2); font-weight: 600; font-size: 12px; cursor: pointer; }
+.btn-compartir:hover { background: #eef8f9; }
+.btn-compartir.ok { background: #e8f5e9; border-color: #3a9a5b; color: #2e7d32; }
+ul.descargas { padding-left: 0; list-style: none; margin: 4px 0; }
+ul.descargas li { margin: 5px 0; font-size: 13px; }
+ul.descargas a { text-decoration: none; }
+ul.descargas a:hover { text-decoration: underline; }

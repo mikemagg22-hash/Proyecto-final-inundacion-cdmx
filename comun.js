@@ -34,6 +34,8 @@ function crearMapa(id, centro, zoom) {
 
 // ---------- Capas temáticas (fábricas) ----------
 function capaSusceptibilidad(data, onClick, filtro) {
+  if (data.features.length && data.features[0].properties._i == null) data.features.forEach(function (f, i) { f.properties._i = i; });
+  cargarShap();
   return L.geoJSON(data, {
     filter: filtro,
     style: function (f) { return { stroke: false, fillColor: CLASES[f.properties.c][1], fillOpacity: f.properties.c === 1 ? 0.35 : 0.75 }; },
@@ -142,33 +144,78 @@ function aviso(map, texto) {
 
 // ---------- Ficha de una celda (probabilidad, factores y lluvia NASA POWER) ----------
 var MODELO = null;
+// ---------- IA explicable: contribución real de cada variable (SHAP, calculado en Python) ----------
+var SHAP = null, _shapProm = null;
+var NOM_VAR = { elev: 'Altitud', pend: 'Pendiente', tpi: 'Posición en el relieve (TPI)', logacc: 'Acumulación de flujo', twi: 'Índice de humedad (TWI)',
+  hand: 'Altura sobre el drenaje', depresion: 'Depresión del terreno', dist_rio: 'Cercanía a río o canal', dist_agua: 'Cercanía a cuerpo de agua',
+  zona_geo: 'Zona geotécnica', lluvia_temp: 'Lluvia de temporada', hundimiento: 'Hundimiento del suelo', dist_via: 'Cercanía a vialidad primaria',
+  dens_vial: 'Densidad de avenidas', dist_desnivel: 'Cercanía a paso a desnivel' };
+function cargarShap() {
+  if (!_shapProm) _shapProm = getJSON('shap.json').then(function (j) { SHAP = j; return j; }).catch(function () { return null; });
+  return _shapProm;
+}
+function aportes(p) {   // {var: puntos porcentuales} de la celda
+  if (!SHAP || p._i == null || !SHAP.v[p._i]) return null;
+  var o = {}; SHAP.vars.forEach(function (k, j) { o[k] = SHAP.v[p._i][j] / 10; }); return o;
+}
+function marcaShap(a, k) {
+  if (!a || a[k] == null) return null;
+  var v = a[k]; if (Math.abs(v) < 0.5) return ' <span class="neutro">· ±0</span>';
+  return v > 0 ? ' <span class="sube">▲ +' + v.toFixed(1) + '</span>' : ' <span class="baja">▼ ' + v.toFixed(1) + '</span>';
+}
+function htmlCascada(p) {
+  var a = aportes(p); if (!a) return '';
+  var orden = Object.keys(a).sort(function (x, y) { return Math.abs(a[y]) - Math.abs(a[x]); });
+  var top = orden.slice(0, 5), resto = +p.p - SHAP.base - top.reduce(function (s, k) { return s + a[k]; }, 0);
+  var filas = [{ n: 'Promedio del modelo', ini: 0, fin: SHAP.base, tipo: 'base' }], x = SHAP.base;
+  top.forEach(function (k) { filas.push({ n: NOM_VAR[k] || k, ini: x, fin: x + a[k], v: a[k] }); x += a[k]; });
+  filas.push({ n: 'Otras variables', ini: x, fin: +p.p, v: resto }); filas.push({ n: 'Resultado de la celda', ini: 0, fin: +p.p, tipo: 'fin' });
+  var W = 300, LX = 150, BW = W - LX - 38, H = 17;
+  var esc = function (v) { return LX + Math.max(0, Math.min(100, v)) / 100 * BW; };
+  var svg = '<svg width="' + W + '" height="' + (filas.length * H + 14) + '">' +
+    '<line x1="' + esc(50) + '" x2="' + esc(50) + '" y1="0" y2="' + (filas.length * H) + '" stroke="#ccc" stroke-dasharray="2,2"/>' +
+    filas.map(function (f, i) {
+      var y = i * H, x1 = esc(Math.min(f.ini, f.fin)), x2 = esc(Math.max(f.ini, f.fin)), col = f.tipo ? '#0b3954' : (f.v >= 0 ? '#d9534f' : '#3a9a5b');
+      var et = f.tipo ? f.fin.toFixed(0) + ' %' : (f.v >= 0 ? '+' : '') + f.v.toFixed(1);
+      return '<text x="' + (LX - 6) + '" y="' + (y + 12) + '" font-size="10.5" text-anchor="end" fill="#333"' + (f.tipo === 'fin' ? ' font-weight="700"' : '') + '>' + f.n + '</text>' +
+        '<rect x="' + x1 + '" y="' + (y + 3) + '" width="' + Math.max(2, x2 - x1) + '" height="' + (H - 6) + '" rx="2" fill="' + col + '"/>' +
+        '<text x="' + (x2 + 4) + '" y="' + (y + 12) + '" font-size="10" fill="' + col + '" font-weight="600">' + et + '</text>';
+    }).join('') +
+    '<text x="' + esc(0) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888">0 %</text><text x="' + esc(50) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888" text-anchor="middle">50 %</text><text x="' + esc(100) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888" text-anchor="end">100 %</text></svg>';
+  return '<div class="cascada"><b>¿Por qué la IA le dio ' + p.p + ' %?</b><span class="nota-c">Aporte de cada variable en puntos porcentuales (SHAP)</span>' + svg + '</div>';
+}
+
 function nivel(v, p, inverso) {
   if (v == null || !p) return '';
   var alto = inverso ? v <= p[1] : v >= p[3], bajo = inverso ? v >= p[3] : v <= p[1];
   return alto ? ' <span class="sube">▲ favorece</span>' : (bajo ? ' <span class="baja">▼ reduce</span>' : '');
 }
-function htmlCelda(p, lugar) {
-  var P = (MODELO && MODELO.percentiles) || {}, cl = CLASES[p.c];
+function htmlCelda(p, lugar, ll) {
+  var P = (MODELO && MODELO.percentiles) || {}, cl = CLASES[p.c], A = aportes(p);
+  var m = function (k, v, pc, inv) { var s = marcaShap(A, k); return s != null ? s : nivel(v, pc, inv); };
   var zonas = { 1: 'I · Lomas', 2: 'II · Transición', 3: 'III · Lacustre' };
   return '<div class="popup">' + (lugar ? '<div class="lugar">📍 ' + lugar + '</div>' : '') +
     '<h3>Susceptibilidad: <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
     'Probabilidad estimada por la IA: <b>' + p.p + ' %</b><br>' + (p.a || '') +
     (p.n ? '<br><b>' + p.n + '</b> encharcamiento(s) reportado(s) en esta celda (2016–2018)' : '') +
     '<table>' +
-    '<tr><td>Altitud</td><td>' + p.e + ' m' + nivel(p.e, P.elev, true) + '</td></tr>' +
-    '<tr><td>Altura sobre el drenaje</td><td>' + (+p.h).toFixed(1) + ' m' + nivel(p.h, P.hand, true) + '</td></tr>' +
-    '<tr><td>Pendiente</td><td>' + (+p.pe).toFixed(1) + '°' + nivel(p.pe, P.pend, true) + '</td></tr>' +
-    '<tr><td>Vialidad primaria</td><td>' + p.dv + ' m' + nivel(p.dv, P.dist_via, true) + '</td></tr>' +
-    '<tr><td>Paso a desnivel</td><td>' + (p.dd / 1000).toFixed(1) + ' km' + nivel(p.dd, P.dist_desnivel, true) + '</td></tr>' +
-    '<tr><td>Río o canal</td><td>' + p.dr + ' m' + nivel(p.dr, P.dist_rio, true) + '</td></tr>' +
-    '<tr><td>Lluvia jun–sep (normal 1981–2010)</td><td>' + p.ll + ' mm' + nivel(p.ll, P.lluvia_temp, false) + '</td></tr>' +
-    '<tr><td>Zona geotécnica</td><td>' + (zonas[p.zg] || '–') + '</td></tr>' +
-    '</table><div class="lluvia" id="lluvia">Consultando lluvia mensual en NASA POWER…</div></div>';
+    '<tr><td>Altitud</td><td>' + p.e + ' m' + m('elev', p.e, P.elev, true) + '</td></tr>' +
+    '<tr><td>Altura sobre el drenaje</td><td>' + (+p.h).toFixed(1) + ' m' + m('hand', p.h, P.hand, true) + '</td></tr>' +
+    '<tr><td>Pendiente</td><td>' + (+p.pe).toFixed(1) + '°' + m('pend', p.pe, P.pend, true) + '</td></tr>' +
+    '<tr><td>Vialidad primaria</td><td>' + p.dv + ' m' + m('dist_via', p.dv, P.dist_via, true) + '</td></tr>' +
+    '<tr><td>Paso a desnivel</td><td>' + (p.dd / 1000).toFixed(1) + ' km' + m('dist_desnivel', p.dd, P.dist_desnivel, true) + '</td></tr>' +
+    '<tr><td>Río o canal</td><td>' + p.dr + ' m' + m('dist_rio', p.dr, P.dist_rio, true) + '</td></tr>' +
+    '<tr><td>Lluvia jun–sep (normal 1981–2010)</td><td>' + p.ll + ' mm' + m('lluvia_temp', p.ll, P.lluvia_temp, false) + '</td></tr>' +
+    '<tr><td>Zona geotécnica</td><td>' + (zonas[p.zg] || '–') + (m('zona_geo') || '') + '</td></tr>' +
+    '</table>' + htmlCascada(p) +
+    (ll ? '<button class="btn-compartir" onclick="compartirCelda(this,' + ll.lat.toFixed(5) + ',' + ll.lng.toFixed(5) + ')">🔗 Copiar link de esta celda</button>' : '') + '<div class="lluvia" id="lluvia">Consultando lluvia mensual en NASA POWER…</div></div>';
 }
 function abrirCelda(map, p, latlng, lugar) {
   if (map.getContainer().classList.contains('midiendo')) return;   // en modo medición no se abren fichas
-  L.popup({ maxWidth: 330 }).setLatLng(latlng).setContent(htmlCelda(p, lugar) + htmlAlcaldia(p.a)).openOn(map);
-  lluviaNASA(latlng);
+  cargarShap().then(function () {
+    L.popup({ maxWidth: 340, autoPanPaddingTopLeft: [10, 60] }).setLatLng(latlng).setContent(htmlCelda(p, lugar, latlng) + htmlAlcaldia(p.a)).openOn(map);
+    lluviaNASA(latlng);
+  });
 }
 function lluviaNASA(ll) {
   var url = 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=PRECTOTCORR&community=AG&longitude=' +
@@ -290,4 +337,12 @@ function controlLago(map, datosLago, alCambiar) {
     },
     fijar: fijarRazon, capa: capa
   };
+}
+
+// ---------- Compartir: link directo a una celda (abre el Explorador en ese punto con su ficha) ----------
+function compartirCelda(btn, lat, lng) {
+  var url = location.href.split('#')[0].replace(/[^\/]*$/, '') + 'explorador.html#ll=' + lat + ',' + lng;
+  var listo = function () { btn.textContent = '✔ Link copiado: pégalo donde quieras'; btn.classList.add('ok'); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(listo, function () { prompt('Copia este link:', url); });
+  else prompt('Copia este link:', url);
 }
