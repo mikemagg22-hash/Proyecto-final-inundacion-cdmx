@@ -85,7 +85,8 @@ var DEF_LEYENDA = {
   ench: function () { return '<h4>Encharcamientos reportados</h4>' + [2016, 2017, 2018].map(function (a) { return '<i class="pt" style="background:' + COL_ANIO[a] + '"></i>' + a; }).join('<br>'); },
   rios: function () { return '<i class="ln"></i>Río o canal'; },
   desn: function () { return '<i class="ln des"></i>Paso a desnivel'; },
-  alc: function () { return '<i class="ln alc"></i>Límite de alcaldía'; }
+  alc: function () { return '<i class="ln alc"></i>Límite de alcaldía'; },
+  lago: function () { return '<i style="background:#2f7fc1"></i>Antiguo lago (Zona III lacustre)'; }
 };
 function leyendaDinamica(map, capas, pos) {
   var ctl = L.control({ position: pos || 'bottomright' }), div;
@@ -235,4 +236,58 @@ function controlMedicion(map) {
     return boton;
   };
   c.addTo(map);
+}
+
+// ---------- "La ciudad que fue lago": cortina deslizable sobre el mapa ----------
+// Izquierda: antigua zona lacustre (Zona III del Atlas). Derecha: el mapa de hoy.
+function controlLago(map, datosLago, alCambiar) {
+  var pane = map.createPane('lago'); pane.style.zIndex = 450; pane.style.pointerEvents = 'none';
+  var capa = L.geoJSON(datosLago, { pane: 'lago', renderer: L.svg({ pane: 'lago', padding: 1 }), interactive: false,
+    style: { color: '#0d4f8b', weight: 1.5, fillColor: '#2f7fc1', fillOpacity: 0.72 } });
+  var activo = false, razon = 0.5, boton;
+  var cont = map.getContainer();
+  var divisor = L.DomUtil.create('div', 'lago-divisor', cont);
+  divisor.innerHTML = '<div class="lago-asa" title="Arrastra para comparar">⇔</div>' +
+    '<div class="lago-tit izq">🌊 Antes: el lago</div><div class="lago-tit der">Hoy: la ciudad</div>';
+  L.DomEvent.disableClickPropagation(divisor);
+  function recortar() {
+    if (!activo) return;
+    var t = map.getSize(), nw = map.containerPointToLayerPoint([0, 0]), se = map.containerPointToLayerPoint(t);
+    var x = nw.x + t.x * razon;
+    pane.style.clip = 'rect(' + nw.y + 'px,' + x + 'px,' + se.y + 'px,' + nw.x + 'px)';
+    divisor.style.left = (t.x * razon) + 'px';
+    divisor.classList.toggle('sin-izq', razon < 0.18); divisor.classList.toggle('sin-der', razon > 0.82); divisor.classList.toggle('lleno', razon > 0.98);
+  }
+  function fijarRazon(r) { razon = Math.max(0, Math.min(1, r)); recortar(); }
+  var arrastrando = false;
+  L.DomEvent.on(divisor, 'pointerdown', function (e) { arrastrando = true; map.dragging.disable(); divisor.setPointerCapture(e.pointerId); });
+  L.DomEvent.on(divisor, 'pointermove', function (e) {
+    if (!arrastrando) return;
+    var r = cont.getBoundingClientRect(); fijarRazon((e.clientX - r.left) / r.width);
+  });
+  L.DomEvent.on(divisor, 'pointerup pointercancel', function () { arrastrando = false; map.dragging.enable(); });
+  map.on('move zoom resize viewreset zoomend', recortar);
+  function poner(on) {
+    activo = on;
+    if (on) { capa.addTo(map); cont.classList.add('con-lago'); recortar(); }
+    else { map.removeLayer(capa); cont.classList.remove('con-lago'); pane.style.clip = ''; }
+    if (boton) boton.classList.toggle('activo', on);
+    if (alCambiar) alCambiar(on);
+  }
+  var c = L.control({ position: 'topleft' });
+  c.onAdd = function () {
+    boton = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
+    boton.href = '#'; boton.title = 'La ciudad que fue lago: compara el antiguo lago con el mapa de hoy'; boton.innerHTML = '🌊';
+    L.DomEvent.on(boton, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); poner(!activo); });
+    return boton;
+  };
+  c.addTo(map);
+  return {
+    poner: poner, activo: function () { return activo; },
+    animarA: function (destino, ms) {   // mueve la cortina suavemente (para el recorrido guiado)
+      var ini = razon, t0 = performance.now();
+      (function paso(t) { var k = Math.min(1, (t - t0) / ms); k = k * k * (3 - 2 * k); fijarRazon(ini + (destino - ini) * k); if (k < 1) requestAnimationFrame(paso); })(t0);
+    },
+    fijar: fijarRazon, capa: capa
+  };
 }

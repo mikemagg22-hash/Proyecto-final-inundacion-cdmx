@@ -28,6 +28,11 @@
     </header>
 
     <section>
+      <button class="btn-panel" id="btnRec2">▶ Ver recorrido guiado (1 min)</button>
+      <p class="nota">El mapa cuenta la historia solo: del antiguo lago de la Cuenca de México hasta una calle que se encharca.</p>
+    </section>
+
+    <section>
       <h2>El problema</h2>
       <p>Cada temporada de lluvias (junio a septiembre), la Ciudad de México registra cientos de encharcamientos que cierran avenidas, inundan viviendas y afectan al transporte. Entre 2016 y 2018 el Atlas de Riesgos de la CDMX documentó <b>1,163 encharcamientos</b>.</p>
       <p><b>Pregunta del proyecto:</b> ¿podemos anticipar <i>dónde</i> es más probable que ocurran, combinando el relieve, el agua, el suelo y la infraestructura urbana con un modelo de inteligencia artificial?</p>
@@ -36,6 +41,7 @@
     <section>
       <h2>Área de estudio</h2>
       <p>La CDMX ocupa el fondo de la Cuenca de México, a unos 2,240 m de altitud, sobre lo que fue el sistema de lagos de Texcoco, Xochimilco y Chalco. El centro y oriente de la ciudad están sobre arcillas lacustres muy planas (zona geotécnica III), donde el agua escurre lentamente y el suelo se hunde. Al poniente y al sur están las lomas y sierras, con más pendiente. Se analizaron <b>~620 km² de zona urbana</b> (sin el suelo de conservación).</p>
+      <p><b>🌊 La ciudad que fue lago.</b> Usa el botón 🌊 del mapa y arrastra la cortina para comparar el antiguo lago con la ciudad de hoy. La zona lacustre ocupa el <b>38 %</b> de la zona urbana analizada, pero ahí ocurrió el <b>47 %</b> de los encharcamientos.</p>
       <figure>
         <img src="relieve_cdmx.jpg" alt="Mapa de relieve sombreado de la Ciudad de México con la zona lacustre resaltada">
         <figcaption>Figura 1. Relieve de la CDMX a partir de un modelo digital de elevación de 30 m. En azul, la zona lacustre (antiguo lago). En rojo, la zona urbana analizada. Elaboración propia.</figcaption>
@@ -58,7 +64,7 @@
     <a class="siguiente" href="factores.html">Siguiente: ¿qué factores explican el resultado? →</a>
   </aside>
 
-  <div class="mapas"><main id="mapa1" class="mapa"><div class="etiqueta-mapa">Mapa 1 · Susceptibilidad a encharcamientos (IA) en la CDMX</div></main></div>
+  <div class="mapas"><main id="mapa1" class="mapa"><div class="etiqueta-mapa">Mapa 1 · Susceptibilidad a encharcamientos (IA) en la CDMX</div><button class="btn-recorrido" id="btnRec">▶ Ver recorrido</button></main></div>
 </div>
 
 <script src="comun.js"></script>

@@ -99,3 +99,55 @@ a { color: var(--azul2); }
 .ctl-boton.activo { background: #e4572e; color: #fff !important; }
 .midiendo .leaflet-interactive { pointer-events: none !important; }
 .tt-medida { font-weight: 700; color: #e4572e; }
+
+/* ---------- Cortina "la ciudad que fue lago" ---------- */
+.lago-divisor { display: none; position: absolute; top: 0; bottom: 0; width: 0; z-index: 900; }
+.con-lago .lago-divisor { display: block; }
+.lago-divisor::before { content: ''; position: absolute; top: 0; bottom: 0; left: -2px; width: 4px; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,.45); }
+.lago-asa { position: absolute; top: 50%; left: -22px; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: #fff; color: #0b3954;
+            font-size: 22px; line-height: 42px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: ew-resize; touch-action: none; user-select: none; }
+.lago-tit { position: absolute; top: 52px; white-space: nowrap; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; color: #fff; pointer-events: none; }
+.lago-tit.izq { right: 12px; background: rgba(13,79,139,.92); }
+.lago-tit.der { left: 12px; background: rgba(11,57,84,.92); }
+.sin-izq .lago-tit.izq, .sin-der .lago-tit.der { display: none; }
+.con-lago .etiqueta-mapa { display: none; }
+
+/* ---------- Recorrido guiado ---------- */
+.btn-recorrido { position: absolute; z-index: 1000; top: 46px; left: 50%; transform: translateX(-50%); border: 0; cursor: pointer;
+                 background: #f2c14e; color: #0b3954; font-weight: 800; font-size: 15px; padding: 10px 20px; border-radius: 22px;
+                 box-shadow: 0 3px 12px rgba(0,0,0,.35); animation: latido 2.2s ease-in-out infinite; }
+.btn-recorrido:hover { background: #ffd36b; }
+@keyframes latido { 0%,100% { box-shadow: 0 3px 12px rgba(0,0,0,.35), 0 0 0 0 rgba(242,193,78,.7); } 50% { box-shadow: 0 3px 12px rgba(0,0,0,.35), 0 0 0 12px rgba(242,193,78,0); } }
+.en-recorrido .btn-recorrido, .en-recorrido .etiqueta-mapa { display: none; }
+.tarjeta-rec { position: absolute; z-index: 1001; left: 14px; bottom: 34px; width: min(400px, calc(100% - 28px)); background: rgba(11,57,84,.95); color: #fff;
+               border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.4); font-size: 14px; line-height: 1.45;
+               transition: opacity .4s; }
+.tarjeta-rec .paso { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #f2c14e; font-weight: 700; }
+.tarjeta-rec h3 { margin: 2px 0 6px; font-size: 19px; line-height: 1.2; }
+.tarjeta-rec p { margin: 0 0 10px; }
+.tarjeta-rec b { color: #f2c14e; }
+.tarjeta-rec a { color: #9fe3ea; }
+.tarjeta-rec .ctl { display: flex; align-items: center; gap: 6px; }
+.tarjeta-rec .ctl button { border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; background: rgba(255,255,255,.15); color: #fff; }
+.tarjeta-rec .ctl button:hover { background: rgba(255,255,255,.28); }
+.tarjeta-rec .puntos { margin-left: auto; display: flex; gap: 5px; }
+.tarjeta-rec .puntos i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); }
+.tarjeta-rec .puntos i.on { background: #f2c14e; }
+.tarjeta-rec .barra-t { height: 3px; background: rgba(255,255,255,.15); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.tarjeta-rec .barra-t span { display: block; height: 100%; width: 0; background: #f2c14e; }
+.btn-panel { display: block; width: 100%; margin: 4px 0 6px; padding: 11px; border: 0; border-radius: 8px; cursor: pointer;
+             background: #f2c14e; color: #0b3954; font-weight: 800; font-size: 14px; }
+.btn-panel:hover { background: #ffd36b; }
+
+/* ---------- Animación de la temporada ---------- */
+.reloj-mes { position: absolute; z-index: 1001; top: 50px; left: 50%; transform: translateX(-50%); background: rgba(11,57,84,.95); color: #fff;
+             border-radius: 12px; padding: 10px 16px 8px; box-shadow: 0 6px 24px rgba(0,0,0,.4); text-align: center; min-width: 300px; }
+.reloj-mes .mes { font-size: 30px; font-weight: 800; letter-spacing: .02em; }
+.reloj-mes .dato { font-size: 13px; opacity: .95; }
+.reloj-mes .dato b { color: #f2c14e; font-size: 16px; }
+.reloj-mes svg { display: block; margin: 6px auto 0; }
+.animando .etiqueta-mapa { display: none; }
+path.pt-mes { animation: pulso 1.1s ease-out; }
+@keyframes pulso { 0% { stroke-width: 14; stroke-opacity: .9; } 100% { stroke-width: 1.5; stroke-opacity: 1; } }
+.lago-divisor.lleno .lago-asa, .lago-divisor.lleno::before { display: none; }
+.con-lago .btn-recorrido { display: none; }

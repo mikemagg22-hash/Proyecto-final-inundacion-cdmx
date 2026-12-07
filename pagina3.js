@@ -107,3 +107,80 @@ document.querySelectorAll('a.ir').forEach(function (a) {
     irYMostrar(L.latLng(v[0], v[1]), a.textContent.split('(')[0].trim(), v[2]);
   });
 });
+
+
+// =====================================================================
+// Animación: la temporada de lluvias mes por mes (encharcamientos con fecha)
+// =====================================================================
+var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var ANIM = { on: false, timer: null };
+var LLUVIA_CDMX = null;   // mm por mes en el centro de la ciudad (NASA POWER), se consulta una vez
+function cargarLluviaCiudad() {
+  if (LLUVIA_CDMX) return Promise.resolve(LLUVIA_CDMX);
+  return fetch('https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=PRECTOTCORR&community=AG&longitude=-99.130&latitude=19.400&format=JSON')
+    .then(function (r) { return r.json(); }).then(function (j) {
+      var v = j.properties.parameter.PRECTOTCORR, k = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], d = [31,28,31,30,31,30,31,31,30,31,30,31];
+      LLUVIA_CDMX = k.map(function (m, i) { return Math.round(v[m] * d[i]); }); return LLUVIA_CDMX;
+    }).catch(function () { return null; });
+}
+function animarTemporada() {
+  if (ANIM.on) { detenerTemporada(); return; }
+  if (!DATOS.ench) return;
+  var btn = document.getElementById('btnTemp');
+  ANIM.on = true; btn.textContent = '■ Detener animación';
+  if (window.innerWidth <= 900) document.getElementById('mapa3').scrollIntoView();
+  ANIM.vista = { c: map.getCenter(), z: map.getZoom() }; ANIM.enchOn = map.hasLayer(ench);
+  map.closePopup(); if (ench) map.removeLayer(ench);
+  map.getContainer().classList.add('animando');
+  var porMes = MESES.map(function () { return []; });
+  DATOS.ench.features.forEach(function (f) {
+    var m = /^\d{2}\/(\d{2})\/\d{4}$/.exec(f.properties.f || ''); if (m) porMes[+m[1] - 1].push(f);
+  });
+  var total = porMes.reduce(function (a, x) { return a + x.length; }, 0), maxMes = Math.max.apply(null, porMes.map(function (x) { return x.length; }));
+  var svg = L.svg({ padding: 0.5 });
+  ANIM.grupo = L.layerGroup().addTo(map);
+  ANIM.reloj = L.DomUtil.create('div', 'reloj-mes', map.getContainer());
+  map.flyToBounds(alcCapa.getBounds(), { duration: 1.2, paddingTopLeft: [10, 190], paddingBottomRight: [10, 10] });
+  cargarLluviaCiudad().then(function (lluvia) {
+    var i = 0, acum = 0;
+    function grafica(mes) {
+      var w = 280, h = 46, bw = w / 12, maxLl = lluvia ? Math.max.apply(null, lluvia) : 1;
+      return '<svg width="' + w + '" height="' + (h + 12) + '">' + MESES.map(function (n, k) {
+        var x = k * bw, hE = porMes[k].length / maxMes * h, hL = lluvia ? lluvia[k] / maxLl * h : 0, act = k === mes, pas = k <= mes;
+        return (lluvia ? '<rect x="' + (x + 2) + '" y="' + (h - hL) + '" width="' + (bw - 4) + '" height="' + hL + '" fill="rgba(159,227,234,' + (pas ? .35 : .12) + ')"/>' : '') +
+          '<rect x="' + (x + bw / 2 - 4) + '" y="' + (h - hE) + '" width="8" height="' + hE + '" fill="' + (act ? '#e4572e' : (pas ? '#f2c14e' : 'rgba(255,255,255,.25)')) + '"/>' +
+          '<text x="' + (x + bw / 2) + '" y="' + (h + 11) + '" font-size="9" text-anchor="middle" fill="' + (act ? '#fff' : 'rgba(255,255,255,.6)') + '">' + 'EFMAMJJASOND'[k] + '</text>';
+      }).join('') + '</svg>';
+    }
+    function paso() {
+      if (!ANIM.on) return;
+      if (i === 12) {
+        var lluviosa = porMes.slice(5, 9).reduce(function (a, x) { return a + x.length; }, 0);
+        ANIM.reloj.innerHTML = '<div class="mes">Junio – septiembre</div><div class="dato"><b>' + Math.floor(lluviosa / total * 100) + ' %</b> de los ' + total +
+          ' encharcamientos con fecha ocurre en la temporada de lluvias</div>' + grafica(11).replace(/#e4572e/g, '#f2c14e');
+        ANIM.timer = setTimeout(detenerTemporada, 6000); return;
+      }
+      ANIM.grupo.eachLayer(function (l) { l.setStyle({ radius: 3, fillColor: '#5b6b78', color: '#fff', weight: 0.6, fillOpacity: 0.55 }); });
+      porMes[i].forEach(function (f) {
+        var c = f.geometry.coordinates;
+        L.circleMarker([c[1], c[0]], { renderer: svg, className: 'pt-mes', radius: 6, color: '#fff', weight: 1.5, fillColor: '#e4572e', fillOpacity: 0.95, interactive: false }).addTo(ANIM.grupo);
+      });
+      acum += porMes[i].length;
+      ANIM.reloj.innerHTML = '<div class="mes">' + MESES[i] + '</div><div class="dato"><b>' + porMes[i].length + '</b> encharcamientos este mes' +
+        (lluvia ? ' · lluvia promedio <b>' + lluvia[i] + ' mm</b>' : '') + '</div>' + grafica(i) +
+        '<div class="dato" style="font-size:11px;opacity:.75">Barras rojas/amarillas: encharcamientos 2016–2018 · fondo: lluvia (NASA POWER)</div>';
+      i++; ANIM.timer = setTimeout(paso, porMes[i - 1].length > 60 ? 1900 : 1200);
+    }
+    setTimeout(paso, 1300);
+  });
+}
+function detenerTemporada() {
+  ANIM.on = false; clearTimeout(ANIM.timer);
+  if (ANIM.grupo) map.removeLayer(ANIM.grupo);
+  if (ANIM.reloj) ANIM.reloj.remove();
+  map.getContainer().classList.remove('animando');
+  if (ANIM.enchOn && ench) map.addLayer(ench);
+  if (ANIM.vista) map.flyTo(ANIM.vista.c, ANIM.vista.z, { duration: 1.2 });
+  document.getElementById('btnTemp').textContent = '▶ Ver la temporada de lluvias en el mapa';
+}
+document.getElementById('btnTemp').addEventListener('click', animarTemporada);

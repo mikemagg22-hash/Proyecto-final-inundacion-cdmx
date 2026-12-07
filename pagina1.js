@@ -2,8 +2,9 @@
 var map = crearMapa('mapa1', [19.39, -99.13], 11);
 var base = mapasBase(); base['Gris claro (Esri)'].addTo(map);
 var av = aviso(map, 'Cargando mapa…');
+var LAGO = null, CAPAS = null;
 
-Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON('alcaldias.geojson'), getJSON('encharcamientos.geojson')])
+Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON('alcaldias.geojson'), getJSON('encharcamientos.geojson'), getJSON('lago.geojson')])
 .then(function (d) {
   MODELO = d[0];
   d[2].features.forEach(function (f) { ESTAD_ALC[f.properties.nombre] = f.properties; });
@@ -13,7 +14,11 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   L.control.layers(base, {
     'Susceptibilidad (modelo de IA)': ia, 'Límites de alcaldías': alc, 'Encharcamientos 2016–2018': ench
   }, { collapsed: true }).addTo(map);
-  leyendaDinamica(map, { ia: ia, alc: alc, ench: ench });
+  var capasLey = { ia: ia, alc: alc, ench: ench };
+  leyendaDinamica(map, capasLey);
+  LAGO = controlLago(map, d[4], function (on) { if (on && !map.hasLayer(ench)) map.addLayer(ench); });
+  capasLey.lago = LAGO.capa;
+  CAPAS = { ia: ia, alc: alc, ench: ench };
   map.fitBounds(ia.getBounds());
   av.remove();
 
@@ -35,3 +40,89 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
     return '<div class="barra"><span class="nom">' + p.nombre + '</span><span class="bar g-relieve" style="width:' + (p.alta / max * 140) + 'px;background:#2c7fb8"></span><span class="val">' + p.alta.toFixed(1) + ' %</span></div>';
   }).join('');
 }).catch(function (e) { av.textContent = 'No se pudieron cargar los datos: ' + e; });
+
+
+// =====================================================================
+// Recorrido guiado: del antiguo lago a una calle que se encharca
+// =====================================================================
+var REC = { activo: false, i: 0, pausa: false, timer: null, t0: 0, dur: 0, restante: 0 };
+var PASOS = [
+  { tit: 'Hace 500 años, aquí había un lago',
+    txt: 'La Cuenca de México no tiene salida natural al mar. Los lagos de <b>Texcoco, Xochimilco y Chalco</b> cubrían el fondo del valle y Tenochtitlan era una isla. En azul: la antigua zona lacustre.',
+    ir: function () { mostrar({ lago: 1, ench: false }); map.flyTo([19.40, -99.06], 10.6, { duration: 2.5 }); }, dur: 9000 },
+  { tit: 'Hoy la ciudad está encima del lago',
+    txt: 'Arrastra la cortina: a la izquierda el lago, a la derecha la ciudad. Los puntos son los <b>1,163 encharcamientos</b> de 2016–2018. El antiguo lago ocupa el 38 % de la zona urbana, pero ahí ocurrió el <b>47 %</b> de ellos.',
+    ir: function () { mostrar({ lago: 1, ench: true }); map.flyTo([19.39, -99.11], 11.2, { duration: 2 }); setTimeout(function () { LAGO.animarA(0.5, 2200); }, 1200); }, dur: 11000 },
+  { tit: 'La IA estima dónde es más probable',
+    txt: 'Un <b>Random Forest</b> combina 16 variables de relieve, agua, suelo y ciudad en celdas de 200 m. Las celdas más oscuras son las más susceptibles. En zonas que no vio al entrenar acierta mejor que el Atlas oficial (<b>AUC 0.74 vs 0.58</b>).',
+    ir: function () { mostrar({ lago: 0, ench: false }); map.flyToBounds(CAPAS.ia.getBounds(), { duration: 2 }); }, dur: 10000 },
+  { tit: 'El centro y el oriente, los más expuestos',
+    txt: '<b>Cuauhtémoc, Benito Juárez y Venustiano Carranza</b> juntan suelo lacustre plano, muchas avenidas y pasos a desnivel. Las celdas oscuras siguen las vialidades primarias: el agua corre por el asfalto y se junta en los bajos.',
+    ir: function () { mostrar({ lago: 0, ench: true }); map.flyTo([19.415, -99.125], 13, { duration: 2.5 }); }, dur: 10000 },
+  { tit: 'Una calle de Iztacalco',
+    txt: 'Esta celda tiene <b>86 %</b> de probabilidad y <b>8 encharcamientos</b> reportados. Está a 2 m de un canal, a 10 m de una avenida primaria y sobre suelo lacustre: todo suma. La ficha muestra también la lluvia mensual de NASA POWER.',
+    ir: function () {
+      mostrar({ lago: 0, ench: true }); var ll = L.latLng(19.4088, -99.0976);
+      map.flyTo(ll, 16, { duration: 3 });
+      map.once('moveend', function () { if (!REC.activo) return; var c = celdaEn(CAPAS.ia, ll); if (c) abrirCelda(map, c.feature.properties, ll, 'Iztacalco'); });
+    }, dur: 12000 },
+  { tit: 'Ahora busca tu colonia',
+    txt: 'Con este mapa se pueden priorizar coladeras, cárcamos y desazolve antes de la temporada de lluvias. En el <a href="explorador.html">Explorador local</a> puedes buscar tu calle, filtrar por alcaldía y consultar cualquier celda.',
+    ir: function () { map.closePopup(); mostrar({ lago: 0, ench: false }); map.flyToBounds(CAPAS.ia.getBounds(), { duration: 2.5 }); }, dur: 0 }
+];
+function mostrar(o) {
+  LAGO.poner(!!o.lago); if (o.lago) LAGO.fijar(o.lago);
+  if (!map.hasLayer(CAPAS.ia)) map.addLayer(CAPAS.ia);
+  if (o.ench) map.addLayer(CAPAS.ench); else map.removeLayer(CAPAS.ench);
+}
+var tarjeta = L.DomUtil.create('div', 'tarjeta-rec', map.getContainer()); tarjeta.style.display = 'none';
+L.DomEvent.disableClickPropagation(tarjeta); L.DomEvent.disableScrollPropagation(tarjeta);
+function pintarTarjeta() {
+  var p = PASOS[REC.i];
+  tarjeta.innerHTML = '<div class="paso">Recorrido · ' + (REC.i + 1) + ' de ' + PASOS.length + '</div><h3>' + p.tit + '</h3><p>' + p.txt + '</p>' +
+    '<div class="ctl"><button data-a="ant" title="Anterior">◀</button><button data-a="pausa">' + (REC.pausa ? '▶ Seguir' : '⏸ Pausa') + '</button>' +
+    '<button data-a="sig" title="Siguiente">▶▶</button><button data-a="salir" title="Salir del recorrido">✕ Salir</button>' +
+    '<span class="puntos">' + PASOS.map(function (x, k) { return '<i class="' + (k <= REC.i ? 'on' : '') + '"></i>'; }).join('') + '</span></div>' +
+    (p.dur ? '<div class="barra-t"><span id="barraT"></span></div>' : '');
+}
+function programar(ms) {
+  clearTimeout(REC.timer); REC.restante = ms; REC.t0 = performance.now();
+  var b = document.getElementById('barraT');
+  if (b) { b.style.transition = 'none'; b.style.width = (100 * (1 - ms / PASOS[REC.i].dur)) + '%'; b.offsetWidth; b.style.transition = 'width ' + ms + 'ms linear'; b.style.width = '100%'; }
+  REC.timer = setTimeout(function () { irPaso(REC.i + 1); }, ms);
+}
+function irPaso(i) {
+  if (i < 0 || i >= PASOS.length) return;
+  REC.i = i; REC.pausa = false; clearTimeout(REC.timer);
+  pintarTarjeta(); map.closePopup(); PASOS[i].ir();
+  if (PASOS[i].dur) programar(PASOS[i].dur);
+}
+function iniciarRecorrido() {
+  if (!CAPAS) return;
+  REC.activo = true; map.getContainer().classList.add('en-recorrido'); tarjeta.style.display = 'block';
+  if (window.innerWidth <= 900) document.getElementById('mapa1').scrollIntoView();
+  irPaso(0);
+}
+function salirRecorrido() {
+  REC.activo = false; clearTimeout(REC.timer); tarjeta.style.display = 'none';
+  map.getContainer().classList.remove('en-recorrido'); map.closePopup(); mostrar({ lago: 0, ench: false });
+  map.flyToBounds(CAPAS.ia.getBounds(), { duration: 1.5 });
+}
+tarjeta.addEventListener('click', function (e) {
+  var a = e.target.getAttribute('data-a'); if (!a) return;
+  if (a === 'sig') irPaso(REC.i + 1);
+  else if (a === 'ant') irPaso(REC.i - 1);
+  else if (a === 'salir') salirRecorrido();
+  else if (a === 'pausa' && PASOS[REC.i].dur) {
+    REC.pausa = !REC.pausa;
+    if (REC.pausa) { clearTimeout(REC.timer); REC.restante -= performance.now() - REC.t0; var b = document.getElementById('barraT'); if (b) { b.style.transition = 'none'; b.style.width = getComputedStyle(b).width; } pintarTarjetaPausa(); }
+    else { pintarTarjeta(); programar(Math.max(REC.restante, 300)); }
+  }
+});
+function pintarTarjetaPausa() {
+  var w = document.getElementById('barraT') ? (100 * (1 - REC.restante / PASOS[REC.i].dur)) : 0;
+  pintarTarjeta(); var b = document.getElementById('barraT'); if (b) { b.style.transition = 'none'; b.style.width = w + '%'; }
+}
+document.getElementById('btnRec').addEventListener('click', function (e) { e.stopPropagation(); iniciarRecorrido(); });
+document.getElementById('btnRec2').addEventListener('click', iniciarRecorrido);
+L.DomEvent.disableClickPropagation(document.getElementById('btnRec'));
