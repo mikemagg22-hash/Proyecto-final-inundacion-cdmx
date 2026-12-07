@@ -1,7 +1,8 @@
 // Página 1 · Panorama general (Global Overview)
 var map = crearMapa('mapa1', [19.39, -99.13], 11);
-var base = mapasBase(); base['Gris claro (Esri)'].addTo(map);
-var av = aviso(map, 'Cargando mapa…');
+var base = mapasBase(); base[BASE_GRIS].addTo(map);
+if (LANG === 'en') document.title = '1 · Overview | Where does Mexico City flood?';
+var av = aviso(map, T('Cargando mapa…', 'Loading map…'));
 var LAGO = null, CAPAS = null, DATOS3D = null;
 
 Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON('alcaldias.geojson'), getJSON('encharcamientos.geojson'), getJSON('lago.geojson')])
@@ -12,7 +13,7 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   var alc = capaAlcaldias(d[2]).addTo(map);
   var ench = capaEncharcamientos(d[3]);
   L.control.layers(base, {
-    'Susceptibilidad (modelo de IA)': ia, 'Límites de alcaldías': alc, 'Encharcamientos 2016–2018': ench
+    [T('Susceptibilidad (modelo de IA)', 'Susceptibility (AI model)')]: ia, [T('Límites de alcaldías', 'Borough boundaries')]: alc, [T('Encharcamientos 2016–2018', 'Floodings 2016–2018')]: ench
   }, { collapsed: true }).addTo(map);
   var capasLey = { ia: ia, alc: alc, ench: ench };
   leyendaDinamica(map, capasLey);
@@ -21,7 +22,7 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   DATOS3D = { ia: d[1], lago: d[4], ench: d[3], alc: d[2] };
   var c3 = L.control({ position: 'topleft' });
   c3.onAdd = function () {
-    var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton'); a.href = '#'; a.title = 'Ver la cuenca en 3D'; a.innerHTML = '🏔';
+    var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton'); a.href = '#'; a.title = T('Ver la cuenca en 3D', 'View the basin in 3D'); a.innerHTML = '🏔';
     L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); abrir3D(DATOS3D); });
     return a;
   };
@@ -34,11 +35,11 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   var tab = MODELO.tabla_cv, tot = tab.reduce(function (a, r) { return a + r.ench; }, 0);
   var top25 = tab.filter(function (r) { return r.clase_cv >= 3; }).reduce(function (a, r) { return a + r.ench; }, 0) / tot * 100;
   document.getElementById('cifras').innerHTML =
-    '<div class="cifra"><b>' + MODELO.encharcamientos.toLocaleString('es-MX') + '</b><span>encharcamientos en la zona urbana analizada (2016–2018)</span></div>' +
-    '<div class="cifra"><b>' + MODELO.celdas.toLocaleString('es-MX') + '</b><span>celdas de 200 m analizadas</span></div>' +
-    '<div class="cifra"><b>16</b><span>variables de relieve, agua, suelo y ciudad</span></div>' +
-    '<div class="cifra"><b>' + MODELO.auc_cv_espacial.toFixed(2) + '</b><span>AUC en zonas no vistas (Atlas oficial: ' + MODELO.auc_atlas.toFixed(2) + ')</span></div>' +
-    '<div class="cifra destacada"><b>' + Math.round(top25) + ' %</b><span>de los encharcamientos cae en el 25 % de la ciudad que la IA marca como media, alta o muy alta</span></div>';
+    '<div class="cifra"><b>' + MODELO.encharcamientos.toLocaleString('es-MX') + '</b><span>' + T('encharcamientos en la zona urbana analizada (2016–2018)', 'floodings in the analyzed urban area (2016–2018)') + '</span></div>' +
+    '<div class="cifra"><b>' + MODELO.celdas.toLocaleString('es-MX') + '</b><span>' + T('celdas de 200 m analizadas', '200 m cells analyzed') + '</span></div>' +
+    '<div class="cifra"><b>16</b><span>' + T('variables de relieve, agua, suelo y ciudad', 'terrain, water, soil and city variables') + '</span></div>' +
+    '<div class="cifra"><b>' + MODELO.auc_cv_espacial.toFixed(2) + '</b><span>' + T('AUC en zonas no vistas (Atlas oficial: ', 'AUC on unseen areas (official Atlas: ') + MODELO.auc_atlas.toFixed(2) + ')</span></div>' +
+    '<div class="cifra destacada"><b>' + Math.round(top25) + ' %</b><span>' + T('de los encharcamientos cae en el 25 % de la ciudad que la IA marca como media, alta o muy alta', 'of floodings fall in the 25 % of the city the AI rates medium, high or very high') + '</span></div>';
 
   // Ranking de alcaldías
   var arr = d[2].features.map(function (f) { return f.properties; }).filter(function (p) { return p.celdas > 0; })
@@ -47,7 +48,7 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   document.getElementById('ranking').innerHTML = arr.slice(0, 8).map(function (p) {
     return '<div class="barra"><span class="nom">' + p.nombre + '</span><span class="bar g-relieve" style="width:' + (p.alta / max * 140) + 'px;background:#2c7fb8"></span><span class="val">' + p.alta.toFixed(1) + ' %</span></div>';
   }).join('');
-}).catch(function (e) { av.textContent = 'No se pudieron cargar los datos: ' + e; });
+}).catch(function (e) { av.textContent = T('No se pudieron cargar los datos: ', 'Data could not be loaded: ') + e; });
 
 
 // =====================================================================
@@ -55,27 +56,27 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
 // =====================================================================
 var REC = { activo: false, i: 0, pausa: false, timer: null, t0: 0, dur: 0, restante: 0 };
 var PASOS = [
-  { tit: 'Hace 500 años, aquí había un lago',
-    txt: 'La Cuenca de México no tiene salida natural al mar. Los lagos de <b>Texcoco, Xochimilco y Chalco</b> cubrían el fondo del valle y Tenochtitlan era una isla. En azul: la antigua zona lacustre.',
+  { tit: T('Hace 500 años, aquí había un lago', '500 years ago, there was a lake here'),
+    txt: T('La Cuenca de México no tiene salida natural al mar. Los lagos de <b>Texcoco, Xochimilco y Chalco</b> cubrían el fondo del valle y Tenochtitlan era una isla. En azul: la antigua zona lacustre.', 'The Basin of Mexico has no natural outlet to the sea. Lakes <b>Texcoco, Xochimilco and Chalco</b> covered the valley floor and Tenochtitlan was an island. In blue: the former lakebed.'),
     ir: function () { mostrar({ lago: 1, ench: false }); map.flyTo([19.40, -99.06], 10.6, { duration: 2.5 }); }, dur: 9000 },
-  { tit: 'Hoy la ciudad está encima del lago',
-    txt: 'Arrastra la cortina: a la izquierda el lago, a la derecha la ciudad. Los puntos son los <b>1,163 encharcamientos</b> de 2016–2018. El antiguo lago ocupa el 38 % de la zona urbana, pero ahí ocurrió el <b>47 %</b> de ellos.',
+  { tit: T('Hoy la ciudad está encima del lago', 'Today the city sits on the lake'),
+    txt: T('Arrastra la cortina: a la izquierda el lago, a la derecha la ciudad. Los puntos son los <b>1,163 encharcamientos</b> de 2016–2018. El antiguo lago ocupa el 38 % de la zona urbana, pero ahí ocurrió el <b>47 %</b> de ellos.', 'Drag the curtain: the lake on the left, the city on the right. The dots are the <b>1,163 floodings</b> of 2016–2018. The former lake covers 38 % of the urban area, yet <b>47 %</b> of them happened there.'),
     ir: function () { mostrar({ lago: 1, ench: true }); map.flyTo([19.39, -99.11], 11.2, { duration: 2 }); setTimeout(function () { LAGO.animarA(0.5, 2200); }, 1200); }, dur: 11000 },
-  { tit: 'La IA estima dónde es más probable',
-    txt: 'Un <b>Random Forest</b> combina 16 variables de relieve, agua, suelo y ciudad en celdas de 200 m. Las celdas más oscuras son las más susceptibles. En zonas que no vio al entrenar acierta mejor que el Atlas oficial (<b>AUC 0.74 vs 0.58</b>).',
+  { tit: T('La IA estima dónde es más probable', 'The AI estimates where it is most likely'),
+    txt: T('Un <b>Random Forest</b> combina 16 variables de relieve, agua, suelo y ciudad en celdas de 200 m. Las celdas más oscuras son las más susceptibles. En zonas que no vio al entrenar acierta mejor que el Atlas oficial (<b>AUC 0.74 vs 0.58</b>).', 'A <b>Random Forest</b> combines 16 terrain, water, soil and city variables in 200 m cells. Darker cells are more susceptible. On areas it did not see in training it beats the official Atlas (<b>AUC 0.74 vs 0.58</b>).'),
     ir: function () { mostrar({ lago: 0, ench: false }); map.flyToBounds(CAPAS.ia.getBounds(), { duration: 2 }); }, dur: 10000 },
-  { tit: 'El centro y el oriente, los más expuestos',
-    txt: '<b>Cuauhtémoc, Benito Juárez y Venustiano Carranza</b> juntan suelo lacustre plano, muchas avenidas y pasos a desnivel. Las celdas oscuras siguen las vialidades primarias: el agua corre por el asfalto y se junta en los bajos.',
+  { tit: T('El centro y el oriente, los más expuestos', 'The center and east are most exposed'),
+    txt: T('<b>Cuauhtémoc, Benito Juárez y Venustiano Carranza</b> juntan suelo lacustre plano, muchas avenidas y pasos a desnivel. Las celdas oscuras siguen las vialidades primarias: el agua corre por el asfalto y se junta en los bajos.', '<b>Cuauhtémoc, Benito Juárez and Venustiano Carranza</b> combine flat lakebed soil, many avenues and underpasses. Dark cells follow the main roads: water runs over the asphalt and pools in low spots.'),
     ir: function () { mostrar({ lago: 0, ench: true }); map.flyTo([19.415, -99.125], 13, { duration: 2.5 }); }, dur: 10000 },
-  { tit: 'Una calle de Iztacalco',
-    txt: 'Esta celda tiene <b>86 %</b> y <b>8 encharcamientos</b> reportados. La IA explica por qué: la <b>densidad de avenidas</b> le suma 27 puntos y estar a 10 m de una <b>vialidad primaria</b>, otros 12. No es una caja negra: cada celda trae su explicación.',
+  { tit: T('Una calle de Iztacalco', 'A street in Iztacalco'),
+    txt: T('Esta celda tiene <b>86 %</b> y <b>8 encharcamientos</b> reportados. La IA explica por qué: la <b>densidad de avenidas</b> le suma 27 puntos y estar a 10 m de una <b>vialidad primaria</b>, otros 12. No es una caja negra: cada celda trae su explicación.', 'This cell scores <b>86 %</b> and has <b>8 reported floodings</b>. The AI explains why: <b>main-road density</b> adds 27 points and being 10 m from a <b>main road</b> another 12. It is not a black box: every cell comes with its explanation.'),
     ir: function () {
       mostrar({ lago: 0, ench: true }); var ll = L.latLng(19.4088, -99.0976);
       map.flyTo(ll, 16, { duration: 3 });
       map.once('moveend', function () { if (!REC.activo) return; var c = celdaEn(CAPAS.ia, ll); if (c) abrirCelda(map, c.feature.properties, ll, 'Iztacalco'); });
     }, dur: 12000 },
-  { tit: 'Ahora busca tu colonia',
-    txt: 'Con este mapa se pueden priorizar coladeras, cárcamos y desazolve antes de la temporada de lluvias. En el <a href="explorador.html">Explorador local</a> puedes buscar tu calle, filtrar por alcaldía y consultar cualquier celda.',
+  { tit: T('Ahora busca tu colonia', 'Now find your neighborhood'),
+    txt: T('Con este mapa se pueden priorizar coladeras, cárcamos y desazolve antes de la temporada de lluvias. En el <a href="explorador.html">Explorador local</a> puedes buscar tu calle, filtrar por alcaldía y consultar cualquier celda.', 'This map can help prioritize drains, pumping stations and cleaning before the rainy season. In the <a href="explorador.html">Local explorer</a> you can search your street, filter by borough and check any cell.'),
     ir: function () { map.closePopup(); mostrar({ lago: 0, ench: false }); map.flyToBounds(CAPAS.ia.getBounds(), { duration: 2.5 }); }, dur: 0 }
 ];
 function mostrar(o) {
@@ -87,9 +88,9 @@ var tarjeta = L.DomUtil.create('div', 'tarjeta-rec', map.getContainer()); tarjet
 L.DomEvent.disableClickPropagation(tarjeta); L.DomEvent.disableScrollPropagation(tarjeta);
 function pintarTarjeta() {
   var p = PASOS[REC.i];
-  tarjeta.innerHTML = '<div class="paso">Recorrido · ' + (REC.i + 1) + ' de ' + PASOS.length + '</div><h3>' + p.tit + '</h3><p>' + p.txt + '</p>' +
-    '<div class="ctl"><button data-a="ant" title="Anterior">◀</button><button data-a="pausa">' + (REC.pausa ? '▶ Seguir' : '⏸ Pausa') + '</button>' +
-    '<button data-a="sig" title="Siguiente">▶▶</button><button data-a="salir" title="Salir del recorrido">✕ Salir</button>' +
+  tarjeta.innerHTML = '<div class="paso">' + T('Recorrido · ', 'Tour · ') + (REC.i + 1) + T(' de ', ' of ') + PASOS.length + '</div><h3>' + p.tit + '</h3><p>' + p.txt + '</p>' +
+    '<div class="ctl"><button data-a="ant" title="' + T('Anterior', 'Previous') + '">◀</button><button data-a="pausa">' + (REC.pausa ? T('▶ Seguir', '▶ Resume') : T('⏸ Pausa', '⏸ Pause')) + '</button>' +
+    '<button data-a="sig" title="' + T('Siguiente', 'Next') + '">▶▶</button><button data-a="salir" title="' + T('Salir del recorrido', 'Exit tour') + '">✕ ' + T('Salir', 'Exit') + '</button>' +
     '<span class="puntos">' + PASOS.map(function (x, k) { return '<i class="' + (k <= REC.i ? 'on' : '') + '"></i>'; }).join('') + '</span></div>' +
     (p.dur ? '<div class="barra-t"><span id="barraT"></span></div>' : '');
 }
@@ -108,12 +109,13 @@ function irPaso(i) {
 function iniciarRecorrido() {
   if (!CAPAS) return;
   REC.activo = true; map.getContainer().classList.add('en-recorrido'); tarjeta.style.display = 'block';
-  if (window.innerWidth <= 900) document.getElementById('mapa1').scrollIntoView();
-  irPaso(0);
+  document.body.classList.add('en-rec'); setTimeout(function () { map.invalidateSize(); }, 60);
+  setTimeout(function () { irPaso(0); }, 90);
 }
 function salirRecorrido() {
   REC.activo = false; clearTimeout(REC.timer); tarjeta.style.display = 'none';
   map.getContainer().classList.remove('en-recorrido'); map.closePopup(); mostrar({ lago: 0, ench: false });
+  document.body.classList.remove('en-rec'); setTimeout(function () { map.invalidateSize(); }, 60);
   map.flyToBounds(CAPAS.ia.getBounds(), { duration: 1.5 });
 }
 tarjeta.addEventListener('click', function (e) {

@@ -5,71 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1 · Panorama general | ¿Dónde se encharca la CDMX?</title>
 <meta name="description" content="Susceptibilidad a encharcamientos e inundación pluvial en la Ciudad de México estimada con inteligencia artificial (Random Forest). Proyecto final de Web Mapping.">
+<script>(function(){var l='es';try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='es')localStorage.setItem('lang',q);l=localStorage.getItem('lang')||'es';}catch(e){}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l;})();</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="menu">
-  <div class="marca">¿Dónde se encharca la CDMX?<small>Susceptibilidad a inundación pluvial con IA</small></div>
+  <div class="marca"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></div>
   <nav>
-    <a href="index.html" class="activo"><span class="n">1</span>Panorama general</a>
-    <a href="factores.html"><span class="n">2</span>Factores y validación</a>
-    <a href="explorador.html"><span class="n">3</span>Explorador local</a>
+    <a href="index.html" class="activo"><span class="n">1</span><span class="es">Panorama<span class="largo"> general</span></span><span class="en">Overview</span></a>
+    <a href="factores.html"><span class="n">2</span><span class="es">Factores<span class="largo"> y validación</span></span><span class="en">Factors<span class="largo"> &amp; validation</span></span></a>
+    <a href="explorador.html"><span class="n">3</span><span class="es">Explorador<span class="largo"> local</span></span><span class="en"><span class="largo">Local </span>Explorer</span></a>
   </nav>
+  <button class="idioma" onclick="cambiarIdioma()" title="Español / English"><span class="es">EN</span><span class="en">ES</span></button>
 </div>
 
 <div id="app">
   <aside id="panel">
     <header class="pag">
-      <p class="kicker">Proyecto final · Web Mapping 2026 · MIIGAiK</p>
-      <h1>1 · Panorama general: la ciudad que fue lago</h1>
-      <p>Miguel Ángel González García · Ing. Topográfica y Fotogramétrica · ESIA Ticomán, IPN</p>
+      <p class="kicker"><span class="es">Proyecto final</span><span class="en">Final project</span> · Web Mapping 2026 · MIIGAiK</p>
+      <h1 class="es">1 · Panorama general: la ciudad que fue lago</h1>
+      <h1 class="en">1 · Overview: the city that was a lake</h1>
+      <p>Miguel Ángel González García · <span class="es">Ing. Topográfica y Fotogramétrica · ESIA Ticomán, IPN</span><span class="en">Surveying &amp; Photogrammetry Engineering · ESIA Ticomán, IPN (Mexico)</span></p>
     </header>
 
     <section>
-      <button class="btn-panel" id="btnRec2">▶ Ver recorrido guiado (1 min)</button>
-      <button class="btn-panel btn-3d" id="btn3d2">🏔 Ver la cuenca en 3D</button>
-      <p class="nota">El mapa cuenta la historia solo: del antiguo lago de la Cuenca de México hasta una calle que se encharca. Teclado: <b>R</b> inicia, <b>← →</b> cambian de paso, <b>espacio</b> pausa y <b>Esc</b> sale.</p>
+      <button class="btn-panel" id="btnRec2"><span class="es">▶ Ver recorrido guiado (1 min)</span><span class="en">▶ Play guided tour (1 min)</span></button>
+      <button class="btn-panel btn-3d" id="btn3d2"><span class="es">🏔 Ver la cuenca en 3D</span><span class="en">🏔 View the basin in 3D</span></button>
+      <p class="nota es">El mapa cuenta la historia solo: del antiguo lago de la Cuenca de México hasta una calle que se encharca. Teclado: <b>R</b> inicia, <b>← →</b> cambian de paso, <b>espacio</b> pausa y <b>Esc</b> sale.</p>
+      <p class="nota en">The map tells the story by itself: from the former lake of the Basin of Mexico down to a street that floods. Keyboard: <b>R</b> starts, <b>← →</b> change step, <b>space</b> pauses and <b>Esc</b> exits.</p>
     </section>
 
     <section>
-      <h2>El problema</h2>
-      <p>Cada temporada de lluvias (junio a septiembre), la Ciudad de México registra cientos de encharcamientos que cierran avenidas, inundan viviendas y afectan al transporte. Entre 2016 y 2018 el Atlas de Riesgos de la CDMX documentó <b>1,163 encharcamientos</b>.</p>
-      <p><b>Pregunta del proyecto:</b> ¿podemos anticipar <i>dónde</i> es más probable que ocurran, combinando el relieve, el agua, el suelo y la infraestructura urbana con un modelo de inteligencia artificial?</p>
+      <h2><span class="es">El problema</span><span class="en">The problem</span></h2>
+      <p class="es">Cada temporada de lluvias (junio a septiembre), la Ciudad de México registra cientos de encharcamientos que cierran avenidas, inundan viviendas y afectan al transporte. Entre 2016 y 2018 el Atlas de Riesgos de la CDMX documentó <b>1,163 encharcamientos</b>.</p>
+      <p class="en">Every rainy season (June to September), Mexico City records hundreds of street floodings that close avenues, flood homes and disrupt transport. Between 2016 and 2018 the Mexico City Risk Atlas documented <b>1,163 floodings</b>.</p>
+      <p class="es"><b>Pregunta del proyecto:</b> ¿podemos anticipar <i>dónde</i> es más probable que ocurran, combinando el relieve, el agua, el suelo y la infraestructura urbana con un modelo de inteligencia artificial?</p>
+      <p class="en"><b>Project question:</b> can we anticipate <i>where</i> they are most likely to happen by combining terrain, water, soil and urban infrastructure in an artificial intelligence model?</p>
     </section>
 
     <section>
-      <h2>Área de estudio</h2>
-      <p>La CDMX ocupa el fondo de la Cuenca de México, a unos 2,240 m de altitud, sobre lo que fue el sistema de lagos de Texcoco, Xochimilco y Chalco. El centro y oriente de la ciudad están sobre arcillas lacustres muy planas (zona geotécnica III), donde el agua escurre lentamente y el suelo se hunde. Al poniente y al sur están las lomas y sierras, con más pendiente. Se analizaron <b>~620 km² de zona urbana</b> (sin el suelo de conservación).</p>
-      <p><b>🌊 La ciudad que fue lago.</b> Usa el botón 🌊 del mapa y arrastra la cortina para comparar el antiguo lago con la ciudad de hoy. La zona lacustre ocupa el <b>38 %</b> de la zona urbana analizada, pero ahí ocurrió el <b>47 %</b> de los encharcamientos.</p>
+      <h2><span class="es">Área de estudio</span><span class="en">Study area</span></h2>
+      <p class="es">La CDMX ocupa el fondo de la Cuenca de México, a unos 2,240 m de altitud, sobre lo que fue el sistema de lagos de Texcoco, Xochimilco y Chalco. El centro y oriente de la ciudad están sobre arcillas lacustres muy planas (zona geotécnica III), donde el agua escurre lentamente y el suelo se hunde. Al poniente y al sur están las lomas y sierras, con más pendiente. Se analizaron <b>~620 km² de zona urbana</b> (sin el suelo de conservación).</p>
+      <p class="en">Mexico City lies on the floor of the Basin of Mexico, at about 2,240 m above sea level, over the former Texcoco, Xochimilco and Chalco lake system. The center and east of the city sit on very flat lake clays (geotechnical zone III), where water drains slowly and the ground subsides. The west and south are hills and mountains with steeper slopes. We analyzed <b>~620 km² of urban area</b> (excluding the conservation land).</p>
+      <p class="es"><b>🌊 La ciudad que fue lago.</b> Usa el botón 🌊 del mapa y arrastra la cortina para comparar el antiguo lago con la ciudad de hoy. La zona lacustre ocupa el <b>38 %</b> de la zona urbana analizada, pero ahí ocurrió el <b>47 %</b> de los encharcamientos.</p>
+      <p class="en"><b>🌊 The city that was a lake.</b> Use the 🌊 button on the map and drag the curtain to compare the former lake with today's city. The lakebed covers <b>38 %</b> of the analyzed urban area, yet <b>47 %</b> of the floodings happened there.</p>
       <figure>
-        <img src="relieve_cdmx.jpg" alt="Mapa de relieve sombreado de la Ciudad de México con la zona lacustre resaltada">
-        <figcaption>Figura 1. Relieve de la CDMX a partir de un modelo digital de elevación de 30 m. En azul, la zona lacustre (antiguo lago). En rojo, la zona urbana analizada. Elaboración propia.</figcaption>
+        <img src="relieve_cdmx.jpg" alt="Relieve sombreado de la Ciudad de México con la zona lacustre resaltada / Shaded relief of Mexico City with the lakebed highlighted">
+        <figcaption class="es">Figura 1. Relieve de la CDMX a partir de un modelo digital de elevación de 30 m. En azul, la zona lacustre (antiguo lago). En rojo, la zona urbana analizada. Elaboración propia.</figcaption>
+        <figcaption class="en">Figure 1. Mexico City relief from a 30 m digital elevation model. Blue: the lakebed (former lake). Red: the analyzed urban area. Own elaboration (labels in Spanish).</figcaption>
       </figure>
     </section>
 
     <section>
-      <h2>Mapa 1 · Resultado a escala ciudad</h2>
-      <p>El mapa muestra la <b>susceptibilidad a encharcamientos</b> que estimó el modelo de IA en celdas de 200 × 200 m, agrupada en 5 clases. Da clic en cualquier celda para ver por qué el modelo le asignó esa clase y el resumen de su alcaldía.</p>
+      <h2><span class="es">Mapa 1 · Resultado a escala ciudad</span><span class="en">Map 1 · City-scale result</span></h2>
+      <p class="es">El mapa muestra la <b>susceptibilidad a encharcamientos</b> que estimó el modelo de IA en celdas de 200 × 200 m, agrupada en 5 clases. Da clic en cualquier celda para ver por qué el modelo le asignó esa clase y el resumen de su alcaldía.</p>
+      <p class="en">The map shows the <b>flooding susceptibility</b> estimated by the AI model in 200 × 200 m cells, grouped into 5 classes. Click any cell to see why the model gave it that class and a summary of its borough.</p>
       <div class="cifras" id="cifras"></div>
     </section>
 
     <section>
-      <h2>Alcaldías con más área susceptible</h2>
-      <p class="nota">Porcentaje de su área urbana en clase Alta o Muy alta.</p>
+      <h2><span class="es">Alcaldías con más área susceptible</span><span class="en">Boroughs with the most susceptible area</span></h2>
+      <p class="nota"><span class="es">Porcentaje de su área urbana en clase Alta o Muy alta.</span><span class="en">Share of urban area in High or Very high class.</span></p>
       <div id="ranking"></div>
-      <p class="nota">Las alcaldías centrales (Benito Juárez, Cuauhtémoc y Venustiano Carranza) combinan suelo lacustre plano, alta densidad de avenidas y pasos a desnivel.</p>
+      <p class="nota es">Las alcaldías centrales (Benito Juárez, Cuauhtémoc y Venustiano Carranza) combinan suelo lacustre plano, alta densidad de avenidas y pasos a desnivel.</p>
+      <p class="nota en">The central boroughs (Benito Juárez, Cuauhtémoc and Venustiano Carranza) combine flat lakebed soil, dense avenues and underpasses.</p>
     </section>
 
-    <a class="siguiente" href="factores.html">Siguiente: ¿qué factores explican el resultado? →</a>
+    <a class="siguiente" href="factores.html"><span class="es">Siguiente: ¿qué factores explican el resultado? →</span><span class="en">Next: which factors explain the result? →</span></a>
   </aside>
 
-  <div class="mapas"><main id="mapa1" class="mapa"><div class="etiqueta-mapa">Mapa 1 · Susceptibilidad a encharcamientos (IA) en la CDMX</div><button class="btn-recorrido" id="btnRec">▶ Ver recorrido</button></main></div>
+  <div class="mapas"><main id="mapa1" class="mapa"><div class="etiqueta-mapa"><span class="es">Mapa 1 · Susceptibilidad a encharcamientos (IA) en la CDMX</span><span class="en">Map 1 · Flooding susceptibility (AI) in Mexico City</span></div><button class="btn-recorrido" id="btnRec"><span class="es">▶ Ver recorrido</span><span class="en">▶ Play tour</span></button></main></div>
 </div>
 
-<script src="comun.js?v=4"></script>
-<script src="vista3d.js?v=4"></script>
-<script src="pagina1.js?v=4"></script>
+<script src="comun.js?v=5"></script>
+<script src="vista3d.js?v=5"></script>
+<script src="pagina1.js?v=5"></script>
 </body>
 </html>

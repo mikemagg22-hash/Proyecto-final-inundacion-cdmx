@@ -4,81 +4,109 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2 · Factores y validación | ¿Dónde se encharca la CDMX?</title>
+<script>(function(){var l='es';try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='es')localStorage.setItem('lang',q);l=localStorage.getItem('lang')||'es';}catch(e){}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l;})();</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="menu">
-  <div class="marca">¿Dónde se encharca la CDMX?<small>Susceptibilidad a inundación pluvial con IA</small></div>
+  <div class="marca"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></div>
   <nav>
-    <a href="index.html"><span class="n">1</span>Panorama general</a>
-    <a href="factores.html" class="activo"><span class="n">2</span>Factores y validación</a>
-    <a href="explorador.html"><span class="n">3</span>Explorador local</a>
+    <a href="index.html"><span class="n">1</span><span class="es">Panorama<span class="largo"> general</span></span><span class="en">Overview</span></a>
+    <a href="factores.html" class="activo"><span class="n">2</span><span class="es">Factores<span class="largo"> y validación</span></span><span class="en">Factors<span class="largo"> &amp; validation</span></span></a>
+    <a href="explorador.html"><span class="n">3</span><span class="es">Explorador<span class="largo"> local</span></span><span class="en"><span class="largo">Local </span>Explorer</span></a>
   </nav>
+  <button class="idioma" onclick="cambiarIdioma()" title="Español / English"><span class="es">EN</span><span class="en">ES</span></button>
 </div>
 
 <div id="app">
   <aside id="panel">
     <header class="pag">
-      <p class="kicker">Página 2 de 3</p>
-      <h1>2 · ¿Por qué ahí? Factores de riesgo y validación del modelo</h1>
-      <p>Cómo se construyó la IA, qué variables pesan más y cómo se compara con el Atlas de Riesgos oficial.</p>
+      <p class="kicker"><span class="es">Página 2 de 3</span><span class="en">Page 2 of 3</span></p>
+      <h1 class="es">2 · ¿Por qué ahí? Factores de riesgo y validación del modelo</h1>
+      <h1 class="en">2 · Why there? Risk factors and model validation</h1>
+      <p class="es">Cómo se construyó la IA, qué variables pesan más y cómo se compara con el Atlas de Riesgos oficial.</p>
+      <p class="en">How the AI was built, which variables matter most and how it compares with the official Risk Atlas.</p>
     </header>
 
     <section>
-      <h2>Mapas 2a y 2b · IA vs. Atlas oficial</h2>
-      <p>Los dos mapas están <b>sincronizados</b>: al mover o acercar uno, el otro lo sigue. A la izquierda, la susceptibilidad estimada por la IA con ríos y pasos a desnivel. A la derecha, el peligro por inundación del Atlas de Riesgos de la CDMX por AGEB. El Atlas marca más de la mitad de los AGEB como «Muy alto», mientras que la IA concentra el riesgo en zonas más específicas.</p>
+      <h2><span class="es">Mapas 2a y 2b · IA vs. Atlas oficial</span><span class="en">Maps 2a and 2b · AI vs. official Atlas</span></h2>
+      <p class="es">Los dos mapas están <b>sincronizados</b>: al mover o acercar uno, el otro lo sigue. A la izquierda, la susceptibilidad estimada por la IA con ríos y pasos a desnivel. A la derecha, el peligro por inundación del Atlas de Riesgos de la CDMX por AGEB. El Atlas marca más de la mitad de los AGEB como «Muy alto», mientras que la IA concentra el riesgo en zonas más específicas.</p>
+      <p class="en">Both maps are <b>synchronized</b>: pan or zoom one and the other follows. Left: the AI-estimated susceptibility with rivers and underpasses. Right: the flood hazard of the Mexico City Risk Atlas by census tract (AGEB). The Atlas rates more than half of the tracts as "Very high", while the AI concentrates risk in more specific places.</p>
     </section>
 
     <section>
-      <h2>¿Cómo funciona la IA?</h2>
+      <h2><span class="es">¿Cómo funciona la IA?</span><span class="en">How does the AI work?</span></h2>
       <figure>
-        <img src="flujo_modelo.svg" alt="Diagrama del flujo de trabajo: fuentes de datos, preprocesamiento, malla, Random Forest, validación y mapa">
-        <figcaption>Figura 2. Flujo de trabajo del modelo. Elaboración propia.</figcaption>
+        <img src="flujo_modelo.svg" alt="Flujo de trabajo del modelo / Model workflow">
+        <figcaption class="es">Figura 2. Flujo de trabajo del modelo. Elaboración propia.</figcaption>
+        <figcaption class="en">Figure 2. Model workflow: data sources → preprocessing (Python) → 200 m grid with 16 variables → Random Forest (500 trees) → spatial validation → susceptibility map. Own elaboration (labels in Spanish).</figcaption>
       </figure>
-      <p><b>16 variables por celda:</b> relieve (altitud, pendiente, posición topográfica, altura sobre el drenaje <i>HAND</i>, depresiones, índice de humedad TWI, acumulación de flujo), agua (distancia a ríos y cuerpos de agua, lluvia de temporada), suelo (zona geotécnica, hundimientos) y ciudad (densidad y distancia a vialidades primarias, pasos a desnivel, población).</p>
-      <p class="nota">Para que el mapa no premie solo a las zonas con más gente (que reportan más), al calcular el resultado final la densidad de población se fijó en su valor mediano.</p>
+      <p class="es"><b>16 variables por celda:</b> relieve (altitud, pendiente, posición topográfica, altura sobre el drenaje <i>HAND</i>, depresiones, índice de humedad TWI, acumulación de flujo), agua (distancia a ríos y cuerpos de agua, lluvia de temporada), suelo (zona geotécnica, hundimientos) y ciudad (densidad y distancia a vialidades primarias, pasos a desnivel, población).</p>
+      <p class="en"><b>16 variables per cell:</b> terrain (elevation, slope, topographic position, height above nearest drainage <i>HAND</i>, depressions, TWI wetness index, flow accumulation), water (distance to rivers and water bodies, rainy-season rainfall), soil (geotechnical zone, subsidence) and city (density of and distance to main roads, underpasses, population).</p>
+      <p class="nota es">Para que el mapa no premie solo a las zonas con más gente (que reportan más), al calcular el resultado final la densidad de población se fijó en su valor mediano.</p>
+      <p class="nota en">So the map does not simply reward crowded areas (which report more), population density was fixed at its median when computing the final result.</p>
       <figure>
-        <img src="variables.png" alt="Cuatro mapas pequeños: altitud, HAND, densidad de vialidades primarias y probabilidad de la IA">
-        <figcaption>Figura 3. Algunas de las variables que «ve» la IA en cada celda y la probabilidad resultante. Elaboración propia.</figcaption>
+        <img src="variables.png" alt="Algunas variables y la probabilidad de la IA / Some variables and the AI probability">
+        <figcaption class="es">Figura 3. Algunas de las variables que «ve» la IA en cada celda y la probabilidad resultante. Elaboración propia.</figcaption>
+        <figcaption class="en">Figure 3. Some of the variables the AI "sees" in each cell (elevation, HAND, main-road density) and the resulting probability. Own elaboration.</figcaption>
       </figure>
     </section>
 
     <section>
-      <h2>¿Qué pesa más?</h2>
-      <p class="nota">Importancia por permutación: cuánto empeora el modelo (AUC) si se revuelve esa variable.</p>
+      <h2><span class="es">¿Qué pesa más?</span><span class="en">What matters most?</span></h2>
+      <p class="nota"><span class="es">Importancia por permutación: cuánto empeora el modelo (AUC) si se revuelve esa variable.</span><span class="en">Permutation importance: how much the model (AUC) gets worse if that variable is shuffled.</span></p>
       <div id="importancia"></div>
+      <p class="nota es">Además, cada ficha del mapa explica su propia celda con <b>SHAP</b>: cuántos puntos porcentuales suma o resta cada variable en ese lugar.</p>
+      <p class="nota en">In addition, every map popup explains its own cell with <b>SHAP</b>: how many percentage points each variable adds or subtracts at that spot.</p>
     </section>
 
     <section>
-      <h2>¿Qué tan bien funciona?</h2>
+      <h2><span class="es">¿Qué tan bien funciona?</span><span class="en">How well does it work?</span></h2>
       <div id="metricas"></div>
       <figure>
-        <img src="eficacia.png" alt="Gráfica de barras: porcentaje del área y de encharcamientos por clase de susceptibilidad">
-        <figcaption>Figura 4. Si la IA no supiera nada, cada clase tendría el mismo % de encharcamientos que de área. Las clases Media, Alta y Muy alta (25 % del área) reúnen el 60 % de los encharcamientos. Elaboración propia.</figcaption>
+        <img src="eficacia.png" alt="Porcentaje del área y de encharcamientos por clase / Share of area and floodings by class">
+        <figcaption class="es">Figura 4. Si la IA no supiera nada, cada clase tendría el mismo % de encharcamientos que de área. Las clases Media, Alta y Muy alta (25 % del área) reúnen el 60 % de los encharcamientos. Elaboración propia.</figcaption>
+        <figcaption class="en">Figure 4. If the AI knew nothing, each class would hold the same % of floodings as of area. The Medium, High and Very high classes (25 % of the area) hold 60 % of the floodings. Own elaboration.</figcaption>
       </figure>
+    </section>
+
+    <section>
+      <h2><span class="es">🎯 ¿Qué tan segura está la IA?</span><span class="en">🎯 How confident is the AI?</span></h2>
+      <p class="es">Cada celda la evalúan <b>500 árboles de decisión</b>. Si casi todos dan una probabilidad parecida, la confianza es <b>alta</b>; si se reparten, es <b>baja</b>.</p>
+      <p class="en">Each cell is scored by <b>500 decision trees</b>. If almost all give a similar probability, confidence is <b>high</b>; if they disagree, it is <b>low</b>.</p>
+      <p class="es"><b>Hallazgo:</b> la IA está más segura justo donde más importa. En las celdas <b>Muy alta</b> los árboles difieren solo ±17 puntos y ninguna tiene confianza baja; donde más dudan es en las clases Baja y Media (±30 puntos). Esas zonas son las que convendría verificar en campo.</p>
+      <p class="en"><b>Finding:</b> the AI is most confident exactly where it matters. In <b>Very high</b> cells the trees differ by only ±17 points and none has low confidence; they doubt most in the Low and Medium classes (±30 points). Those are the places worth checking in the field.</p>
+      <button class="btn-panel" id="btnConf"><span class="es">🎯 Ver el mapa de confianza</span><span class="en">🎯 Show the confidence map</span></button>
     </section>
 
     <section class="creditos">
-      <h2>Notas técnicas</h2>
-      <ul>
+      <h2><span class="es">Notas técnicas</span><span class="en">Technical notes</span></h2>
+      <ul class="es">
         <li><b>Sistemas de referencia (CRS):</b> las capas del Atlas vienen en ITRF2008 época 2010.0 (EPSG:6365). El análisis (malla, distancias, relieve e hidrología) se hizo en UTM zona 14N, WGS84 (EPSG:32614), para medir en metros. Las capas del visor están en WGS84 geográficas (EPSG:4326) y Leaflet las muestra en Web Mercator (EPSG:3857).</li>
         <li><b>Periodos de los datos:</b> los encharcamientos (lo que aprende la IA) son reportes de 2016 a 2018. La lluvia de temporada usada como variable viene de las normales climatológicas 1981–2010 del Atlas (clima típico de largo plazo). La gráfica de NASA POWER del explorador es la climatología mensual 2001–2025 (MERRA-2), consultada en vivo como contexto. No se usó para entrenar el modelo.</li>
         <li><b>Validación:</b> la ciudad se dividió en bloques de 3 km asignados a 5 grupos. El modelo se entrenó con 4 grupos y se evaluó en el que no vio.</li>
+        <li><b>Explicación y confianza:</b> SHAP (TreeExplainer) para el aporte de cada variable por celda, y la dispersión de las predicciones de los 500 árboles para la confianza.</li>
+      </ul>
+      <ul class="en">
+        <li><b>Coordinate reference systems (CRS):</b> Atlas layers come in ITRF2008 epoch 2010.0 (EPSG:6365). The analysis (grid, distances, terrain and hydrology) was done in UTM zone 14N, WGS84 (EPSG:32614), to measure in meters. Viewer layers are in geographic WGS84 (EPSG:4326) and Leaflet displays them in Web Mercator (EPSG:3857).</li>
+        <li><b>Data periods:</b> floodings (what the AI learns) are reports from 2016 to 2018. The rainy-season rainfall variable comes from the Atlas 1981–2010 climate normals (long-term typical climate). The NASA POWER chart in the explorer is the 2001–2025 monthly climatology (MERRA-2), fetched live as context. It was not used to train the model.</li>
+        <li><b>Validation:</b> the city was split into 3 km blocks assigned to 5 groups. The model was trained on 4 groups and tested on the unseen one.</li>
+        <li><b>Explanation and confidence:</b> SHAP (TreeExplainer) for each variable's contribution per cell, and the spread of the 500 trees' predictions for confidence.</li>
       </ul>
     </section>
 
-    <a class="siguiente" href="explorador.html">Siguiente: explora tu colonia →</a>
+    <a class="siguiente" href="explorador.html"><span class="es">Siguiente: explora tu colonia →</span><span class="en">Next: explore your neighborhood →</span></a>
   </aside>
 
   <div class="mapas">
-    <main id="mapa2a" class="mapa"><div class="etiqueta-mapa">Mapa 2a · Modelo de IA + ríos y pasos a desnivel</div></main>
-    <main id="mapa2b" class="mapa"><div class="etiqueta-mapa">Mapa 2b · Atlas de Riesgos: peligro por AGEB</div></main>
+    <main id="mapa2a" class="mapa"><div class="etiqueta-mapa"><span class="es">Mapa 2a · Modelo de IA + ríos y pasos a desnivel</span><span class="en">Map 2a · AI model + rivers and underpasses</span></div></main>
+    <main id="mapa2b" class="mapa"><div class="etiqueta-mapa"><span class="es">Mapa 2b · Atlas de Riesgos: peligro por AGEB</span><span class="en">Map 2b · Risk Atlas: hazard by census tract</span></div></main>
   </div>
 </div>
 
-<script src="comun.js?v=4"></script>
-<script src="pagina2.js?v=4"></script>
+<script src="comun.js?v=5"></script>
+<script src="pagina2.js?v=5"></script>
 </body>
 </html>

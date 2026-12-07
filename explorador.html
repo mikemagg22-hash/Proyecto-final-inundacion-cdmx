@@ -4,44 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3 · Explorador local | ¿Dónde se encharca la CDMX?</title>
+<script>(function(){var l='es';try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='es')localStorage.setItem('lang',q);l=localStorage.getItem('lang')||'es';}catch(e){}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l;})();</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="menu">
-  <div class="marca">¿Dónde se encharca la CDMX?<small>Susceptibilidad a inundación pluvial con IA</small></div>
+  <div class="marca"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></div>
   <nav>
-    <a href="index.html"><span class="n">1</span>Panorama general</a>
-    <a href="factores.html"><span class="n">2</span>Factores y validación</a>
-    <a href="explorador.html" class="activo"><span class="n">3</span>Explorador local</a>
+    <a href="index.html"><span class="n">1</span><span class="es">Panorama<span class="largo"> general</span></span><span class="en">Overview</span></a>
+    <a href="factores.html"><span class="n">2</span><span class="es">Factores<span class="largo"> y validación</span></span><span class="en">Factors<span class="largo"> &amp; validation</span></span></a>
+    <a href="explorador.html" class="activo"><span class="n">3</span><span class="es">Explorador<span class="largo"> local</span></span><span class="en"><span class="largo">Local </span>Explorer</span></a>
   </nav>
+  <button class="idioma" onclick="cambiarIdioma()" title="Español / English"><span class="es">EN</span><span class="en">ES</span></button>
 </div>
 
 <div id="app">
   <aside id="panel">
     <header class="pag">
-      <p class="kicker">Página 3 de 3</p>
-      <h1>3 · Explorador local: tu colonia y tu calle</h1>
-      <p>Busca un lugar, filtra por alcaldía o por clase, y consulta la susceptibilidad y la lluvia de cada celda de 200 m.</p>
+      <p class="kicker"><span class="es">Página 3 de 3</span><span class="en">Page 3 of 3</span></p>
+      <h1 class="es">3 · Explorador local: tu colonia y tu calle</h1>
+      <h1 class="en">3 · Local explorer: your neighborhood and your street</h1>
+      <p class="es">Busca un lugar, filtra por alcaldía o por clase, y consulta la susceptibilidad y la lluvia de cada celda de 200 m.</p>
+      <p class="en">Search a place, filter by borough or class, and check the susceptibility and rainfall of every 200 m cell.</p>
     </header>
 
     <section>
-      <h2>Busca tu colonia o calle</h2>
+      <h2><span class="es">Busca tu colonia o calle</span><span class="en">Search your neighborhood or street</span></h2>
       <form class="buscar" id="buscador">
         <input id="q" type="text" placeholder="Ej. Pantitlán, Iztacalco" autocomplete="off">
-        <button class="btn primario" type="submit">Buscar</button>
+        <button class="btn primario" type="submit"><span class="es">Buscar</span><span class="en">Search</span></button>
       </form>
-      <p class="nota">El mapa te lleva al lugar y abre de inmediato su ficha: probabilidad, factores que la suben o bajan y lluvia mensual (NASA POWER). También puedes usar el botón ◎ del mapa para ir a tu ubicación.</p>
+      <p class="nota es">El mapa te lleva al lugar y abre de inmediato su ficha: probabilidad, por qué la IA le dio ese valor, confianza y lluvia mensual (NASA POWER). También puedes usar el botón ◎ del mapa para ir a tu ubicación.</p>
+      <p class="nota en">The map takes you there and opens its popup: probability, why the AI gave that value, confidence and monthly rainfall (NASA POWER). You can also use the ◎ map button to go to your location.</p>
     </section>
 
     <section class="filtros">
-      <h2>Filtros</h2>
-      <div class="grupo"><b>Alcaldía</b>
+      <h2><span class="es">Filtros</span><span class="en">Filters</span></h2>
+      <div class="grupo"><b><span class="es">Alcaldía</span><span class="en">Borough</span></b>
         <select id="fAlc"><option value="">Toda la ciudad</option></select>
       </div>
-      <div class="grupo"><b>Clases de susceptibilidad visibles</b><div id="fClases"></div></div>
-      <div class="grupo"><b>Encharcamientos por año</b>
+      <div class="grupo"><b><span class="es">Clases de susceptibilidad visibles</span><span class="en">Visible susceptibility classes</span></b><div id="fClases"></div></div>
+      <div class="grupo"><b><span class="es">Encharcamientos por año</span><span class="en">Floodings by year</span></b>
         <label><input type="checkbox" class="fAnio" value="2016" checked> 2016</label>
         <label><input type="checkbox" class="fAnio" value="2017" checked> 2017</label>
         <label><input type="checkbox" class="fAnio" value="2018" checked> 2018</label>
@@ -50,57 +55,69 @@
     </section>
 
     <section>
-      <h2>Mapa 3 · Detalle local</h2>
-      <p>A esta escala se distinguen las calles: las celdas más oscuras siguen las avenidas, los pasos a desnivel y las partes bajas del antiguo lago. Los puntos son los encharcamientos reportados. Da clic en un punto para ver la fecha y la dirección.</p>
-      <p><b>Lugares para probar:</b><br>
-        <a href="#" class="ir" data-ll="19.4088,-99.0976,15">Iztacalco (8 reportes, «Muy alta»)</a> ·
+      <h2><span class="es">Mapa 3 · Detalle local</span><span class="en">Map 3 · Local detail</span></h2>
+      <p class="es">A esta escala se distinguen las calles: las celdas más oscuras siguen las avenidas, los pasos a desnivel y las partes bajas del antiguo lago. Los puntos son los encharcamientos reportados. Da clic en un punto para ver la fecha y la dirección.</p>
+      <p class="en">At this scale streets are visible: the darkest cells follow avenues, underpasses and the low parts of the former lake. The dots are reported floodings. Click a dot to see its date and address.</p>
+      <p><b><span class="es">Lugares para probar:</span><span class="en">Places to try:</span></b><br>
+        <a href="#" class="ir" data-ll="19.4088,-99.0976,15">Iztacalco (<span class="es">8 reportes, «Muy alta»</span><span class="en">8 reports, "Very high"</span>)</a> ·
         <a href="#" class="ir" data-ll="19.4329,-99.1410,15">Centro, Eje Central</a> ·
-        <a href="#" class="ir" data-ll="19.3700,-99.0700,15">Iztapalapa centro</a>
+        <a href="#" class="ir" data-ll="19.3700,-99.0700,15">Iztapalapa <span class="es">centro</span><span class="en">center</span></a>
       </p>
     </section>
 
     <section>
-      <h2>¿Cuándo se encharca?</h2>
-      <button class="btn-panel" id="btnTemp">▶ Ver la temporada de lluvias en el mapa</button>
-      <p class="nota">Recorre el año mes por mes: aparecen en el mapa los encharcamientos de cada mes junto con la lluvia promedio de NASA POWER.</p>
+      <h2><span class="es">¿Cuándo se encharca?</span><span class="en">When does it flood?</span></h2>
+      <button class="btn-panel" id="btnTemp"><span class="es">▶ Ver la temporada de lluvias en el mapa</span><span class="en">▶ Play the rainy season on the map</span></button>
+      <p class="nota es">Recorre el año mes por mes: aparecen en el mapa los encharcamientos de cada mes junto con la lluvia promedio de NASA POWER.</p>
+      <p class="nota en">Walks through the year month by month: each month's floodings appear on the map together with NASA POWER average rainfall.</p>
       <figure>
-        <img src="temporada.png" alt="Gráfica de barras de encharcamientos por mes, con máximo en julio">
-        <figcaption>Figura 5. Encharcamientos reportados por mes (2016–2018, reportes con fecha). El 73 % ocurre de junio a septiembre, igual que el máximo de lluvia que muestra NASA POWER en cada celda. Elaboración propia con datos del Atlas de Riesgos.</figcaption>
+        <img src="temporada.png" alt="Encharcamientos por mes / Floodings by month">
+        <figcaption class="es">Figura 5. Encharcamientos reportados por mes (2016–2018, reportes con fecha). El 73 % ocurre de junio a septiembre, igual que el máximo de lluvia que muestra NASA POWER en cada celda. Elaboración propia con datos del Atlas de Riesgos.</figcaption>
+        <figcaption class="en">Figure 5. Reported floodings by month (2016–2018, dated reports). 73 % happen from June to September, matching the rainfall peak NASA POWER shows in every cell. Own elaboration with Risk Atlas data.</figcaption>
       </figure>
     </section>
 
     <section>
-      <h2>Descargar datos</h2>
-      <p class="nota">Datos abiertos del proyecto, listos para QGIS, ArcGIS o Excel (WGS84, EPSG:4326).</p>
+      <h2><span class="es">Descargar datos</span><span class="en">Download data</span></h2>
+      <p class="nota"><span class="es">Datos abiertos del proyecto, listos para QGIS, ArcGIS o Excel (WGS84, EPSG:4326).</span><span class="en">Open project data, ready for QGIS, ArcGIS or Excel (WGS84, EPSG:4326).</span></p>
       <ul class="descargas">
-        <li><a href="celdas_susceptibilidad.csv" download>📊 Celdas con susceptibilidad y sus 3 factores principales (CSV, 15,471 filas)</a></li>
-        <li><a href="resumen_alcaldias.csv" download>📊 Resumen por alcaldía (CSV)</a></li>
-        <li><a href="susceptibilidad.geojson" download>🗺 Malla de susceptibilidad 200 m (GeoJSON)</a></li>
-        <li><a href="encharcamientos.geojson" download>📍 Encharcamientos 2016–2018 (GeoJSON)</a></li>
-        <li><a href="lago.geojson" download>🌊 Antigua zona lacustre, Zona III (GeoJSON)</a></li>
-        <li><a href="shap.json" download>🧠 Explicación de la IA por celda (SHAP, JSON)</a></li>
+        <li><a href="celdas_susceptibilidad.csv" download>📊 <span class="es">Celdas con susceptibilidad y sus 3 factores principales (CSV, 15,471 filas)</span><span class="en">Cells with susceptibility and top 3 factors (CSV, 15,471 rows)</span></a></li>
+        <li><a href="resumen_alcaldias.csv" download>📊 <span class="es">Resumen por alcaldía (CSV)</span><span class="en">Summary by borough (CSV)</span></a></li>
+        <li><a href="susceptibilidad.geojson" download>🗺 <span class="es">Malla de susceptibilidad 200 m (GeoJSON)</span><span class="en">200 m susceptibility grid (GeoJSON)</span></a></li>
+        <li><a href="encharcamientos.geojson" download>📍 <span class="es">Encharcamientos 2016–2018 (GeoJSON)</span><span class="en">Floodings 2016–2018 (GeoJSON)</span></a></li>
+        <li><a href="lago.geojson" download>🌊 <span class="es">Antigua zona lacustre, Zona III (GeoJSON)</span><span class="en">Former lakebed, Zone III (GeoJSON)</span></a></li>
+        <li><a href="shap.json" download>🧠 <span class="es">Explicación de la IA por celda (SHAP, JSON)</span><span class="en">AI explanation per cell (SHAP, JSON)</span></a></li>
+        <li><a href="confianza.json" download>🎯 <span class="es">Confianza de la IA por celda (JSON)</span><span class="en">AI confidence per cell (JSON)</span></a></li>
       </ul>
-      <p class="nota">Cada ficha tiene además el botón <b>🔗 Copiar link de esta celda</b>, para compartir un punto exacto del mapa.</p>
+      <p class="nota es">Cada ficha tiene además el botón <b>🔗 Copiar link de esta celda</b>, para compartir un punto exacto del mapa.</p>
+      <p class="nota en">Every popup also has a <b>🔗 Copy link to this cell</b> button to share an exact spot on the map.</p>
     </section>
 
     <section class="creditos">
-      <h2>Datos y herramientas</h2>
-      <ul>
+      <h2><span class="es">Datos y herramientas</span><span class="en">Data and tools</span></h2>
+      <ul class="es">
         <li>Encharcamientos 2016–2018, zonificación geotécnica, hundimientos, ríos, cuerpos de agua, lluvia (normales 1981–2010) y peligro por AGEB: <a href="https://www.atlas.cdmx.gob.mx/datosabiertos.html" target="_blank">Atlas de Riesgos CDMX – Datos abiertos</a>.</li>
         <li>Relieve: Terrain Tiles (AWS / Mapzen), remuestreado a 30 m. Vialidades y pasos a desnivel: © colaboradores de OpenStreetMap.</li>
         <li>Lluvia en el punto: climatología mensual 2001–2025 de <a href="https://power.larc.nasa.gov" target="_blank">NASA POWER</a> (MERRA-2), consultada en vivo. Buscador: Nominatim (OpenStreetMap).</li>
-        <li>Procesamiento: Python (pysheds, GeoPandas, scikit-learn). Visor: Leaflet 1.9.4, publicado en GitHub Pages.</li>
+        <li>Procesamiento: Python (pysheds, GeoPandas, scikit-learn, SHAP). Visor: Leaflet 1.9.4 y MapLibre GL JS (3D), publicado en GitHub Pages.</li>
       </ul>
-      <p class="nota">Aviso: es un ejercicio académico. Los reportes ciudadanos tienen sesgos y el mapa no sustituye al Atlas de Riesgos oficial.</p>
+      <ul class="en">
+        <li>Floodings 2016–2018, geotechnical zoning, subsidence, rivers, water bodies, rainfall (1981–2010 normals) and hazard by census tract: <a href="https://www.atlas.cdmx.gob.mx/datosabiertos.html" target="_blank">Mexico City Risk Atlas – Open data</a>.</li>
+        <li>Terrain: Terrain Tiles (AWS / Mapzen), resampled to 30 m. Roads and underpasses: © OpenStreetMap contributors.</li>
+        <li>Point rainfall: 2001–2025 monthly climatology from <a href="https://power.larc.nasa.gov" target="_blank">NASA POWER</a> (MERRA-2), fetched live. Geocoder: Nominatim (OpenStreetMap).</li>
+        <li>Processing: Python (pysheds, GeoPandas, scikit-learn, SHAP). Viewer: Leaflet 1.9.4 and MapLibre GL JS (3D), hosted on GitHub Pages.</li>
+      </ul>
+      <p class="nota es">Aviso: es un ejercicio académico. Los reportes ciudadanos tienen sesgos y el mapa no sustituye al Atlas de Riesgos oficial.</p>
+      <p class="nota en">Disclaimer: this is an academic exercise. Citizen reports are biased and the map does not replace the official Risk Atlas.</p>
     </section>
 
-    <a class="siguiente" href="index.html">← Volver al panorama general</a>
+    <a class="siguiente" href="index.html"><span class="es">← Volver al panorama general</span><span class="en">← Back to the overview</span></a>
   </aside>
 
-  <div class="mapas"><main id="mapa3" class="mapa"><div class="etiqueta-mapa">Mapa 3 · Explorador local (clic en una celda)</div></main></div>
+  <div class="mapas"><main id="mapa3" class="mapa"><div class="etiqueta-mapa"><span class="es">Mapa 3 · Explorador local (clic en una celda)</span><span class="en">Map 3 · Local explorer (click a cell)</span></div></main></div>
 </div>
 
-<script src="comun.js?v=4"></script>
-<script src="pagina3.js?v=4"></script>
+<script src="comun.js?v=5"></script>
+<script src="pagina3.js?v=5"></script>
 </body>
 </html>

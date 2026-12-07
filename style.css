@@ -193,3 +193,50 @@ ul.descargas { padding-left: 0; list-style: none; margin: 4px 0; }
 ul.descargas li { margin: 5px 0; font-size: 13px; }
 ul.descargas a { text-decoration: none; }
 ul.descargas a:hover { text-decoration: underline; }
+
+/* ---------- Idioma ---------- */
+html[data-lang="en"] .es, html:not([data-lang="en"]) .en { display: none !important; }
+.idioma { margin-left: 10px; border: 2px solid rgba(255,255,255,.8); background: transparent; color: #fff; font-weight: 800; font-size: 13px;
+          border-radius: 16px; padding: 4px 10px; cursor: pointer; flex: none; }
+.idioma:hover { background: #fff; color: var(--azul); }
+
+/* ---------- Leyenda plegable ---------- */
+.ley-tit { font-weight: 700; font-size: 12px; cursor: pointer; user-select: none; color: var(--azul); margin-bottom: 4px; }
+.ley-tit .flecha::after { content: '▾'; }
+.leyenda.plegada .ley-tit { margin-bottom: 0; }
+.leyenda.plegada .ley-tit .flecha::after { content: '▸'; }
+.leyenda.plegada .ley-cuerpo { display: none; }
+.ley-nota { font-size: 10.5px; color: var(--gris); margin-top: 2px; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+  #menu { height: var(--nav); min-height: 0; flex-wrap: nowrap; padding: 0 8px; gap: 6px; }
+  #menu .marca { font-size: 13px; line-height: 1.15; white-space: normal; max-width: 150px; }
+  #menu .marca small { display: none; }
+  #menu nav { margin-left: auto; flex-wrap: nowrap; gap: 2px; }
+  #menu nav a { padding: 6px 7px; font-size: 12.5px; }
+  #menu nav a .n { width: 18px; height: 18px; line-height: 18px; margin-right: 4px; font-size: 11px; }
+  .largo { display: none; }
+  .idioma { margin-left: 2px; padding: 3px 7px; font-size: 12px; }
+  #app { top: var(--nav); }
+  .leyenda { font-size: 11px; line-height: 15px; padding: 6px 8px; max-height: 45vh; }
+  .leaflet-control-attribution { font-size: 9px !important; max-width: 62vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .leaflet-popup-content { max-height: 48vh; }
+  .etiqueta-mapa { font-size: 11px; max-width: 70%; white-space: normal; text-align: center; }
+  .btn-recorrido { top: 54px; font-size: 13px; padding: 8px 14px; }
+  /* durante el recorrido el mapa ocupa toda la pantalla */
+  body.en-rec #panel { display: none; }
+  body.en-rec .mapas { height: 100%; }
+  .tarjeta-rec { left: 8px; right: 8px; width: auto; bottom: 22px; padding: 10px 12px 9px; font-size: 12.5px; line-height: 1.4; }
+  .tarjeta-rec h3 { font-size: 15.5px; }
+  .tarjeta-rec p { margin-bottom: 7px; }
+  .reloj-mes { min-width: 0; width: calc(100% - 100px); padding: 6px 8px; top: 46px; }
+  .reloj-mes .mes { font-size: 22px; }
+  .reloj-mes svg { width: 100%; height: auto; }
+  .cascada svg, .lluvia svg { width: 100%; height: auto; }
+  .lago-tit { font-size: 11px; top: 46px; }
+}
+@media (max-width: 420px) {
+  #menu .marca { display: none; }
+  #menu nav { margin-left: 0; }
+}

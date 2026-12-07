@@ -1,7 +1,9 @@
 // Página 3 · Explorador local (Local Details): buscador, filtros, ubicación y ficha por celda
 var map = crearMapa('mapa3', [19.40, -99.12], 13);
-var base = mapasBase(); base['OpenStreetMap'].addTo(map);
-var av = aviso(map, 'Cargando mapa…');
+var base = mapasBase(); base[BASE_OSM].addTo(map);
+if (LANG === 'en') document.title = '3 · Local explorer | Where does Mexico City flood?';
+if (LANG === 'en') { document.getElementById('q').placeholder = 'e.g. Pantitlán, Iztacalco'; document.getElementById('fAlc').options[0].textContent = 'Whole city'; }
+var av = aviso(map, T('Cargando mapa…', 'Loading map…'));
 var DATOS = {}, ia = null, ench = null, alcCapa = null, rios = null, desn = null, ctlCapas = null, refrescarLeyenda = null;
 var marca = null;
 
@@ -30,10 +32,10 @@ function dibujar() {
   });
   if (iaOn) ia.addTo(map);
   if (enchOn) ench.addTo(map);
-  ctlCapas.addOverlay(ia, 'Susceptibilidad (modelo de IA)');
-  ctlCapas.addOverlay(ench, 'Encharcamientos 2016–2018');
+  ctlCapas.addOverlay(ia, T('Susceptibilidad (modelo de IA)', 'Susceptibility (AI model)'));
+  ctlCapas.addOverlay(ench, T('Encharcamientos 2016–2018', 'Floodings 2016–2018'));
   refrescarLeyenda = leyendaDinamica._actual(ia, ench);
-  document.getElementById('contador').textContent = nCeldas.toLocaleString('es-MX') + ' celdas visibles (' + (nCeldas * 0.04).toFixed(0) + ' km²) · ' + nPts + ' encharcamientos';
+  document.getElementById('contador').textContent = nCeldas.toLocaleString('es-MX') + T(' celdas visibles (', ' visible cells (') + (nCeldas * 0.04).toFixed(0) + ' km²) · ' + nPts + T(' encharcamientos', ' floodings');
 }
 
 Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON('encharcamientos.geojson'),
@@ -43,7 +45,7 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   d[3].features.forEach(function (f) { ESTAD_ALC[f.properties.nombre] = f.properties; }); DATOS.sus = d[1]; DATOS.ench = d[2]; DATOS.alc = d[3];
   alcCapa = capaAlcaldias(d[3]).addTo(map);
   rios = capaRios(d[4]); desn = capaDesniveles(d[5]);
-  ctlCapas = L.control.layers(base, { 'Límites de alcaldías': alcCapa, 'Ríos y canales': rios, 'Pasos a desnivel (OSM)': desn }, { collapsed: true }).addTo(map);
+  ctlCapas = L.control.layers(base, { [T('Límites de alcaldías', 'Borough boundaries')]: alcCapa, [T('Ríos y canales', 'Rivers and canals')]: rios, [T('Pasos a desnivel (OSM)', 'Underpasses (OSM)')]: desn }, { collapsed: true }).addTo(map);
 
   // Leyenda dinámica que siempre apunta a las capas filtradas más recientes
   var capasLeyenda = { ia: null, ench: null, rios: rios, desn: desn, alc: alcCapa };
@@ -69,7 +71,7 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   dibujar();
   av.remove();
   abrirDesdeLink();
-}).catch(function (e) { av.textContent = 'No se pudieron cargar los datos: ' + e; });
+}).catch(function (e) { av.textContent = T('No se pudieron cargar los datos: ', 'Data could not be loaded: ') + e; });
 
 // Ir a un punto y abrir su ficha
 function irYMostrar(ll, lugar, zoom) {
@@ -80,7 +82,7 @@ function irYMostrar(ll, lugar, zoom) {
   map.once('moveend', function () {
     var c = ia ? celdaEn(ia, ll) : null;
     if (c) abrirCelda(map, c.feature.properties, ll, lugar);
-    else L.popup().setLatLng(ll).setContent('<b>' + (lugar || 'Punto') + '</b><br>Este punto está fuera de la zona urbana analizada o la ocultan los filtros activos.').openOn(map);
+    else L.popup().setLatLng(ll).setContent('<b>' + (lugar || T('Punto', 'Point')) + '</b><br>' + T('Este punto está fuera de la zona urbana analizada o la ocultan los filtros activos.', 'This point is outside the analyzed urban area or hidden by the active filters.')).openOn(map);
   });
 }
 
@@ -92,13 +94,13 @@ document.getElementById('buscador').addEventListener('submit', function (e) {
   fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=mx&viewbox=-99.37,19.60,-98.94,19.04&bounded=1&q=' + encodeURIComponent(q))
     .then(function (r) { return r.json(); })
     .then(function (res) {
-      if (!res.length) { alert('No encontré ese lugar dentro de la CDMX.'); return; }
+      if (!res.length) { alert(T('No encontré ese lugar dentro de la CDMX.', 'That place was not found inside Mexico City.')); return; }
       irYMostrar(L.latLng(+res[0].lat, +res[0].lon), res[0].display_name.split(',').slice(0, 2).join(','));
     });
 });
 
 // Botón de ubicación del usuario
-controlUbicacion(map, function (ll) { setTimeout(function () { irYMostrar(ll, 'Tu ubicación'); }, 300); });
+controlUbicacion(map, function (ll) { setTimeout(function () { irYMostrar(ll, T('Tu ubicación', 'Your location')); }, 300); });
 
 // Lugares de ejemplo
 document.querySelectorAll('a.ir').forEach(function (a) {
@@ -113,7 +115,8 @@ document.querySelectorAll('a.ir').forEach(function (a) {
 // =====================================================================
 // Animación: la temporada de lluvias mes por mes (encharcamientos con fecha)
 // =====================================================================
-var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var MESES = LANG === 'en' ? ['January','February','March','April','May','June','July','August','September','October','November','December'] :
+  ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 var ANIM = { on: false, timer: null };
 var LLUVIA_CDMX = null;   // mm por mes en el centro de la ciudad (NASA POWER), se consulta una vez
 function cargarLluviaCiudad() {
@@ -128,7 +131,7 @@ function animarTemporada() {
   if (ANIM.on) { detenerTemporada(); return; }
   if (!DATOS.ench) return;
   var btn = document.getElementById('btnTemp');
-  ANIM.on = true; btn.textContent = '■ Detener animación';
+  ANIM.on = true; btn.textContent = T('■ Detener animación', '■ Stop animation');
   if (window.innerWidth <= 900) document.getElementById('mapa3').scrollIntoView();
   ANIM.vista = { c: map.getCenter(), z: map.getZoom() }; ANIM.enchOn = map.hasLayer(ench);
   map.closePopup(); if (ench) map.removeLayer(ench);
@@ -146,19 +149,19 @@ function animarTemporada() {
     var i = 0, acum = 0;
     function grafica(mes) {
       var w = 280, h = 46, bw = w / 12, maxLl = lluvia ? Math.max.apply(null, lluvia) : 1;
-      return '<svg width="' + w + '" height="' + (h + 12) + '">' + MESES.map(function (n, k) {
+      return '<svg width="' + w + '" height="' + (h + 12) + '" viewBox="0 0 ' + w + ' ' + (h + 12) + '">' + MESES.map(function (n, k) {
         var x = k * bw, hE = porMes[k].length / maxMes * h, hL = lluvia ? lluvia[k] / maxLl * h : 0, act = k === mes, pas = k <= mes;
         return (lluvia ? '<rect x="' + (x + 2) + '" y="' + (h - hL) + '" width="' + (bw - 4) + '" height="' + hL + '" fill="rgba(159,227,234,' + (pas ? .35 : .12) + ')"/>' : '') +
           '<rect x="' + (x + bw / 2 - 4) + '" y="' + (h - hE) + '" width="8" height="' + hE + '" fill="' + (act ? '#e4572e' : (pas ? '#f2c14e' : 'rgba(255,255,255,.25)')) + '"/>' +
-          '<text x="' + (x + bw / 2) + '" y="' + (h + 11) + '" font-size="9" text-anchor="middle" fill="' + (act ? '#fff' : 'rgba(255,255,255,.6)') + '">' + 'EFMAMJJASOND'[k] + '</text>';
+          '<text x="' + (x + bw / 2) + '" y="' + (h + 11) + '" font-size="9" text-anchor="middle" fill="' + (act ? '#fff' : 'rgba(255,255,255,.6)') + '">' + T('EFMAMJJASOND', 'JFMAMJJASOND')[k] + '</text>';
       }).join('') + '</svg>';
     }
     function paso() {
       if (!ANIM.on) return;
       if (i === 12) {
         var lluviosa = porMes.slice(5, 9).reduce(function (a, x) { return a + x.length; }, 0);
-        ANIM.reloj.innerHTML = '<div class="mes">Junio – septiembre</div><div class="dato"><b>' + Math.floor(lluviosa / total * 100) + ' %</b> de los ' + total +
-          ' encharcamientos con fecha ocurre en la temporada de lluvias</div>' + grafica(11).replace(/#e4572e/g, '#f2c14e');
+        ANIM.reloj.innerHTML = '<div class="mes">' + T('Junio – septiembre', 'June – September') + '</div><div class="dato"><b>' + Math.floor(lluviosa / total * 100) + ' %</b> ' + T('de los ' + total +
+          ' encharcamientos con fecha ocurre en la temporada de lluvias', 'of the ' + total + ' dated floodings happen in the rainy season') + '</div>' + grafica(11).replace(/#e4572e/g, '#f2c14e');
         ANIM.timer = setTimeout(detenerTemporada, 6000); return;
       }
       ANIM.grupo.eachLayer(function (l) { l.setStyle({ radius: 3, fillColor: '#5b6b78', color: '#fff', weight: 0.6, fillOpacity: 0.55 }); });
@@ -167,9 +170,9 @@ function animarTemporada() {
         L.circleMarker([c[1], c[0]], { renderer: svg, className: 'pt-mes', radius: 6, color: '#fff', weight: 1.5, fillColor: '#e4572e', fillOpacity: 0.95, interactive: false }).addTo(ANIM.grupo);
       });
       acum += porMes[i].length;
-      ANIM.reloj.innerHTML = '<div class="mes">' + MESES[i] + '</div><div class="dato"><b>' + porMes[i].length + '</b> encharcamientos este mes' +
-        (lluvia ? ' · lluvia promedio <b>' + lluvia[i] + ' mm</b>' : '') + '</div>' + grafica(i) +
-        '<div class="dato" style="font-size:11px;opacity:.75">Barras rojas/amarillas: encharcamientos 2016–2018 · fondo: lluvia (NASA POWER)</div>';
+      ANIM.reloj.innerHTML = '<div class="mes">' + MESES[i] + '</div><div class="dato"><b>' + porMes[i].length + '</b> ' + T('encharcamientos este mes', 'floodings this month') +
+        (lluvia ? T(' · lluvia promedio ', ' · average rainfall ') + '<b>' + lluvia[i] + ' mm</b>' : '') + '</div>' + grafica(i) +
+        '<div class="dato" style="font-size:11px;opacity:.75">' + T('Barras rojas/amarillas: encharcamientos 2016–2018 · fondo: lluvia (NASA POWER)', 'Red/yellow bars: floodings 2016–2018 · background: rainfall (NASA POWER)') + '</div>';
       i++; ANIM.timer = setTimeout(paso, porMes[i - 1].length > 60 ? 1900 : 1200);
     }
     setTimeout(paso, 1300);
@@ -182,13 +185,13 @@ function detenerTemporada() {
   map.getContainer().classList.remove('animando');
   if (ANIM.enchOn && ench) map.addLayer(ench);
   if (ANIM.vista) map.flyTo(ANIM.vista.c, ANIM.vista.z, { duration: 1.2 });
-  document.getElementById('btnTemp').textContent = '▶ Ver la temporada de lluvias en el mapa';
+  document.getElementById('btnTemp').textContent = T('▶ Ver la temporada de lluvias en el mapa', '▶ Play the rainy season on the map');
 }
 document.getElementById('btnTemp').addEventListener('click', animarTemporada);
 
 // Si se abrió con un link compartido (#ll=lat,lng), ir a esa celda
 function abrirDesdeLink() {
   var m = /ll=(-?[\d.]+),(-?[\d.]+)/.exec(location.hash);
-  if (m) irYMostrar(L.latLng(+m[1], +m[2]), 'Celda compartida', 16);
+  if (m) irYMostrar(L.latLng(+m[1], +m[2]), T('Celda compartida', 'Shared cell'), 16);
 }
 window.addEventListener('hashchange', abrirDesdeLink);

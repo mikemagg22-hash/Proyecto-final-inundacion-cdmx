@@ -3,7 +3,18 @@
 // Proyecto final · Web Mapping 2026 (MIIGAiK) · Miguel Ángel González García
 // =====================================================================
 
-var CLASES = { 1: ['Muy baja', '#ffffcc'], 2: ['Baja', '#a1dab4'], 3: ['Media', '#41b6c4'], 4: ['Alta', '#2c7fb8'], 5: ['Muy alta', '#253494'] };
+// ---------- Idioma (ES / EN): se elige con el botón del menú y se recuerda entre páginas ----------
+var LANG = document.documentElement.getAttribute('data-lang') || 'es';
+function T(es, en) { return LANG === 'en' ? en : es; }
+function cambiarIdioma() {
+  try { localStorage.setItem('lang', LANG === 'en' ? 'es' : 'en'); } catch (e) {}
+  location.href = location.href.replace(/[?&]lang=\w+/, '');
+}
+
+var CLASES = { 1: [T('Muy baja', 'Very low'), '#ffffcc'], 2: [T('Baja', 'Low'), '#a1dab4'], 3: [T('Media', 'Medium'), '#41b6c4'], 4: [T('Alta', 'High'), '#2c7fb8'], 5: [T('Muy alta', 'Very high'), '#253494'] };
+var ATLAS_EN = { 'Muy Bajo': 'Very low', 'Bajo': 'Low', 'Medio': 'Medium', 'Alto': 'High', 'Muy Alto': 'Very high' };
+function nomAtlas(k) { return LANG === 'en' ? (ATLAS_EN[k] || k) : k; }
+var BASE_GRIS = T('Gris claro (Esri)', 'Light gray (Esri)'), BASE_OSM = 'OpenStreetMap';
 var ATLAS = { 'Muy Bajo': '#fee5d9', 'Bajo': '#fcae91', 'Medio': '#fb6a4a', 'Alto': '#de2d26', 'Muy Alto': '#a50f15' };
 var COL_ANIO = { 2016: '#111111', 2017: '#555555', 2018: '#999999' };
 
@@ -12,12 +23,12 @@ function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new E
 // ---------- Mapas base ----------
 function mapasBase() {
   return {
-    'Gris claro (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    [BASE_GRIS]: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       maxNativeZoom: 16, maxZoom: 19, attribution: 'Base: Esri, HERE, Garmin, © OpenStreetMap contributors' }),
     'OpenStreetMap': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }),
-    'Satélite (Esri)': L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/WMTS/tile/1.0.0/World_Imagery/default/default028mm/{z}/{y}/{x}.jpg', {
-      maxZoom: 19, attribution: 'Imágenes: Esri, Maxar, Earthstar Geographics' })
+    [T('Satélite (Esri)', 'Satellite (Esri)')]: L.tileLayer('https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/WMTS/tile/1.0.0/World_Imagery/default/default028mm/{z}/{y}/{x}.jpg', {
+      maxZoom: 19, attribution: T('Imágenes', 'Imagery') + ': Esri, Maxar, Earthstar Geographics' })
   };
 }
 
@@ -35,7 +46,7 @@ function crearMapa(id, centro, zoom) {
 // ---------- Capas temáticas (fábricas) ----------
 function capaSusceptibilidad(data, onClick, filtro) {
   if (data.features.length && data.features[0].properties._i == null) data.features.forEach(function (f, i) { f.properties._i = i; });
-  cargarShap();
+  cargarShap(); cargarConf();
   return L.geoJSON(data, {
     filter: filtro,
     style: function (f) { return { stroke: false, fillColor: CLASES[f.properties.c][1], fillOpacity: f.properties.c === 1 ? 0.35 : 0.75 }; },
@@ -45,17 +56,18 @@ function capaSusceptibilidad(data, onClick, filtro) {
 function capaAtlas(data) {
   return L.geoJSON(data, {
     style: function (f) { return { color: '#666', weight: 0.3, fillColor: ATLAS[f.properties.INUNDACION] || '#ccc', fillOpacity: 0.7 }; },
-    onEachFeature: function (f, l) { l.bindPopup('<b>Atlas de Riesgos CDMX</b><br>Peligro por inundación (AGEB): <b>' + f.properties.INUNDACION + '</b><br>' + (f.properties.ALCALDIA || '')); }
+    onEachFeature: function (f, l) { l.bindPopup('<b>' + T('Atlas de Riesgos CDMX', 'Mexico City Risk Atlas') + '</b><br>' + T('Peligro por inundación (AGEB)', 'Flood hazard (census tract)') + ': <b>' + nomAtlas(f.properties.INUNDACION) + '</b><br>' + (f.properties.ALCALDIA || '')); }
   });
 }
 function capaRios(data) {
   return L.geoJSON(data, {
     style: function (f) { return { color: '#1f78d1', weight: f.properties.CONDICION === 'PERENNE' ? 2.4 : 1.3, opacity: 0.9 }; },
-    onEachFeature: function (f, l) { l.bindTooltip((f.properties.NOMBRE || 'Corriente sin nombre') + ' (' + (f.properties.CONDICION || '').toLowerCase() + ')'); }
+    onEachFeature: function (f, l) { var cond = (f.properties.CONDICION || '').toLowerCase(); if (LANG === 'en') cond = { perenne: 'perennial', intermitente: 'intermittent' }[cond] || cond;
+      l.bindTooltip((f.properties.NOMBRE || T('Corriente sin nombre', 'Unnamed stream')) + ' (' + cond + ')'); }
   });
 }
 function capaDesniveles(data) {
-  return L.geoJSON(data, { style: { color: '#e4572e', weight: 4, opacity: 0.95 } }).bindTooltip('Paso a desnivel / vialidad deprimida (OSM)');
+  return L.geoJSON(data, { style: { color: '#e4572e', weight: 4, opacity: 0.95 } }).bindTooltip(T('Paso a desnivel / vialidad deprimida (OSM)', 'Underpass / depressed road (OSM)'));
 }
 function capaEncharcamientos(data, filtro) {
   return L.geoJSON(data, {
@@ -65,8 +77,8 @@ function capaEncharcamientos(data, filtro) {
     },
     onEachFeature: function (f, l) {
       var p = f.properties;
-      l.bindPopup('<b>Encharcamiento reportado (' + p.anio + ')</b><br>' + (p.f ? p.f + '<br>' : '') + (p.calle || '') +
-                  '<br>Col. ' + (p.col || '–') + ', ' + (p.alc || ''));
+      l.bindPopup('<b>' + T('Encharcamiento reportado', 'Reported flooding') + ' (' + p.anio + ')</b><br>' + (p.f ? p.f + '<br>' : '') + (p.calle || '') +
+                  '<br>' + T('Col. ', 'Neighborhood: ') + (p.col || '–') + ', ' + (p.alc || ''));
     }
   });
 }
@@ -77,27 +89,38 @@ function capaAlcaldias(data) {
 var ESTAD_ALC = {};
 function htmlAlcaldia(nombre) {
   var p = ESTAD_ALC[nombre]; if (!p) return '';
-  return '<div class="alc-resumen"><b>Alcaldía ' + p.nombre + '</b>: ' + p.ench + ' encharcamientos en su zona urbana analizada (2016–2018) · ' + p.alta + ' % de su área urbana en clase Alta o Muy alta.</div>';
+  return '<div class="alc-resumen">' + T('<b>Alcaldía ' + p.nombre + '</b>: ' + p.ench + ' encharcamientos en su zona urbana analizada (2016–2018) · ' + p.alta + ' % de su área urbana en clase Alta o Muy alta.',
+    '<b>' + p.nombre + ' borough</b>: ' + p.ench + ' floodings in its analyzed urban area (2016–2018) · ' + p.alta + ' % of its urban area in High or Very high class.') + '</div>';
 }
 
 // ---------- Leyenda dinámica: muestra solo las capas encendidas ----------
 var DEF_LEYENDA = {
-  ia: function () { return '<h4>Susceptibilidad (IA)</h4>' + [5, 4, 3, 2, 1].map(function (k) { return '<i style="background:' + CLASES[k][1] + '"></i>' + CLASES[k][0]; }).join('<br>'); },
-  atlas: function () { return '<h4>Atlas: peligro por inundación</h4>' + ['Muy Alto', 'Alto', 'Medio', 'Bajo', 'Muy Bajo'].map(function (k) { return '<i style="background:' + ATLAS[k] + '"></i>' + k; }).join('<br>'); },
-  ench: function () { return '<h4>Encharcamientos reportados</h4>' + [2016, 2017, 2018].map(function (a) { return '<i class="pt" style="background:' + COL_ANIO[a] + '"></i>' + a; }).join('<br>'); },
-  rios: function () { return '<i class="ln"></i>Río o canal'; },
-  desn: function () { return '<i class="ln des"></i>Paso a desnivel'; },
-  alc: function () { return '<i class="ln alc"></i>Límite de alcaldía'; },
-  lago: function () { return '<i style="background:#2f7fc1"></i>Antiguo lago (Zona III lacustre)'; }
+  ia: function () { return '<h4>' + T('Susceptibilidad (IA)', 'Susceptibility (AI)') + '</h4>' + [5, 4, 3, 2, 1].map(function (k) { return '<i style="background:' + CLASES[k][1] + '"></i>' + CLASES[k][0]; }).join('<br>'); },
+  atlas: function () { return '<h4>' + T('Atlas: peligro por inundación', 'Atlas: flood hazard') + '</h4>' + ['Muy Alto', 'Alto', 'Medio', 'Bajo', 'Muy Bajo'].map(function (k) { return '<i style="background:' + ATLAS[k] + '"></i>' + nomAtlas(k); }).join('<br>'); },
+  conf: function () { return '<h4>' + T('Confianza de la IA', 'AI confidence') + '</h4>' + [0, 1, 2].map(function (k) { return '<i style="background:' + CONF_COL[k] + '"></i>' + CONF_NOM()[k]; }).join('<br>') +
+    '<div class="ley-nota">' + T('Acuerdo entre los 500 árboles', 'Agreement among the 500 trees') + '</div>'; },
+  ench: function () { return '<h4>' + T('Encharcamientos reportados', 'Reported floodings') + '</h4>' + [2016, 2017, 2018].map(function (a) { return '<i class="pt" style="background:' + COL_ANIO[a] + '"></i>' + a; }).join('<br>'); },
+  rios: function () { return '<i class="ln"></i>' + T('Río o canal', 'River or canal'); },
+  desn: function () { return '<i class="ln des"></i>' + T('Paso a desnivel', 'Underpass'); },
+  alc: function () { return '<i class="ln alc"></i>' + T('Límite de alcaldía', 'Borough boundary'); },
+  lago: function () { return '<i style="background:#2f7fc1"></i>' + T('Antiguo lago (Zona III lacustre)', 'Former lake (Zone III lakebed)'); }
 };
 function leyendaDinamica(map, capas, pos) {
   var ctl = L.control({ position: pos || 'bottomright' }), div;
-  ctl.onAdd = function () { div = L.DomUtil.create('div', 'leyenda'); actualizar(); return div; };
+  var cuerpo;
+  ctl.onAdd = function () {
+    div = L.DomUtil.create('div', 'leyenda' + (window.innerWidth <= 900 ? ' plegada' : ''));
+    var tit = L.DomUtil.create('div', 'ley-tit', div); tit.innerHTML = '🗂 ' + T('Leyenda', 'Legend') + ' <span class="flecha"></span>';
+    cuerpo = L.DomUtil.create('div', 'ley-cuerpo', div);
+    L.DomEvent.on(tit, 'click', function () { div.classList.toggle('plegada'); });
+    L.DomEvent.disableClickPropagation(div); L.DomEvent.disableScrollPropagation(div);
+    actualizar(); return div;
+  };
   function actualizar() {
-    if (!div) return;
+    if (!cuerpo) return;
     var partes = [];
     Object.keys(capas).forEach(function (k) { if (capas[k] && map.hasLayer(capas[k]) && DEF_LEYENDA[k]) partes.push('<div class="ley-bloque">' + DEF_LEYENDA[k]() + '</div>'); });
-    div.innerHTML = partes.join('') || '<i>Sin capas temáticas activas</i>';
+    cuerpo.innerHTML = partes.join('') || '<i>' + T('Sin capas temáticas activas', 'No thematic layers on') + '</i>';
   }
   map.on('layeradd layerremove', actualizar);
   ctl.addTo(map);
@@ -109,7 +132,7 @@ function controlPantallaCompleta(map) {
   var c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
-    a.href = '#'; a.title = 'Pantalla completa'; a.innerHTML = '⛶';
+    a.href = '#'; a.title = T('Pantalla completa', 'Full screen'); a.innerHTML = '⛶';
     L.DomEvent.on(a, 'click', function (e) {
       L.DomEvent.preventDefault(e);
       var el = map.getContainer();
@@ -127,13 +150,13 @@ function controlUbicacion(map, alEncontrar) {
   var c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
-    a.href = '#'; a.title = 'Ir a mi ubicación'; a.innerHTML = '◎';
+    a.href = '#'; a.title = T('Ir a mi ubicación', 'Go to my location'); a.innerHTML = '◎';
     L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); map.locate({ setView: true, maxZoom: 16 }); });
     return a;
   };
   c.addTo(map);
   map.on('locationfound', function (e) { if (alEncontrar) alEncontrar(e.latlng); });
-  map.on('locationerror', function () { alert('No fue posible obtener tu ubicación.'); });
+  map.on('locationerror', function () { alert(T('No fue posible obtener tu ubicación.', 'Your location could not be obtained.')); });
 }
 
 // ---------- Aviso de carga ----------
@@ -146,10 +169,32 @@ function aviso(map, texto) {
 var MODELO = null;
 // ---------- IA explicable: contribución real de cada variable (SHAP, calculado en Python) ----------
 var SHAP = null, _shapProm = null;
-var NOM_VAR = { elev: 'Altitud', pend: 'Pendiente', tpi: 'Posición en el relieve (TPI)', logacc: 'Acumulación de flujo', twi: 'Índice de humedad (TWI)',
+var NOM_VAR = LANG === 'en' ? { elev: 'Elevation', pend: 'Slope', tpi: 'Topographic position (TPI)', logacc: 'Flow accumulation', twi: 'Wetness index (TWI)',
+  hand: 'Height above drainage', depresion: 'Terrain depression', dist_rio: 'Closeness to river/canal', dist_agua: 'Closeness to water body',
+  zona_geo: 'Geotechnical zone', lluvia_temp: 'Rainy-season rainfall', hundimiento: 'Land subsidence', dist_via: 'Closeness to main road',
+  dens_vial: 'Main-road density', dist_desnivel: 'Closeness to underpass' } :
+  { elev: 'Altitud', pend: 'Pendiente', tpi: 'Posición en el relieve (TPI)', logacc: 'Acumulación de flujo', twi: 'Índice de humedad (TWI)',
   hand: 'Altura sobre el drenaje', depresion: 'Depresión del terreno', dist_rio: 'Cercanía a río o canal', dist_agua: 'Cercanía a cuerpo de agua',
   zona_geo: 'Zona geotécnica', lluvia_temp: 'Lluvia de temporada', hundimiento: 'Hundimiento del suelo', dist_via: 'Cercanía a vialidad primaria',
   dens_vial: 'Densidad de avenidas', dist_desnivel: 'Cercanía a paso a desnivel' };
+
+// ---------- Confianza del modelo: desacuerdo entre los 500 árboles del Random Forest ----------
+var CONF = null, _confProm = null, CONF_COL = ['#54278f', '#9e9ac8', '#f2f0f7'];
+function CONF_NOM() { return [T('Alta', 'High'), T('Media', 'Medium'), T('Baja', 'Low')]; }
+function cargarConf() {
+  if (!_confProm) _confProm = getJSON('confianza.json').then(function (j) { CONF = j; return j; }).catch(function () { return null; });
+  return _confProm;
+}
+function claseConf(i) { var d = CONF.de[i] / 10; return d < CONF.cortes_pp[0] ? 0 : (d < CONF.cortes_pp[1] ? 1 : 2); }
+function capaConfianza(data) {
+  return L.geoJSON(data, {
+    style: function (f) { var k = CONF ? claseConf(f.properties._i) : 1; return { stroke: false, fillColor: CONF_COL[k], fillOpacity: 0.85 }; },
+    onEachFeature: function (f, l) { l.on('click', function (e) { var i = f.properties._i;
+      L.popup().setLatLng(e.latlng).setContent('<div class="popup"><h3>' + T('Confianza de la IA', 'AI confidence') + ': ' + CONF_NOM()[claseConf(i)] + '</h3>' +
+        T('Probabilidad', 'Probability') + ': <b>' + f.properties.p + ' %</b><br>' + T('El 80 % de los árboles dio entre', '80 % of the trees gave between') + ' <b>' + CONF.q10[i] + ' %</b> ' + T('y', 'and') + ' <b>' + CONF.q90[i] + ' %</b>' +
+        '<br>' + T('Desacuerdo (desv. estándar)', 'Disagreement (std. dev.)') + ': ' + (CONF.de[i] / 10).toFixed(1) + ' pp</div>').openOn(l._map); }); }
+  });
+}
 function cargarShap() {
   if (!_shapProm) _shapProm = getJSON('shap.json').then(function (j) { SHAP = j; return j; }).catch(function () { return null; });
   return _shapProm;
@@ -167,12 +212,12 @@ function htmlCascada(p) {
   var a = aportes(p); if (!a) return '';
   var orden = Object.keys(a).sort(function (x, y) { return Math.abs(a[y]) - Math.abs(a[x]); });
   var top = orden.slice(0, 5), resto = +p.p - SHAP.base - top.reduce(function (s, k) { return s + a[k]; }, 0);
-  var filas = [{ n: 'Promedio del modelo', ini: 0, fin: SHAP.base, tipo: 'base' }], x = SHAP.base;
+  var filas = [{ n: T('Promedio del modelo', 'Model average'), ini: 0, fin: SHAP.base, tipo: 'base' }], x = SHAP.base;
   top.forEach(function (k) { filas.push({ n: NOM_VAR[k] || k, ini: x, fin: x + a[k], v: a[k] }); x += a[k]; });
-  filas.push({ n: 'Otras variables', ini: x, fin: +p.p, v: resto }); filas.push({ n: 'Resultado de la celda', ini: 0, fin: +p.p, tipo: 'fin' });
+  filas.push({ n: T('Otras variables', 'Other variables'), ini: x, fin: +p.p, v: resto }); filas.push({ n: T('Resultado de la celda', 'Cell result'), ini: 0, fin: +p.p, tipo: 'fin' });
   var W = 300, LX = 150, BW = W - LX - 38, H = 17;
   var esc = function (v) { return LX + Math.max(0, Math.min(100, v)) / 100 * BW; };
-  var svg = '<svg width="' + W + '" height="' + (filas.length * H + 14) + '">' +
+  var svg = '<svg width="' + W + '" height="' + (filas.length * H + 14) + '" viewBox="0 0 ' + W + ' ' + (filas.length * H + 14) + '">' +
     '<line x1="' + esc(50) + '" x2="' + esc(50) + '" y1="0" y2="' + (filas.length * H) + '" stroke="#ccc" stroke-dasharray="2,2"/>' +
     filas.map(function (f, i) {
       var y = i * H, x1 = esc(Math.min(f.ini, f.fin)), x2 = esc(Math.max(f.ini, f.fin)), col = f.tipo ? '#0b3954' : (f.v >= 0 ? '#d9534f' : '#3a9a5b');
@@ -182,38 +227,41 @@ function htmlCascada(p) {
         '<text x="' + (x2 + 4) + '" y="' + (y + 12) + '" font-size="10" fill="' + col + '" font-weight="600">' + et + '</text>';
     }).join('') +
     '<text x="' + esc(0) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888">0 %</text><text x="' + esc(50) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888" text-anchor="middle">50 %</text><text x="' + esc(100) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888" text-anchor="end">100 %</text></svg>';
-  return '<div class="cascada"><b>¿Por qué la IA le dio ' + p.p + ' %?</b><span class="nota-c">Aporte de cada variable en puntos porcentuales (SHAP)</span>' + svg + '</div>';
+  return '<div class="cascada"><b>' + T('¿Por qué la IA le dio ' + p.p + ' %?', 'Why did the AI give it ' + p.p + ' %?') + '</b><span class="nota-c">' +
+    T('Aporte de cada variable en puntos porcentuales (SHAP)', 'Contribution of each variable in percentage points (SHAP)') + '</span>' + svg + '</div>';
 }
 
 function nivel(v, p, inverso) {
   if (v == null || !p) return '';
   var alto = inverso ? v <= p[1] : v >= p[3], bajo = inverso ? v >= p[3] : v <= p[1];
-  return alto ? ' <span class="sube">▲ favorece</span>' : (bajo ? ' <span class="baja">▼ reduce</span>' : '');
+  return alto ? ' <span class="sube">▲ ' + T('favorece', 'raises') + '</span>' : (bajo ? ' <span class="baja">▼ ' + T('reduce', 'lowers') + '</span>' : '');
 }
 function htmlCelda(p, lugar, ll) {
   var P = (MODELO && MODELO.percentiles) || {}, cl = CLASES[p.c], A = aportes(p);
   var m = function (k, v, pc, inv) { var s = marcaShap(A, k); return s != null ? s : nivel(v, pc, inv); };
-  var zonas = { 1: 'I · Lomas', 2: 'II · Transición', 3: 'III · Lacustre' };
+  var zonas = { 1: T('I · Lomas', 'I · Hills'), 2: T('II · Transición', 'II · Transition'), 3: T('III · Lacustre', 'III · Lakebed') };
+  var conf = (CONF && p._i != null && CONF.de[p._i] != null) ? '<br>' + T('Confianza de la IA', 'AI confidence') + ': <b>' + CONF_NOM()[claseConf(p._i)] + '</b> <span class="nota-c" style="display:inline">(' +
+    T('80 % de los árboles: ', '80 % of trees: ') + CONF.q10[p._i] + '–' + CONF.q90[p._i] + ' %)</span>' : '';
   return '<div class="popup">' + (lugar ? '<div class="lugar">📍 ' + lugar + '</div>' : '') +
-    '<h3>Susceptibilidad: <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
-    'Probabilidad estimada por la IA: <b>' + p.p + ' %</b><br>' + (p.a || '') +
-    (p.n ? '<br><b>' + p.n + '</b> encharcamiento(s) reportado(s) en esta celda (2016–2018)' : '') +
+    '<h3>' + T('Susceptibilidad', 'Susceptibility') + ': <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
+    T('Probabilidad estimada por la IA', 'AI-estimated probability') + ': <b>' + p.p + ' %</b>' + conf + '<br>' + (p.a || '') +
+    (p.n ? '<br><b>' + p.n + '</b> ' + T('encharcamiento(s) reportado(s) en esta celda (2016–2018)', 'reported flooding(s) in this cell (2016–2018)') : '') +
     '<table>' +
-    '<tr><td>Altitud</td><td>' + p.e + ' m' + m('elev', p.e, P.elev, true) + '</td></tr>' +
-    '<tr><td>Altura sobre el drenaje</td><td>' + (+p.h).toFixed(1) + ' m' + m('hand', p.h, P.hand, true) + '</td></tr>' +
-    '<tr><td>Pendiente</td><td>' + (+p.pe).toFixed(1) + '°' + m('pend', p.pe, P.pend, true) + '</td></tr>' +
-    '<tr><td>Vialidad primaria</td><td>' + p.dv + ' m' + m('dist_via', p.dv, P.dist_via, true) + '</td></tr>' +
-    '<tr><td>Paso a desnivel</td><td>' + (p.dd / 1000).toFixed(1) + ' km' + m('dist_desnivel', p.dd, P.dist_desnivel, true) + '</td></tr>' +
-    '<tr><td>Río o canal</td><td>' + p.dr + ' m' + m('dist_rio', p.dr, P.dist_rio, true) + '</td></tr>' +
-    '<tr><td>Lluvia jun–sep (normal 1981–2010)</td><td>' + p.ll + ' mm' + m('lluvia_temp', p.ll, P.lluvia_temp, false) + '</td></tr>' +
-    '<tr><td>Zona geotécnica</td><td>' + (zonas[p.zg] || '–') + (m('zona_geo') || '') + '</td></tr>' +
+    '<tr><td>' + T('Altitud', 'Elevation') + '</td><td>' + p.e + ' m' + m('elev', p.e, P.elev, true) + '</td></tr>' +
+    '<tr><td>' + T('Altura sobre el drenaje', 'Height above drainage') + '</td><td>' + (+p.h).toFixed(1) + ' m' + m('hand', p.h, P.hand, true) + '</td></tr>' +
+    '<tr><td>' + T('Pendiente', 'Slope') + '</td><td>' + (+p.pe).toFixed(1) + '°' + m('pend', p.pe, P.pend, true) + '</td></tr>' +
+    '<tr><td>' + T('Vialidad primaria', 'Main road') + '</td><td>' + p.dv + ' m' + m('dist_via', p.dv, P.dist_via, true) + '</td></tr>' +
+    '<tr><td>' + T('Paso a desnivel', 'Underpass') + '</td><td>' + (p.dd / 1000).toFixed(1) + ' km' + m('dist_desnivel', p.dd, P.dist_desnivel, true) + '</td></tr>' +
+    '<tr><td>' + T('Río o canal', 'River or canal') + '</td><td>' + p.dr + ' m' + m('dist_rio', p.dr, P.dist_rio, true) + '</td></tr>' +
+    '<tr><td>' + T('Lluvia jun–sep (normal 1981–2010)', 'Jun–Sep rainfall (1981–2010 normal)') + '</td><td>' + p.ll + ' mm' + m('lluvia_temp', p.ll, P.lluvia_temp, false) + '</td></tr>' +
+    '<tr><td>' + T('Zona geotécnica', 'Geotechnical zone') + '</td><td>' + (zonas[p.zg] || '–') + (m('zona_geo') || '') + '</td></tr>' +
     '</table>' + htmlCascada(p) +
-    (ll ? '<button class="btn-compartir" onclick="compartirCelda(this,' + ll.lat.toFixed(5) + ',' + ll.lng.toFixed(5) + ')">🔗 Copiar link de esta celda</button>' : '') + '<div class="lluvia" id="lluvia">Consultando lluvia mensual en NASA POWER…</div></div>';
+    (ll ? '<button class="btn-compartir" onclick="compartirCelda(this,' + ll.lat.toFixed(5) + ',' + ll.lng.toFixed(5) + ')">🔗 ' + T('Copiar link de esta celda', 'Copy link to this cell') + '</button>' : '') + '<div class="lluvia" id="lluvia">' + T('Consultando lluvia mensual en NASA POWER…', 'Fetching monthly rainfall from NASA POWER…') + '</div></div>';
 }
 function abrirCelda(map, p, latlng, lugar) {
   if (map.getContainer().classList.contains('midiendo')) return;   // en modo medición no se abren fichas
-  cargarShap().then(function () {
-    L.popup({ maxWidth: 340, autoPanPaddingTopLeft: [10, 60] }).setLatLng(latlng).setContent(htmlCelda(p, lugar, latlng) + htmlAlcaldia(p.a)).openOn(map);
+  Promise.all([cargarShap(), cargarConf()]).then(function () {
+    L.popup({ maxWidth: Math.min(340, window.innerWidth - 80), autoPanPaddingTopLeft: [window.innerWidth <= 900 ? 52 : 10, 60] }).setLatLng(latlng).setContent(htmlCelda(p, lugar, latlng) + htmlAlcaldia(p.a)).openOn(map);
     lluviaNASA(latlng);
   });
 }
@@ -228,13 +276,13 @@ function lluviaNASA(ll) {
     var barras = mm.map(function (x, i) {
       var bh = x / max * (h - 14);
       return '<rect x="' + (i * bw + 2) + '" y="' + (h - 12 - bh) + '" width="' + (bw - 4) + '" height="' + bh + '" fill="' + (i >= 5 && i <= 8 ? '#087e8b' : '#9fb3c8') + '"/>' +
-             '<text x="' + (i * bw + bw / 2) + '" y="' + (h - 2) + '" font-size="9" text-anchor="middle" fill="#555">' + 'EFMAMJJASOND'[i] + '</text>';
+             '<text x="' + (i * bw + bw / 2) + '" y="' + (h - 2) + '" font-size="9" text-anchor="middle" fill="#555">' + T('EFMAMJJASOND', 'JFMAMJJASOND')[i] + '</text>';
     }).join('');
     var rango = (j.header && j.header.range) ? (j.header.range.match(/(\d{4})\D+(\d{4})/) || []).slice(1).join('–') : '';
     var el = document.getElementById('lluvia');
-    if (el) el.innerHTML = '<b>Lluvia mensual promedio (NASA POWER' + (rango ? ', ' + rango : '') + '):</b> ' +
-      Math.round(mm.reduce(function (a, b) { return a + b; }, 0)) + ' mm/año<svg width="' + w + '" height="' + h + '">' + barras + '</svg>';
-  }).catch(function () { var el = document.getElementById('lluvia'); if (el) el.textContent = 'No se pudo consultar NASA POWER.'; });
+    if (el) el.innerHTML = '<b>' + T('Lluvia mensual promedio', 'Average monthly rainfall') + ' (NASA POWER' + (rango ? ', ' + rango : '') + '):</b> ' +
+      Math.round(mm.reduce(function (a, b) { return a + b; }, 0)) + T(' mm/año', ' mm/year') + '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + barras + '</svg>';
+  }).catch(function () { var el = document.getElementById('lluvia'); if (el) el.textContent = T('No se pudo consultar NASA POWER.', 'NASA POWER could not be reached.'); });
 }
 
 // Busca la celda que contiene un punto (o la más cercana a menos de 300 m)
@@ -258,7 +306,7 @@ function controlMedicion(map) {
     var total = 0;
     for (var i = 1; i < puntos.length; i++) total += map.distance(puntos[i - 1], puntos[i]);
     if (etiqueta) marcas.removeLayer(etiqueta);
-    etiqueta = L.marker(e.latlng, { opacity: 0, interactive: false }).bindTooltip('Distancia: ' + formato(total), { permanent: true, direction: 'right', className: 'tt-medida' }).addTo(marcas);
+    etiqueta = L.marker(e.latlng, { opacity: 0, interactive: false }).bindTooltip(T('Distancia: ', 'Distance: ') + formato(total), { permanent: true, direction: 'right', className: 'tt-medida' }).addTo(marcas);
   }
   function cerrarPopup() { setTimeout(function () { map.closePopup(); }, 0); }
   function alternar() {
@@ -278,7 +326,7 @@ function controlMedicion(map) {
   var c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     boton = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
-    boton.href = '#'; boton.title = 'Medir distancia (clic en el mapa para agregar puntos; clic de nuevo aquí para terminar)'; boton.innerHTML = '📏';
+    boton.href = '#'; boton.title = T('Medir distancia (clic en el mapa para agregar puntos; clic de nuevo aquí para terminar)', 'Measure distance (click the map to add points; click here again to finish)'); boton.innerHTML = '📏';
     L.DomEvent.on(boton, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); alternar(); });
     return boton;
   };
@@ -294,8 +342,8 @@ function controlLago(map, datosLago, alCambiar) {
   var activo = false, razon = 0.5, boton;
   var cont = map.getContainer();
   var divisor = L.DomUtil.create('div', 'lago-divisor', cont);
-  divisor.innerHTML = '<div class="lago-asa" title="Arrastra para comparar">⇔</div>' +
-    '<div class="lago-tit izq">🌊 Antes: el lago</div><div class="lago-tit der">Hoy: la ciudad</div>';
+  divisor.innerHTML = '<div class="lago-asa" title="' + T('Arrastra para comparar', 'Drag to compare') + '">⇔</div>' +
+    '<div class="lago-tit izq">🌊 ' + T('Antes: el lago', 'Then: the lake') + '</div><div class="lago-tit der">' + T('Hoy: la ciudad', 'Now: the city') + '</div>';
   L.DomEvent.disableClickPropagation(divisor);
   function recortar() {
     if (!activo) return;
@@ -324,7 +372,7 @@ function controlLago(map, datosLago, alCambiar) {
   var c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     boton = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
-    boton.href = '#'; boton.title = 'La ciudad que fue lago: compara el antiguo lago con el mapa de hoy'; boton.innerHTML = '🌊';
+    boton.href = '#'; boton.title = T('La ciudad que fue lago: compara el antiguo lago con el mapa de hoy', 'The city that was a lake: compare the former lake with today\'s map'); boton.innerHTML = '🌊';
     L.DomEvent.on(boton, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); poner(!activo); });
     return boton;
   };
@@ -342,7 +390,8 @@ function controlLago(map, datosLago, alCambiar) {
 // ---------- Compartir: link directo a una celda (abre el Explorador en ese punto con su ficha) ----------
 function compartirCelda(btn, lat, lng) {
   var url = location.href.split('#')[0].replace(/[^\/]*$/, '') + 'explorador.html#ll=' + lat + ',' + lng;
-  var listo = function () { btn.textContent = '✔ Link copiado: pégalo donde quieras'; btn.classList.add('ok'); };
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(listo, function () { prompt('Copia este link:', url); });
-  else prompt('Copia este link:', url);
+  var listo = function () { btn.textContent = T('✔ Link copiado: pégalo donde quieras', '✔ Link copied: paste it anywhere'); btn.classList.add('ok'); };
+  var pedir = function () { prompt(T('Copia este link:', 'Copy this link:'), url); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(listo, pedir);
+  else pedir();
 }
