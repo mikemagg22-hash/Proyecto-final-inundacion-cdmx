@@ -3,15 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Susceptibilidad a encharcamientos e inundación pluvial en la Ciudad de México estimada con inteligencia artificial (Random Forest). Proyecto final de Web Mapping.">
 <title>3 · Explorador local | ¿Dónde se encharca la CDMX?</title>
 <script>(function(){var l='es';try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='es')localStorage.setItem('lang',q);l=localStorage.getItem('lang')||'es';}catch(e){}document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l;})();</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MÁGG · Ingeniería Topográfica">
+<meta property="og:title" content="¿Dónde se encharca la CDMX? · Mapa con inteligencia artificial">
+<meta property="og:description" content="Susceptibilidad a encharcamientos en la Ciudad de México estimada con IA: mapa interactivo, IA explicable, vista 3D y explorador por colonia.">
+<meta property="og:image" content="https://mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b3954">
+<meta name="author" content="Miguel Ángel González García">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="logo_magg.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="menu">
-  <div class="marca"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></div>
+  <a class="marca" href="index.html"><img class="logo-menu" src="logo_magg.png" alt="MÁGG"><span class="marca-txt"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></span></a>
   <nav>
     <a href="index.html"><span class="n">1</span><span class="es">Panorama<span class="largo"> general</span></span><span class="en">Overview</span></a>
     <a href="factores.html"><span class="n">2</span><span class="es">Factores<span class="largo"> y validación</span></span><span class="en">Factors<span class="largo"> &amp; validation</span></span></a>
@@ -36,8 +51,8 @@
         <input id="q" type="text" placeholder="Ej. Pantitlán, Iztacalco" autocomplete="off">
         <button class="btn primario" type="submit"><span class="es">Buscar</span><span class="en">Search</span></button>
       </form>
-      <p class="nota es">El mapa te lleva al lugar y abre de inmediato su ficha: probabilidad, por qué la IA le dio ese valor, confianza y lluvia mensual (NASA POWER). También puedes usar el botón ◎ del mapa para ir a tu ubicación.</p>
-      <p class="nota en">The map takes you there and opens its popup: probability, why the AI gave that value, confidence and monthly rainfall (NASA POWER). You can also use the ◎ map button to go to your location.</p>
+      <p class="nota es">El mapa te lleva al lugar y abre de inmediato su ficha: probabilidad, por qué la IA le dio ese valor, confianza y lluvia mensual (NASA POWER). También puedes usar el botón <i data-ico="ubicar"></i> del mapa para ir a tu ubicación.</p>
+      <p class="nota en">The map takes you there and opens its popup: probability, why the AI gave that value, confidence and monthly rainfall (NASA POWER). You can also use the <i data-ico="ubicar"></i> map button to go to your location.</p>
     </section>
 
     <section class="filtros">
@@ -81,16 +96,16 @@
       <h2><span class="es">Descargar datos</span><span class="en">Download data</span></h2>
       <p class="nota"><span class="es">Datos abiertos del proyecto, listos para QGIS, ArcGIS o Excel (WGS84, EPSG:4326).</span><span class="en">Open project data, ready for QGIS, ArcGIS or Excel (WGS84, EPSG:4326).</span></p>
       <ul class="descargas">
-        <li><a href="celdas_susceptibilidad.csv" download>📊 <span class="es">Celdas con susceptibilidad y sus 3 factores principales (CSV, 15,471 filas)</span><span class="en">Cells with susceptibility and top 3 factors (CSV, 15,471 rows)</span></a></li>
-        <li><a href="resumen_alcaldias.csv" download>📊 <span class="es">Resumen por alcaldía (CSV)</span><span class="en">Summary by borough (CSV)</span></a></li>
-        <li><a href="susceptibilidad.geojson" download>🗺 <span class="es">Malla de susceptibilidad 200 m (GeoJSON)</span><span class="en">200 m susceptibility grid (GeoJSON)</span></a></li>
-        <li><a href="encharcamientos.geojson" download>📍 <span class="es">Encharcamientos 2016–2018 (GeoJSON)</span><span class="en">Floodings 2016–2018 (GeoJSON)</span></a></li>
-        <li><a href="lago.geojson" download>🌊 <span class="es">Antigua zona lacustre, Zona III (GeoJSON)</span><span class="en">Former lakebed, Zone III (GeoJSON)</span></a></li>
-        <li><a href="shap.json" download>🧠 <span class="es">Explicación de la IA por celda (SHAP, JSON)</span><span class="en">AI explanation per cell (SHAP, JSON)</span></a></li>
-        <li><a href="confianza.json" download>🎯 <span class="es">Confianza de la IA por celda (JSON)</span><span class="en">AI confidence per cell (JSON)</span></a></li>
+        <li><a href="celdas_susceptibilidad.csv" download><i data-ico="barras"></i> <span class="es">Celdas con susceptibilidad y sus 3 factores principales (CSV, 15,471 filas)</span><span class="en">Cells with susceptibility and top 3 factors (CSV, 15,471 rows)</span></a></li>
+        <li><a href="resumen_alcaldias.csv" download><i data-ico="barras"></i> <span class="es">Resumen por alcaldía (CSV)</span><span class="en">Summary by borough (CSV)</span></a></li>
+        <li><a href="susceptibilidad.geojson" download><i data-ico="mapa"></i> <span class="es">Malla de susceptibilidad 200 m (GeoJSON)</span><span class="en">200 m susceptibility grid (GeoJSON)</span></a></li>
+        <li><a href="encharcamientos.geojson" download><i data-ico="pin"></i> <span class="es">Encharcamientos 2016–2018 (GeoJSON)</span><span class="en">Floodings 2016–2018 (GeoJSON)</span></a></li>
+        <li><a href="lago.geojson" download><i data-ico="olas"></i> <span class="es">Antigua zona lacustre, Zona III (GeoJSON)</span><span class="en">Former lakebed, Zone III (GeoJSON)</span></a></li>
+        <li><a href="shap.json" download><i data-ico="cerebro"></i> <span class="es">Explicación de la IA por celda (SHAP, JSON)</span><span class="en">AI explanation per cell (SHAP, JSON)</span></a></li>
+        <li><a href="confianza.json" download><i data-ico="diana"></i> <span class="es">Confianza de la IA por celda (JSON)</span><span class="en">AI confidence per cell (JSON)</span></a></li>
       </ul>
-      <p class="nota es">Cada ficha tiene además el botón <b>🔗 Copiar link de esta celda</b>, para compartir un punto exacto del mapa.</p>
-      <p class="nota en">Every popup also has a <b>🔗 Copy link to this cell</b> button to share an exact spot on the map.</p>
+      <p class="nota es">Cada ficha tiene además el botón <b><i data-ico="enlace"></i> Copiar link de esta celda</b>, para compartir un punto exacto del mapa.</p>
+      <p class="nota en">Every popup also has a <b><i data-ico="enlace"></i> Copy link to this cell</b> button to share an exact spot on the map.</p>
     </section>
 
     <section class="creditos">
@@ -112,12 +127,13 @@
     </section>
 
     <a class="siguiente" href="index.html"><span class="es">← Volver al panorama general</span><span class="en">← Back to the overview</span></a>
+    <div class="firma"><img src="logo_magg.png" alt="Logo MÁGG"><p><b>Miguel Ángel González García</b><br><span class="es">Ingeniería Topográfica y Fotogramétrica</span><span class="en">Surveying &amp; Photogrammetry Engineering</span><br>ESIA Ticomán, IPN · Web Mapping 2026 · MIIGAiK</p></div>
   </aside>
 
   <div class="mapas"><main id="mapa3" class="mapa"><div class="etiqueta-mapa"><span class="es">Mapa 3 · Explorador local (clic en una celda)</span><span class="en">Map 3 · Local explorer (click a cell)</span></div></main></div>
 </div>
 
-<script src="comun.js?v=5"></script>
-<script src="pagina3.js?v=5"></script>
+<script src="comun.js?v=6"></script>
+<script src="pagina3.js?v=6"></script>
 </body>
 </html>

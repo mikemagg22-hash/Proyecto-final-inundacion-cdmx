@@ -49,7 +49,7 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   btnC.addEventListener('click', function () {
     var ver = !mapA.hasLayer(conf);
     if (ver) { mapA.removeLayer(ia); mapA.addLayer(conf); } else { mapA.removeLayer(conf); mapA.addLayer(ia); }
-    btnC.innerHTML = ver ? T('◀ Volver al mapa de susceptibilidad', '◀ Back to the susceptibility map') : T('🎯 Ver el mapa de confianza', '🎯 Show the confidence map');
+    btnC.innerHTML = ver ? T('◀ Volver al mapa de susceptibilidad', '◀ Back to the susceptibility map') : ico('diana') + ' ' + T('Ver el mapa de confianza', 'Show the confidence map');
     if (window.innerWidth <= 900) document.getElementById('mapa2a').scrollIntoView();
   });
   // Mapa 2b: Atlas

@@ -11,6 +11,27 @@ function cambiarIdioma() {
   location.href = location.href.replace(/[?&]lang=\w+/, '');
 }
 
+
+// ---------- Íconos de línea (estilo Lucide, SVG en línea; no dependen del sistema como los emojis) ----------
+var ICO_P = {
+  expandir: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  regla: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+  olas: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+  montana: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+  ubicar: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M21 14v.01M14 21h.01M17 21h4v-4"/>',
+  capas: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  enlace: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  diana: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  barras: '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/>',
+  mapa: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+  cerebro: '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18z"/><path d="M12 5v13"/>',
+  play: '<path d="M6 3l14 9-14 9z" fill="currentColor"/>',
+  descargar: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
+};
+function ico(n, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO_P[n] || '') + '</svg>'; }
+
 var CLASES = { 1: [T('Muy baja', 'Very low'), '#ffffcc'], 2: [T('Baja', 'Low'), '#a1dab4'], 3: [T('Media', 'Medium'), '#41b6c4'], 4: [T('Alta', 'High'), '#2c7fb8'], 5: [T('Muy alta', 'Very high'), '#253494'] };
 var ATLAS_EN = { 'Muy Bajo': 'Very low', 'Bajo': 'Low', 'Medio': 'Medium', 'Alto': 'High', 'Muy Alto': 'Very high' };
 function nomAtlas(k) { return LANG === 'en' ? (ATLAS_EN[k] || k) : k; }
@@ -110,7 +131,7 @@ function leyendaDinamica(map, capas, pos) {
   var cuerpo;
   ctl.onAdd = function () {
     div = L.DomUtil.create('div', 'leyenda' + (window.innerWidth <= 900 ? ' plegada' : ''));
-    var tit = L.DomUtil.create('div', 'ley-tit', div); tit.innerHTML = '🗂 ' + T('Leyenda', 'Legend') + ' <span class="flecha"></span>';
+    var tit = L.DomUtil.create('div', 'ley-tit', div); tit.innerHTML = ico('capas') + ' ' + T('Leyenda', 'Legend') + ' <span class="flecha"></span>';
     cuerpo = L.DomUtil.create('div', 'ley-cuerpo', div);
     L.DomEvent.on(tit, 'click', function () { div.classList.toggle('plegada'); });
     L.DomEvent.disableClickPropagation(div); L.DomEvent.disableScrollPropagation(div);
@@ -132,7 +153,7 @@ function controlPantallaCompleta(map) {
   var c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
-    a.href = '#'; a.title = T('Pantalla completa', 'Full screen'); a.innerHTML = '⛶';
+    a.href = '#'; a.title = T('Pantalla completa', 'Full screen'); a.innerHTML = ico('expandir');
     L.DomEvent.on(a, 'click', function (e) {
       L.DomEvent.preventDefault(e);
       var el = map.getContainer();
@@ -150,7 +171,7 @@ function controlUbicacion(map, alEncontrar) {
   var c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
-    a.href = '#'; a.title = T('Ir a mi ubicación', 'Go to my location'); a.innerHTML = '◎';
+    a.href = '#'; a.title = T('Ir a mi ubicación', 'Go to my location'); a.innerHTML = ico('ubicar');
     L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); map.locate({ setView: true, maxZoom: 16 }); });
     return a;
   };
@@ -242,7 +263,7 @@ function htmlCelda(p, lugar, ll) {
   var zonas = { 1: T('I · Lomas', 'I · Hills'), 2: T('II · Transición', 'II · Transition'), 3: T('III · Lacustre', 'III · Lakebed') };
   var conf = (CONF && p._i != null && CONF.de[p._i] != null) ? '<br>' + T('Confianza de la IA', 'AI confidence') + ': <b>' + CONF_NOM()[claseConf(p._i)] + '</b> <span class="nota-c" style="display:inline">(' +
     T('80 % de los árboles: ', '80 % of trees: ') + CONF.q10[p._i] + '–' + CONF.q90[p._i] + ' %)</span>' : '';
-  return '<div class="popup">' + (lugar ? '<div class="lugar">📍 ' + lugar + '</div>' : '') +
+  return '<div class="popup">' + (lugar ? '<div class="lugar">' + ico('pin') + ' ' + lugar + '</div>' : '') +
     '<h3>' + T('Susceptibilidad', 'Susceptibility') + ': <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
     T('Probabilidad estimada por la IA', 'AI-estimated probability') + ': <b>' + p.p + ' %</b>' + conf + '<br>' + (p.a || '') +
     (p.n ? '<br><b>' + p.n + '</b> ' + T('encharcamiento(s) reportado(s) en esta celda (2016–2018)', 'reported flooding(s) in this cell (2016–2018)') : '') +
@@ -256,7 +277,7 @@ function htmlCelda(p, lugar, ll) {
     '<tr><td>' + T('Lluvia jun–sep (normal 1981–2010)', 'Jun–Sep rainfall (1981–2010 normal)') + '</td><td>' + p.ll + ' mm' + m('lluvia_temp', p.ll, P.lluvia_temp, false) + '</td></tr>' +
     '<tr><td>' + T('Zona geotécnica', 'Geotechnical zone') + '</td><td>' + (zonas[p.zg] || '–') + (m('zona_geo') || '') + '</td></tr>' +
     '</table>' + htmlCascada(p) +
-    (ll ? '<button class="btn-compartir" onclick="compartirCelda(this,' + ll.lat.toFixed(5) + ',' + ll.lng.toFixed(5) + ')">🔗 ' + T('Copiar link de esta celda', 'Copy link to this cell') + '</button>' : '') + '<div class="lluvia" id="lluvia">' + T('Consultando lluvia mensual en NASA POWER…', 'Fetching monthly rainfall from NASA POWER…') + '</div></div>';
+    (ll ? '<button class="btn-compartir" onclick="compartirCelda(this,' + ll.lat.toFixed(5) + ',' + ll.lng.toFixed(5) + ')">' + ico('enlace') + ' ' + T('Copiar link de esta celda', 'Copy link to this cell') + '</button>' : '') + '<div class="lluvia" id="lluvia">' + T('Consultando lluvia mensual en NASA POWER…', 'Fetching monthly rainfall from NASA POWER…') + '</div></div>';
 }
 function abrirCelda(map, p, latlng, lugar) {
   if (map.getContainer().classList.contains('midiendo')) return;   // en modo medición no se abren fichas
@@ -326,7 +347,7 @@ function controlMedicion(map) {
   var c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     boton = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
-    boton.href = '#'; boton.title = T('Medir distancia (clic en el mapa para agregar puntos; clic de nuevo aquí para terminar)', 'Measure distance (click the map to add points; click here again to finish)'); boton.innerHTML = '📏';
+    boton.href = '#'; boton.title = T('Medir distancia (clic en el mapa para agregar puntos; clic de nuevo aquí para terminar)', 'Measure distance (click the map to add points; click here again to finish)'); boton.innerHTML = ico('regla');
     L.DomEvent.on(boton, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); alternar(); });
     return boton;
   };
@@ -343,7 +364,7 @@ function controlLago(map, datosLago, alCambiar) {
   var cont = map.getContainer();
   var divisor = L.DomUtil.create('div', 'lago-divisor', cont);
   divisor.innerHTML = '<div class="lago-asa" title="' + T('Arrastra para comparar', 'Drag to compare') + '">⇔</div>' +
-    '<div class="lago-tit izq">🌊 ' + T('Antes: el lago', 'Then: the lake') + '</div><div class="lago-tit der">' + T('Hoy: la ciudad', 'Now: the city') + '</div>';
+    '<div class="lago-tit izq">' + ico('olas') + ' ' + T('Antes: el lago', 'Then: the lake') + '</div><div class="lago-tit der">' + T('Hoy: la ciudad', 'Now: the city') + '</div>';
   L.DomEvent.disableClickPropagation(divisor);
   function recortar() {
     if (!activo) return;
@@ -372,7 +393,7 @@ function controlLago(map, datosLago, alCambiar) {
   var c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     boton = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
-    boton.href = '#'; boton.title = T('La ciudad que fue lago: compara el antiguo lago con el mapa de hoy', 'The city that was a lake: compare the former lake with today\'s map'); boton.innerHTML = '🌊';
+    boton.href = '#'; boton.title = T('La ciudad que fue lago: compara el antiguo lago con el mapa de hoy', 'The city that was a lake: compare the former lake with today\'s map'); boton.innerHTML = ico('olas');
     L.DomEvent.on(boton, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); poner(!activo); });
     return boton;
   };
@@ -395,3 +416,56 @@ function compartirCelda(btn, lat, lng) {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(listo, pedir);
   else pedir();
 }
+
+// ---------- Código QR: abrir el sitio en el celular (útil al presentar con proyector) ----------
+function mostrarQR() {
+  var m = document.getElementById('modalQR');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'modalQR';
+    m.innerHTML = '<div class="qr-caja"><button class="qr-cerrar" title="' + T('Cerrar', 'Close') + '">✕</button>' +
+      '<h3>' + T('Abre el mapa en tu celular', 'Open the map on your phone') + '</h3>' +
+      '<img src="qr_sitio.png" alt="QR">' +
+      '<p>' + T('Escanea el código con la cámara', 'Scan the code with your camera') + '</p>' +
+      '<code>mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx</code></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.className === 'qr-cerrar') m.style.display = 'none'; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') m.style.display = 'none'; });
+  }
+  m.style.display = 'flex';
+}
+(function () {
+  var menu = document.getElementById('menu'), idi = menu && menu.querySelector('.idioma');
+  if (!menu) return;
+  var b = document.createElement('button'); b.className = 'idioma btn-qr'; b.title = T('Abrir en el celular (código QR)', 'Open on your phone (QR code)');
+  b.innerHTML = ico('qr') + ' QR'; b.onclick = mostrarQR;
+  menu.insertBefore(b, idi || null);
+})();
+
+// Íconos declarados en el HTML con data-ico="nombre"
+document.querySelectorAll('[data-ico]').forEach(function (e) { e.innerHTML = ico(e.getAttribute('data-ico')); });
+
+// ---------- Cifras animadas: los números "cuentan" desde 0 al aparecer ----------
+function animarCifras(raiz) {
+  (raiz || document).querySelectorAll('.cuenta').forEach(function (el) {
+    var txt = el.textContent.trim(), m = /^([\d,]*\.?\d+)(.*)$/.exec(txt); if (!m) return;
+    var fin = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, coma = m[1].indexOf(',') >= 0, suf = m[2], t0 = null, dur = 1400;
+    function fmt(v) { var s = v.toFixed(dec); return coma ? Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : s; }
+    function paso(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(fin * k) + suf; if (k < 1) requestAnimationFrame(paso); }
+    el.textContent = fmt(0) + suf; requestAnimationFrame(paso);
+  });
+}
+
+// ---------- Imágenes del panel ampliables (clic) ----------
+(function () {
+  var lb = document.createElement('div'); lb.id = 'lightbox'; lb.innerHTML = '<img alt=""><p></p>'; document.body.appendChild(lb);
+  lb.addEventListener('click', function () { lb.style.display = 'none'; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.style.display = 'none'; });
+  document.querySelectorAll('#panel figure img').forEach(function (img) {
+    img.title = T('Clic para ampliar', 'Click to enlarge');
+    img.addEventListener('click', function () {
+      var cap = img.parentNode.querySelector('figcaption.' + LANG) || img.parentNode.querySelector('figcaption');
+      lb.querySelector('img').src = img.src; lb.querySelector('p').textContent = cap ? cap.textContent : '';
+      lb.style.display = 'flex';
+    });
+  });
+})();

@@ -22,7 +22,7 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   DATOS3D = { ia: d[1], lago: d[4], ench: d[3], alc: d[2] };
   var c3 = L.control({ position: 'topleft' });
   c3.onAdd = function () {
-    var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton'); a.href = '#'; a.title = T('Ver la cuenca en 3D', 'View the basin in 3D'); a.innerHTML = '🏔';
+    var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton'); a.href = '#'; a.title = T('Ver la cuenca en 3D', 'View the basin in 3D'); a.innerHTML = ico('montana');
     L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); abrir3D(DATOS3D); });
     return a;
   };
@@ -35,11 +35,13 @@ Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON
   var tab = MODELO.tabla_cv, tot = tab.reduce(function (a, r) { return a + r.ench; }, 0);
   var top25 = tab.filter(function (r) { return r.clase_cv >= 3; }).reduce(function (a, r) { return a + r.ench; }, 0) / tot * 100;
   document.getElementById('cifras').innerHTML =
-    '<div class="cifra"><b>' + MODELO.encharcamientos.toLocaleString('es-MX') + '</b><span>' + T('encharcamientos en la zona urbana analizada (2016–2018)', 'floodings in the analyzed urban area (2016–2018)') + '</span></div>' +
-    '<div class="cifra"><b>' + MODELO.celdas.toLocaleString('es-MX') + '</b><span>' + T('celdas de 200 m analizadas', '200 m cells analyzed') + '</span></div>' +
+    '<div class="cifra"><b class="cuenta">' + MODELO.encharcamientos.toLocaleString('es-MX') + '</b><span>' + T('encharcamientos en la zona urbana analizada (2016–2018)', 'floodings in the analyzed urban area (2016–2018)') + '</span></div>' +
+    '<div class="cifra"><b class="cuenta">' + MODELO.celdas.toLocaleString('es-MX') + '</b><span>' + T('celdas de 200 m analizadas', '200 m cells analyzed') + '</span></div>' +
     '<div class="cifra"><b>16</b><span>' + T('variables de relieve, agua, suelo y ciudad', 'terrain, water, soil and city variables') + '</span></div>' +
-    '<div class="cifra"><b>' + MODELO.auc_cv_espacial.toFixed(2) + '</b><span>' + T('AUC en zonas no vistas (Atlas oficial: ', 'AUC on unseen areas (official Atlas: ') + MODELO.auc_atlas.toFixed(2) + ')</span></div>' +
-    '<div class="cifra destacada"><b>' + Math.round(top25) + ' %</b><span>' + T('de los encharcamientos cae en el 25 % de la ciudad que la IA marca como media, alta o muy alta', 'of floodings fall in the 25 % of the city the AI rates medium, high or very high') + '</span></div>';
+    '<div class="cifra"><b class="cuenta">' + MODELO.auc_cv_espacial.toFixed(2) + '</b><span>' + T('AUC en zonas no vistas (Atlas oficial: ', 'AUC on unseen areas (official Atlas: ') + MODELO.auc_atlas.toFixed(2) + ')</span></div>' +
+    '<div class="cifra destacada"><b class="cuenta">' + Math.round(top25) + ' %</b><span>' + T('de los encharcamientos cae en el 25 % de la ciudad que la IA marca como media, alta o muy alta', 'of floodings fall in the 25 % of the city the AI rates medium, high or very high') + '</span></div>';
+
+  animarCifras(document.getElementById('cifras'));
 
   // Ranking de alcaldías
   var arr = d[2].features.map(function (f) { return f.properties; }).filter(function (p) { return p.celdas > 0; })
@@ -147,3 +149,38 @@ document.addEventListener('keydown', function (e) {
   var b = tarjeta.querySelector('[data-a="' + accion + '"]'); if (b) b.click();
 });
 document.getElementById('btn3d2').addEventListener('click', function () { if (DATOS3D) { if (REC.activo) salirRecorrido(); abrir3D(DATOS3D); } });
+
+// =====================================================================
+// Pantalla de bienvenida (una vez por sesión; con ?intro se fuerza)
+// =====================================================================
+(function () {
+  var forzar = /[?&]intro/.test(location.search), vista = false;
+  try { vista = sessionStorage.getItem('bienvenida') === '1'; } catch (e) {}
+  if (vista && !forzar) return;
+  var bv = document.createElement('div'); bv.id = 'bienvenida';
+  bv.innerHTML = '<div class="bv-caja"><img class="bv-logo" src="logo_magg.png" alt="MÁGG"><div>' +
+    '<p class="bv-kicker">' + T('Proyecto final · Web Mapping 2026 · MIIGAiK', 'Final project · Web Mapping 2026 · MIIGAiK') + '</p>' +
+    '<h1>' + T('¿Dónde se encharca la CDMX?', 'Where does Mexico City flood?') + '</h1>' +
+    '<p class="bv-sub">' + T('Un modelo de inteligencia artificial que combina relieve, agua, suelo y ciudad para anticipar dónde es más probable que se acumule el agua de lluvia.',
+                             'An artificial intelligence model that combines terrain, water, soil and city data to anticipate where rainwater is most likely to pool.') + '</p>' +
+    '<div class="bv-datos"><div class="bv-dato"><b class="cuenta">1,163</b><span>' + T('encharcamientos documentados (2016–2018)', 'documented floodings (2016–2018)') + '</span></div>' +
+    '<div class="bv-dato"><b class="cuenta">15,918</b><span>' + T('celdas de 200 m analizadas', '200 m cells analyzed') + '</span></div>' +
+    '<div class="bv-dato"><b class="cuenta">0.74</b><span>' + T('AUC de la IA (Atlas: 0.58)', 'AI AUC (Atlas: 0.58)') + '</span></div></div>' +
+    '<div class="bv-botones"><button class="bv-prim" id="bvRec">' + ico('play') + T('Ver recorrido guiado', 'Play guided tour') + '</button>' +
+    '<button class="bv-sec" id="bvExp">' + T('Explorar el mapa', 'Explore the map') + '</button></div>' +
+    '<p class="bv-autor">Miguel Ángel González García · ' + T('Ingeniería Topográfica y Fotogramétrica', 'Surveying & Photogrammetry Engineering') + ' · ESIA Ticomán, IPN</p>' +
+    '</div></div>';
+  document.body.appendChild(bv);
+  animarCifras(bv);
+  function cerrar(despues) {
+    try { sessionStorage.setItem('bienvenida', '1'); } catch (e) {}
+    bv.classList.add('saliendo'); setTimeout(function () { bv.remove(); if (despues) despues(); }, 650);
+  }
+  bv.querySelector('#bvExp').onclick = function () { cerrar(); };
+  bv.querySelector('#bvRec').onclick = function () { cerrar(function () { (function intentar() { if (CAPAS) iniciarRecorrido(); else setTimeout(intentar, 200); })(); }); };
+  document.addEventListener('keydown', function k(e) {
+    if (!document.body.contains(bv)) { document.removeEventListener('keydown', k, true); return; }
+    if (e.key === 'Escape' || e.key === 'Enter') { e.stopImmediatePropagation(); cerrar(); }
+    else if (e.key === 'r' || e.key === 'R') { e.stopImmediatePropagation(); bv.querySelector('#bvRec').click(); }
+  }, true);
+})();
