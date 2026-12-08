@@ -5,7 +5,7 @@ if (LANG === 'en') document.title = '1 · Overview | Where does Mexico City floo
 var av = aviso(map, T('Cargando mapa…', 'Loading map…'));
 var LAGO = null, CAPAS = null, DATOS3D = null;
 
-Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON('alcaldias.geojson'), getJSON('encharcamientos.geojson'), getJSON('lago.geojson')])
+Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'), getJSON('data/alcaldias.geojson'), getJSON('data/encharcamientos.geojson'), getJSON('data/lago.geojson')])
 .then(function (d) {
   MODELO = d[0];
   d[2].features.forEach(function (f) { ESTAD_ALC[f.properties.nombre] = f.properties; });
@@ -158,7 +158,7 @@ document.getElementById('btn3d2').addEventListener('click', function () { if (DA
   try { vista = sessionStorage.getItem('bienvenida') === '1'; } catch (e) {}
   if (vista && !forzar) return;
   var bv = document.createElement('div'); bv.id = 'bienvenida';
-  bv.innerHTML = '<div class="bv-caja"><img class="bv-logo" src="logo_magg.png" alt="MÁGG"><div>' +
+  bv.innerHTML = '<div class="bv-caja"><img class="bv-logo" src="assets/logo_magg.png" alt="MÁGG"><div>' +
     '<p class="bv-kicker">' + T('Proyecto final · Web Mapping 2026 · MIIGAiK', 'Final project · Web Mapping 2026 · MIIGAiK') + '</p>' +
     '<h1>' + T('¿Dónde se encharca la CDMX?', 'Where does Mexico City flood?') + '</h1>' +
     '<p class="bv-sub">' + T('Un modelo de inteligencia artificial que combina relieve, agua, suelo y ciudad para anticipar dónde es más probable que se acumule el agua de lluvia.',

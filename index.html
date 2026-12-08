@@ -10,23 +10,23 @@
 <meta property="og:site_name" content="MÁGG · Ingeniería Topográfica">
 <meta property="og:title" content="¿Dónde se encharca la CDMX? · Mapa con inteligencia artificial">
 <meta property="og:description" content="Susceptibilidad a encharcamientos en la Ciudad de México estimada con IA: mapa interactivo, IA explicable, vista 3D y explorador por colonia.">
-<meta property="og:image" content="https://mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx/og.jpg">
+<meta property="og:image" content="https://mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx/assets/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b3954">
 <meta name="author" content="Miguel Ángel González García">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="logo_magg.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo_magg.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <div id="menu">
-  <a class="marca" href="index.html"><img class="logo-menu" src="logo_magg.png" alt="MÁGG"><span class="marca-txt"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></span></a>
+  <a class="marca" href="index.html"><img class="logo-menu" src="assets/logo_magg.png" alt="MÁGG"><span class="marca-txt"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></span></a>
   <nav>
     <a href="index.html" class="activo"><span class="n">1</span><span class="es">Panorama<span class="largo"> general</span></span><span class="en">Overview</span></a>
     <a href="factores.html"><span class="n">2</span><span class="es">Factores<span class="largo"> y validación</span></span><span class="en">Factors<span class="largo"> &amp; validation</span></span></a>
@@ -66,7 +66,7 @@
       <p class="es"><b><i data-ico="olas"></i> La ciudad que fue lago.</b> Usa el botón <i data-ico="olas"></i> del mapa y arrastra la cortina para comparar el antiguo lago con la ciudad de hoy. La zona lacustre ocupa el <b>38 %</b> de la zona urbana analizada, pero ahí ocurrió el <b>47 %</b> de los encharcamientos.</p>
       <p class="en"><b><i data-ico="olas"></i> The city that was a lake.</b> Use the <i data-ico="olas"></i> button on the map and drag the curtain to compare the former lake with today's city. The lakebed covers <b>38 %</b> of the analyzed urban area, yet <b>47 %</b> of the floodings happened there.</p>
       <figure>
-        <img src="relieve_cdmx.jpg" alt="Relieve sombreado de la Ciudad de México con la zona lacustre resaltada / Shaded relief of Mexico City with the lakebed highlighted">
+        <img src="assets/relieve_cdmx.jpg" alt="Relieve sombreado de la Ciudad de México con la zona lacustre resaltada / Shaded relief of Mexico City with the lakebed highlighted">
         <figcaption class="es">Figura 1. Relieve de la CDMX a partir de un modelo digital de elevación de 30 m. En azul, la zona lacustre (antiguo lago). En rojo, la zona urbana analizada. Elaboración propia.</figcaption>
         <figcaption class="en">Figure 1. Mexico City relief from a 30 m digital elevation model. Blue: the lakebed (former lake). Red: the analyzed urban area. Own elaboration (labels in Spanish).</figcaption>
       </figure>
@@ -88,14 +88,14 @@
     </section>
 
     <a class="siguiente" href="factores.html"><span class="es">Siguiente: ¿qué factores explican el resultado? →</span><span class="en">Next: which factors explain the result? →</span></a>
-    <div class="firma"><img src="logo_magg.png" alt="Logo MÁGG"><p><b>Miguel Ángel González García</b><br><span class="es">Ingeniería Topográfica y Fotogramétrica</span><span class="en">Surveying &amp; Photogrammetry Engineering</span><br>ESIA Ticomán, IPN · Web Mapping 2026 · MIIGAiK</p></div>
+    <div class="firma"><img src="assets/logo_magg.png" alt="Logo MÁGG"><p><b>Miguel Ángel González García</b><br><span class="es">Ingeniería Topográfica y Fotogramétrica</span><span class="en">Surveying &amp; Photogrammetry Engineering</span><br>ESIA Ticomán, IPN · Web Mapping 2026 · MIIGAiK</p></div>
   </aside>
 
   <div class="mapas"><main id="mapa1" class="mapa"><div class="etiqueta-mapa"><span class="es">Mapa 1 · Susceptibilidad a encharcamientos (IA) en la CDMX</span><span class="en">Map 1 · Flooding susceptibility (AI) in Mexico City</span></div><button class="btn-recorrido" id="btnRec"><span class="es">▶ Ver recorrido</span><span class="en">▶ Play tour</span></button></main></div>
 </div>
 
-<script src="comun.js?v=6"></script>
-<script src="vista3d.js?v=6"></script>
-<script src="pagina1.js?v=6"></script>
+<script src="js/comun.js?v=7"></script>
+<script src="js/vista3d.js?v=7"></script>
+<script src="js/pagina1.js?v=7"></script>
 </body>
 </html>

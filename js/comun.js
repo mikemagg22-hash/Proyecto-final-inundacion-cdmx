@@ -203,7 +203,7 @@ var NOM_VAR = LANG === 'en' ? { elev: 'Elevation', pend: 'Slope', tpi: 'Topograp
 var CONF = null, _confProm = null, CONF_COL = ['#54278f', '#9e9ac8', '#f2f0f7'];
 function CONF_NOM() { return [T('Alta', 'High'), T('Media', 'Medium'), T('Baja', 'Low')]; }
 function cargarConf() {
-  if (!_confProm) _confProm = getJSON('confianza.json').then(function (j) { CONF = j; return j; }).catch(function () { return null; });
+  if (!_confProm) _confProm = getJSON('data/confianza.json').then(function (j) { CONF = j; return j; }).catch(function () { return null; });
   return _confProm;
 }
 function claseConf(i) { var d = CONF.de[i] / 10; return d < CONF.cortes_pp[0] ? 0 : (d < CONF.cortes_pp[1] ? 1 : 2); }
@@ -217,7 +217,7 @@ function capaConfianza(data) {
   });
 }
 function cargarShap() {
-  if (!_shapProm) _shapProm = getJSON('shap.json').then(function (j) { SHAP = j; return j; }).catch(function () { return null; });
+  if (!_shapProm) _shapProm = getJSON('data/shap.json').then(function (j) { SHAP = j; return j; }).catch(function () { return null; });
   return _shapProm;
 }
 function aportes(p) {   // {var: puntos porcentuales} de la celda
@@ -424,7 +424,7 @@ function mostrarQR() {
     m = document.createElement('div'); m.id = 'modalQR';
     m.innerHTML = '<div class="qr-caja"><button class="qr-cerrar" title="' + T('Cerrar', 'Close') + '">✕</button>' +
       '<h3>' + T('Abre el mapa en tu celular', 'Open the map on your phone') + '</h3>' +
-      '<img src="qr_sitio.png" alt="QR">' +
+      '<img src="assets/qr_sitio.png" alt="QR">' +
       '<p>' + T('Escanea el código con la cámara', 'Scan the code with your camera') + '</p>' +
       '<code>mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx</code></div>';
     document.body.appendChild(m);

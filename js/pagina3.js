@@ -38,8 +38,8 @@ function dibujar() {
   document.getElementById('contador').textContent = nCeldas.toLocaleString('es-MX') + T(' celdas visibles (', ' visible cells (') + (nCeldas * 0.04).toFixed(0) + ' km²) · ' + nPts + T(' encharcamientos', ' floodings');
 }
 
-Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON('encharcamientos.geojson'),
-             getJSON('alcaldias.geojson'), getJSON('rios.geojson'), getJSON('desniveles.geojson')])
+Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'), getJSON('data/encharcamientos.geojson'),
+             getJSON('data/alcaldias.geojson'), getJSON('data/rios.geojson'), getJSON('data/desniveles.geojson')])
 .then(function (d) {
   MODELO = d[0];
   d[3].features.forEach(function (f) { ESTAD_ALC[f.properties.nombre] = f.properties; }); DATOS.sus = d[1]; DATOS.ench = d[2]; DATOS.alc = d[3];

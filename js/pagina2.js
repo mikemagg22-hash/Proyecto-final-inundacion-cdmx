@@ -34,8 +34,8 @@ var NOMBRES = LANG === 'en' ? {
   logacc: ['Acumulación de flujo', 'relieve'], hundimiento: ['Zona de hundimiento', 'suelo'], zona_geo: ['Zona geotécnica', 'suelo']
 };
 
-Promise.all([getJSON('modelo.json'), getJSON('susceptibilidad.geojson'), getJSON('atlas_inundacion_ageb.geojson'),
-             getJSON('rios.geojson'), getJSON('desniveles.geojson'), cargarConf()])
+Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'), getJSON('data/atlas_inundacion_ageb.geojson'),
+             getJSON('data/rios.geojson'), getJSON('data/desniveles.geojson'), cargarConf()])
 .then(function (d) {
   MODELO = d[0];
   // Mapa 2a: IA

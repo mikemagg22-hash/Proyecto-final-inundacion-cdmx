@@ -10,23 +10,23 @@
 <meta property="og:site_name" content="MÁGG · Ingeniería Topográfica">
 <meta property="og:title" content="¿Dónde se encharca la CDMX? · Mapa con inteligencia artificial">
 <meta property="og:description" content="Susceptibilidad a encharcamientos en la Ciudad de México estimada con IA: mapa interactivo, IA explicable, vista 3D y explorador por colonia.">
-<meta property="og:image" content="https://mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx/og.jpg">
+<meta property="og:image" content="https://mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx/assets/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mikemagg22-hash.github.io/Proyecto-final-inundacion-cdmx/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b3954">
 <meta name="author" content="Miguel Ángel González García">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="logo_magg.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/logo_magg.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <div id="menu">
-  <a class="marca" href="index.html"><img class="logo-menu" src="logo_magg.png" alt="MÁGG"><span class="marca-txt"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></span></a>
+  <a class="marca" href="index.html"><img class="logo-menu" src="assets/logo_magg.png" alt="MÁGG"><span class="marca-txt"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></span></a>
   <nav>
     <a href="index.html"><span class="n">1</span><span class="es">Panorama<span class="largo"> general</span></span><span class="en">Overview</span></a>
     <a href="factores.html" class="activo"><span class="n">2</span><span class="es">Factores<span class="largo"> y validación</span></span><span class="en">Factors<span class="largo"> &amp; validation</span></span></a>
@@ -54,7 +54,7 @@
     <section>
       <h2><span class="es">¿Cómo funciona la IA?</span><span class="en">How does the AI work?</span></h2>
       <figure>
-        <img src="flujo_modelo.svg" alt="Flujo de trabajo del modelo / Model workflow">
+        <img src="assets/flujo_modelo.svg" alt="Flujo de trabajo del modelo / Model workflow">
         <figcaption class="es">Figura 2. Flujo de trabajo del modelo. Elaboración propia.</figcaption>
         <figcaption class="en">Figure 2. Model workflow: data sources → preprocessing (Python) → 200 m grid with 16 variables → Random Forest (500 trees) → spatial validation → susceptibility map. Own elaboration (labels in Spanish).</figcaption>
       </figure>
@@ -63,7 +63,7 @@
       <p class="nota es">Para que el mapa no premie solo a las zonas con más gente (que reportan más), al calcular el resultado final la densidad de población se fijó en su valor mediano.</p>
       <p class="nota en">So the map does not simply reward crowded areas (which report more), population density was fixed at its median when computing the final result.</p>
       <figure>
-        <img src="variables.png" alt="Algunas variables y la probabilidad de la IA / Some variables and the AI probability">
+        <img src="assets/variables.png" alt="Algunas variables y la probabilidad de la IA / Some variables and the AI probability">
         <figcaption class="es">Figura 3. Algunas de las variables que «ve» la IA en cada celda y la probabilidad resultante. Elaboración propia.</figcaption>
         <figcaption class="en">Figure 3. Some of the variables the AI "sees" in each cell (elevation, HAND, main-road density) and the resulting probability. Own elaboration.</figcaption>
       </figure>
@@ -81,7 +81,7 @@
       <h2><span class="es">¿Qué tan bien funciona?</span><span class="en">How well does it work?</span></h2>
       <div id="metricas"></div>
       <figure>
-        <img src="eficacia.png" alt="Porcentaje del área y de encharcamientos por clase / Share of area and floodings by class">
+        <img src="assets/eficacia.png" alt="Porcentaje del área y de encharcamientos por clase / Share of area and floodings by class">
         <figcaption class="es">Figura 4. Si la IA no supiera nada, cada clase tendría el mismo % de encharcamientos que de área. Las clases Media, Alta y Muy alta (25 % del área) reúnen el 60 % de los encharcamientos. Elaboración propia.</figcaption>
         <figcaption class="en">Figure 4. If the AI knew nothing, each class would hold the same % of floodings as of area. The Medium, High and Very high classes (25 % of the area) hold 60 % of the floodings. Own elaboration.</figcaption>
       </figure>
@@ -113,7 +113,7 @@
     </section>
 
     <a class="siguiente" href="explorador.html"><span class="es">Siguiente: explora tu colonia →</span><span class="en">Next: explore your neighborhood →</span></a>
-    <div class="firma"><img src="logo_magg.png" alt="Logo MÁGG"><p><b>Miguel Ángel González García</b><br><span class="es">Ingeniería Topográfica y Fotogramétrica</span><span class="en">Surveying &amp; Photogrammetry Engineering</span><br>ESIA Ticomán, IPN · Web Mapping 2026 · MIIGAiK</p></div>
+    <div class="firma"><img src="assets/logo_magg.png" alt="Logo MÁGG"><p><b>Miguel Ángel González García</b><br><span class="es">Ingeniería Topográfica y Fotogramétrica</span><span class="en">Surveying &amp; Photogrammetry Engineering</span><br>ESIA Ticomán, IPN · Web Mapping 2026 · MIIGAiK</p></div>
   </aside>
 
   <div class="mapas">
@@ -122,7 +122,7 @@
   </div>
 </div>
 
-<script src="comun.js?v=6"></script>
-<script src="pagina2.js?v=6"></script>
+<script src="js/comun.js?v=7"></script>
+<script src="js/pagina2.js?v=7"></script>
 </body>
 </html>
