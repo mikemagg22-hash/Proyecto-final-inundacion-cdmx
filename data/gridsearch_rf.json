@@ -1,0 +1,359 @@
+{
+ "rejilla": {
+  "n_estimators": [
+   100,
+   200,
+   500,
+   1000
+  ],
+  "min_samples_leaf": [
+   25,
+   50,
+   100
+  ],
+  "max_features": [
+   0.3,
+   0.5,
+   0.7
+  ]
+ },
+ "mejores": {
+  "max_features": 0.3,
+  "min_samples_leaf": 25,
+  "n_estimators": 1000
+ },
+ "mejor_pr_auc": 0.1425,
+ "publicado": {
+  "rango": 15,
+  "pr_auc": 0.1374,
+  "auc": 0.7499
+ },
+ "combinaciones": 36,
+ "tabla": [
+  {
+   "arboles": 1000,
+   "hoja_min": 25,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1425,
+   "pr_auc_de": 0.0102,
+   "auc": 0.751,
+   "rango": 1
+  },
+  {
+   "arboles": 200,
+   "hoja_min": 25,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1419,
+   "pr_auc_de": 0.0095,
+   "auc": 0.7501,
+   "rango": 2
+  },
+  {
+   "arboles": 500,
+   "hoja_min": 25,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1417,
+   "pr_auc_de": 0.0105,
+   "auc": 0.7507,
+   "rango": 3
+  },
+  {
+   "arboles": 200,
+   "hoja_min": 50,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1416,
+   "pr_auc_de": 0.0102,
+   "auc": 0.7498,
+   "rango": 4
+  },
+  {
+   "arboles": 1000,
+   "hoja_min": 50,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1413,
+   "pr_auc_de": 0.0101,
+   "auc": 0.7511,
+   "rango": 5
+  },
+  {
+   "arboles": 100,
+   "hoja_min": 50,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1412,
+   "pr_auc_de": 0.008,
+   "auc": 0.7504,
+   "rango": 6
+  },
+  {
+   "arboles": 500,
+   "hoja_min": 50,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1408,
+   "pr_auc_de": 0.009,
+   "auc": 0.7504,
+   "rango": 7
+  },
+  {
+   "arboles": 200,
+   "hoja_min": 100,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1408,
+   "pr_auc_de": 0.0145,
+   "auc": 0.7513,
+   "rango": 8
+  },
+  {
+   "arboles": 500,
+   "hoja_min": 100,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1406,
+   "pr_auc_de": 0.013,
+   "auc": 0.751,
+   "rango": 9
+  },
+  {
+   "arboles": 100,
+   "hoja_min": 100,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1404,
+   "pr_auc_de": 0.0127,
+   "auc": 0.751,
+   "rango": 10
+  },
+  {
+   "arboles": 1000,
+   "hoja_min": 100,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1402,
+   "pr_auc_de": 0.013,
+   "auc": 0.7507,
+   "rango": 11
+  },
+  {
+   "arboles": 100,
+   "hoja_min": 25,
+   "var_por_division": 0.3,
+   "pr_auc": 0.1393,
+   "pr_auc_de": 0.0075,
+   "auc": 0.7481,
+   "rango": 12
+  },
+  {
+   "arboles": 200,
+   "hoja_min": 50,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1377,
+   "pr_auc_de": 0.0127,
+   "auc": 0.7494,
+   "rango": 13
+  },
+  {
+   "arboles": 1000,
+   "hoja_min": 25,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1375,
+   "pr_auc_de": 0.0111,
+   "auc": 0.7485,
+   "rango": 14
+  },
+  {
+   "arboles": 500,
+   "hoja_min": 50,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1374,
+   "pr_auc_de": 0.0117,
+   "auc": 0.7499,
+   "rango": 15
+  },
+  {
+   "arboles": 1000,
+   "hoja_min": 100,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1373,
+   "pr_auc_de": 0.014,
+   "auc": 0.751,
+   "rango": 16
+  },
+  {
+   "arboles": 1000,
+   "hoja_min": 50,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1373,
+   "pr_auc_de": 0.0103,
+   "auc": 0.7505,
+   "rango": 17
+  },
+  {
+   "arboles": 1000,
+   "hoja_min": 100,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1372,
+   "pr_auc_de": 0.0137,
+   "auc": 0.7513,
+   "rango": 18
+  },
+  {
+   "arboles": 200,
+   "hoja_min": 100,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1367,
+   "pr_auc_de": 0.0144,
+   "auc": 0.7498,
+   "rango": 19
+  },
+  {
+   "arboles": 500,
+   "hoja_min": 100,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1366,
+   "pr_auc_de": 0.0139,
+   "auc": 0.7509,
+   "rango": 20
+  },
+  {
+   "arboles": 500,
+   "hoja_min": 25,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1365,
+   "pr_auc_de": 0.0112,
+   "auc": 0.748,
+   "rango": 21
+  },
+  {
+   "arboles": 100,
+   "hoja_min": 100,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1365,
+   "pr_auc_de": 0.0152,
+   "auc": 0.7493,
+   "rango": 22
+  },
+  {
+   "arboles": 500,
+   "hoja_min": 100,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1363,
+   "pr_auc_de": 0.0134,
+   "auc": 0.7511,
+   "rango": 23
+  },
+  {
+   "arboles": 100,
+   "hoja_min": 50,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1361,
+   "pr_auc_de": 0.0115,
+   "auc": 0.7465,
+   "rango": 24
+  },
+  {
+   "arboles": 1000,
+   "hoja_min": 50,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1359,
+   "pr_auc_de": 0.0113,
+   "auc": 0.7502,
+   "rango": 25
+  },
+  {
+   "arboles": 200,
+   "hoja_min": 100,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1356,
+   "pr_auc_de": 0.0136,
+   "auc": 0.7495,
+   "rango": 26
+  },
+  {
+   "arboles": 1000,
+   "hoja_min": 25,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1354,
+   "pr_auc_de": 0.0107,
+   "auc": 0.7465,
+   "rango": 27
+  },
+  {
+   "arboles": 100,
+   "hoja_min": 50,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1351,
+   "pr_auc_de": 0.0128,
+   "auc": 0.7509,
+   "rango": 28
+  },
+  {
+   "arboles": 500,
+   "hoja_min": 50,
+   "var_por_division": 0.7,
+   "pr_auc": 0.135,
+   "pr_auc_de": 0.0115,
+   "auc": 0.75,
+   "rango": 29
+  },
+  {
+   "arboles": 200,
+   "hoja_min": 50,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1348,
+   "pr_auc_de": 0.0118,
+   "auc": 0.7507,
+   "rango": 30
+  },
+  {
+   "arboles": 200,
+   "hoja_min": 25,
+   "var_por_division": 0.5,
+   "pr_auc": 0.1347,
+   "pr_auc_de": 0.0109,
+   "auc": 0.7466,
+   "rango": 31
+  },
+  {
+   "arboles": 100,
+   "hoja_min": 100,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1346,
+   "pr_auc_de": 0.0132,
+   "auc": 0.7478,
+   "rango": 32
+  },
+  {
+   "arboles": 500,
+   "hoja_min": 25,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1339,
+   "pr_auc_de": 0.0106,
+   "auc": 0.7454,
+   "rango": 33
+  },
+  {
+   "arboles": 100,
+   "hoja_min": 25,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1336,
+   "pr_auc_de": 0.0108,
+   "auc": 0.743,
+   "rango": 34
+  },
+  {
+   "arboles": 200,
+   "hoja_min": 25,
+   "var_por_division": 0.7,
+   "pr_auc": 0.1325,
+   "pr_auc_de": 0.0108,
+   "auc": 0.7441,
+   "rango": 35
+  },
+  {
+   "arboles": 100,
+   "hoja_min": 25,
+   "var_por_division": 0.5,
+   "pr_auc": 0.132,
+   "pr_auc_de": 0.0103,
+   "auc": 0.744,
+   "rango": 36
+  }
+ ],
+ "seg": 1957
+}

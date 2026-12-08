@@ -3,77 +3,77 @@
  "tam_celda_m": 200,
  "encharcamientos": 1112,
  "celdas_con_ench": 779,
- "auc_cv_espacial": 0.742,
+ "auc_cv_espacial": 0.743,
  "auc_bloques": [
-  0.762,
-  0.76,
-  0.794,
+  0.761,
+  0.761,
+  0.793,
   0.707,
-  0.727
+  0.733
  ],
  "importancia": {
-  "dens_vial": 0.0872,
-  "tpi": 0.0457,
-  "dens_pob": 0.0437,
-  "dist_via": 0.0317,
-  "pend": 0.0295,
-  "elev": 0.0293,
-  "dist_desnivel": 0.0259,
-  "hand": 0.0244,
-  "dist_rio": 0.0209,
-  "lluvia_temp": 0.0189,
-  "dist_agua": 0.0181,
-  "depresion": 0.0181,
-  "twi": 0.0153,
-  "logacc": 0.0144,
-  "hundimiento": 0.0043,
-  "zona_geo": 0.001
+  "dens_vial": 0.0625,
+  "tpi": 0.0351,
+  "dens_pob": 0.0346,
+  "dist_via": 0.0316,
+  "elev": 0.0314,
+  "pend": 0.0285,
+  "dist_desnivel": 0.0258,
+  "hand": 0.025,
+  "depresion": 0.0232,
+  "dist_rio": 0.023,
+  "lluvia_temp": 0.021,
+  "dist_agua": 0.02,
+  "twi": 0.0185,
+  "logacc": 0.0161,
+  "hundimiento": 0.0078,
+  "zona_geo": 0.002
  },
  "tabla_cv": [
   {
    "clase_cv": 1,
    "celdas": 7959,
-   "ench": 158,
+   "ench": 152,
    "pct_area": 50.0,
-   "pct_ench": 14.2
+   "pct_ench": 13.7
   },
   {
    "clase_cv": 2,
    "celdas": 3979,
-   "ench": 282,
+   "ench": 290,
    "pct_area": 25.0,
-   "pct_ench": 25.4
+   "pct_ench": 26.1
   },
   {
    "clase_cv": 3,
    "celdas": 2388,
-   "ench": 296,
+   "ench": 303,
    "pct_area": 15.0,
-   "pct_ench": 26.6
+   "pct_ench": 27.2
   },
   {
    "clase_cv": 4,
    "celdas": 1114,
-   "ench": 208,
+   "ench": 209,
    "pct_area": 7.0,
-   "pct_ench": 18.7
+   "pct_ench": 18.8
   },
   {
    "clase_cv": 5,
    "celdas": 478,
-   "ench": 168,
+   "ench": 158,
    "pct_area": 3.0,
-   "pct_ench": 15.1
+   "pct_ench": 14.2
   }
  ],
- "spearman_atlas": 0.218,
- "pr_auc": 0.129,
+ "spearman_atlas": 0.221,
+ "pr_auc": 0.132,
  "prevalencia": 0.049,
  "umbrales": {
   "Alta o Muy alta (10 % del área)": {
-   "precision": 0.151,
-   "recall": 0.309,
-   "f1": 0.203
+   "precision": 0.148,
+   "recall": 0.303,
+   "f1": 0.199
   },
   "Media o superior (25 % del área)": {
    "precision": 0.11,
@@ -81,19 +81,24 @@
    "f1": 0.184
   },
   "Umbral de F1 máximo": {
-   "precision": 0.141,
-   "recall": 0.409,
-   "f1": 0.21,
-   "pct_area": 14.2
+   "precision": 0.144,
+   "recall": 0.392,
+   "f1": 0.211,
+   "pct_area": 13.3
   }
+ },
+ "hiperparametros": {
+  "n_estimators": 1000,
+  "min_samples_leaf": 25,
+  "max_features": 0.3
  },
  "pr_auc_atlas": 0.059,
  "auc_atlas": 0.582,
  "cortes_prob": [
-  0.263,
-  0.4281,
-  0.5735,
-  0.733
+  0.2068,
+  0.3564,
+  0.5087,
+  0.6697
  ],
  "percentiles": {
   "elev": [

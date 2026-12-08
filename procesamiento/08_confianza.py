@@ -5,7 +5,7 @@ malla = gpd.read_file('malla.gpkg')
 VARS = ['elev', 'pend', 'tpi', 'logacc', 'twi', 'hand', 'depresion', 'dist_rio', 'dist_agua',
         'zona_geo', 'lluvia_temp', 'hundimiento', 'dens_pob', 'dist_via', 'dens_vial', 'dist_desnivel']
 X = malla[VARS].astype(float).fillna(malla[VARS].median()); y = malla['y'].values
-m = RandomForestClassifier(n_estimators=500, min_samples_leaf=50, max_features=0.5, class_weight='balanced_subsample', n_jobs=-1, random_state=42).fit(X, y)
+m = RandomForestClassifier(**json.load(open('resumen_modelo.json'))['hiperparametros'], class_weight='balanced_subsample', n_jobs=-1, random_state=42).fit(X, y)
 Xp = X.copy(); Xp['dens_pob'] = X['dens_pob'].median()
 P = np.stack([t.predict_proba(Xp.values)[:, 1] for t in m.estimators_])     # 500 x celdas
 media, de = P.mean(0), P.std(0)
