@@ -70,9 +70,11 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
   document.getElementById('metricas').innerHTML =
     '<p class="nota">' + T('Solo el ' + (M.prevalencia * 100).toFixed(1) + ' % de las celdas tiene reportes (clases desbalanceadas). Por eso, además del AUC, se reportan PR-AUC, precisión, exhaustividad (recall) y F1. Todas las métricas son de validación espacial.',
       'Only ' + (M.prevalencia * 100).toFixed(1) + ' % of cells have reports (imbalanced classes). So besides AUC we report PR-AUC, precision, recall and F1. All metrics come from spatial validation.') + '</p>' +
-    '<table class="efic"><tr><th>' + T('Métrica', 'Metric') + '</th><th>' + T('IA', 'AI') + '</th><th>' + T('Atlas oficial', 'Official Atlas') + '</th><th>' + T('Azar', 'Random') + '</th></tr>' +
+    '<table class="efic"><tr><th>' + T('Métrica', 'Metric') + '</th><th>' + T('IA', 'AI') + '</th><th>' + T('Atlas oficial', 'Official Atlas') + '</th><th>' + T('Azar (línea base)', 'Random (baseline)') + '</th></tr>' +
     '<tr><td>AUC-ROC</td><td><b>' + M.auc_cv_espacial.toFixed(2) + '</b></td><td>' + M.auc_atlas.toFixed(2) + '</td><td>0.50</td></tr>' +
     '<tr><td>PR-AUC</td><td><b>' + M.pr_auc.toFixed(3) + '</b></td><td>' + M.pr_auc_atlas.toFixed(3) + '</td><td>' + M.prevalencia.toFixed(3) + '</td></tr></table>' +
+    '<p class="nota">' + T('<b>Línea base del PR-AUC = ' + M.prevalencia.toFixed(3) + '</b>: es la proporción de celdas con reporte, lo que obtendría un modelo al azar. Por eso un PR-AUC de ' + M.pr_auc.toFixed(3) + ' es bueno aunque parezca bajo.',
+      '<b>PR-AUC baseline = ' + M.prevalencia.toFixed(3) + '</b>: the share of cells with reports, what a random model would score. So a PR-AUC of ' + M.pr_auc.toFixed(3) + ' is good even if it looks low.') + '</p>' +
     '<table class="efic"><tr><th>' + T('Si se marca como «riesgo»…', 'If flagged as "risk"…') + '</th><th>' + T('Precisión', 'Precision') + '</th><th>Recall</th><th>F1</th></tr>' +
     Object.keys(M.umbrales).map(function (k) {
       const u = M.umbrales[k];
@@ -82,5 +84,7 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
     '<p class="nota">' + T('Lectura: la PR-AUC del modelo es ' + (M.pr_auc / M.prevalencia).toFixed(1) + ' veces la del azar y más del doble que la del Atlas. Marcando el 25 % de la ciudad se detecta el ' +
     Math.round(M.umbrales['Media o superior (25 % del área)'].recall * 100) + ' % de las celdas con reportes. La precisión es baja porque muchos lugares susceptibles no tuvieron reporte en 2016–2018, lo cual no significa que no se encharquen.',
     'Reading: the model PR-AUC is ' + (M.pr_auc / M.prevalencia).toFixed(1) + ' times that of random and more than twice the Atlas. Flagging 25 % of the city catches ' +
-    Math.round(M.umbrales['Media o superior (25 % del área)'].recall * 100) + ' % of cells with reports. Precision is low because many susceptible places had no report in 2016–2018, which does not mean they never flood.') + '</p>';
+    Math.round(M.umbrales['Media o superior (25 % del área)'].recall * 100) + ' % of cells with reports. Precision is low because many susceptible places had no report in 2016–2018, which does not mean they never flood.') + '</p>' +
+    '<p class="nota aviso">' + T('<b>Sesgo y vigencia de los datos:</b> los encharcamientos son reportes ciudadanos, que se concentran en avenidas y zonas pobladas (sesgo de reporte urbano), y el inventario abarca solo 2016–2018. El mapa refleja ese periodo y conviene actualizarlo con reportes recientes.',
+      '<b>Data bias and validity:</b> floodings are citizen reports, concentrated on avenues and populated areas (urban reporting bias), and the inventory covers only 2016–2018. The map reflects that period and should be updated with recent reports.') + '</p>';
 }).catch(function (e) { av.textContent = T('No se pudieron cargar los datos: ', 'Data could not be loaded: ') + e; });

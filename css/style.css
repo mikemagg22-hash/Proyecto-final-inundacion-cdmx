@@ -358,3 +358,5 @@ figure img:hover { transform: scale(1.01); }
   .v3d-ayuda { display: none; }
   .v3d-texto { top: auto; bottom: 48px; font-size: 13px; max-width: calc(100% - 24px); }
 }
+
+.nota.aviso { background: #fff8e6; border-left: 3px solid #f2c14e; padding: 6px 9px; border-radius: 4px; }
