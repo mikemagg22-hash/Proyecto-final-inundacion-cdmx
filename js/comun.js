@@ -59,8 +59,8 @@ function crearMapa(id, centro, zoom) {
   controlPantallaCompleta(map);
   controlMedicion(map);
   // La etiqueta del mapa se oculta mientras hay una ventana emergente abierta
-  map.on('popupopen', function () { let e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = 'none'; });
-  map.on('popupclose', function () { const e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = ''; });
+  map.on('popupopen', function () { map.getContainer().classList.add('con-ficha'); let e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = 'none'; });
+  map.on('popupclose', function () { map.getContainer().classList.remove('con-ficha'); const e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = ''; });
   return map;
 }
 
@@ -257,17 +257,22 @@ function nivel(v, p, inverso) {
   const alto = inverso ? v <= p[1] : v >= p[3], bajo = inverso ? v >= p[3] : v <= p[1];
   return alto ? ' <span class="sube">▲ ' + T('favorece', 'raises') + '</span>' : (bajo ? ' <span class="baja">▼ ' + T('reduce', 'lowers') + '</span>' : '');
 }
-function htmlCelda(p, lugar, ll) {
+function htmlCelda(p, lugar, ll, pestana) {
   const P = (MODELO && MODELO.percentiles) || {}, cl = CLASES[p.c], A = aportes(p);
   let m = function (k, v, pc, inv) { let s = marcaShap(A, k); return s != null ? s : nivel(v, pc, inv); };
   const zonas = { 1: T('I · Lomas', 'I · Hills'), 2: T('II · Transición', 'II · Transition'), 3: T('III · Lacustre', 'III · Lakebed') };
   const conf = (CONF && p._i != null && CONF.de[p._i] != null) ? '<br>' + T('Confianza de la IA', 'AI confidence') + ': <b>' + CONF_NOM()[claseConf(p._i)] + '</b> <span class="nota-c" style="display:inline">(' +
     T('80 % de los árboles: ', '80 % of trees: ') + CONF.q10[p._i] + '–' + CONF.q90[p._i] + ' %)</span>' : '';
+  const pest = pestana || 'datos', on = function (k) { return k === pest ? ' activa' : ''; };
   return '<div class="popup">' + (lugar ? '<div class="lugar">' + ico('pin') + ' ' + lugar + '</div>' : '') +
     '<h3>' + T('Susceptibilidad', 'Susceptibility') + ': <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
     T('Probabilidad estimada por la IA', 'AI-estimated probability') + ': <b>' + p.p + ' %</b>' + conf + '<br>' + (p.a || '') +
     (p.n ? '<br><b>' + p.n + '</b> ' + T('encharcamiento(s) reportado(s) en esta celda (2016–2018)', 'reported flooding(s) in this cell (2016–2018)') : '') +
-    '<table>' +
+    '<div class="ficha-tabs">' +
+      '<button class="ficha-tab' + on('datos') + '" data-p="datos">' + T('Datos', 'Data') + '</button>' +
+      '<button class="ficha-tab' + on('porque') + '" data-p="porque">' + T('¿Por qué?', 'Why?') + '</button>' +
+      '<button class="ficha-tab' + on('lluvia') + '" data-p="lluvia">' + T('Lluvia', 'Rainfall') + '</button></div>' +
+    '<div class="ficha-panel' + on('datos') + '" data-p="datos"><table>' +
     '<tr><td>' + T('Altitud', 'Elevation') + '</td><td>' + p.e + ' m' + m('elev', p.e, P.elev, true) + '</td></tr>' +
     '<tr><td>' + T('Altura sobre el drenaje', 'Height above drainage') + '</td><td>' + (+p.h).toFixed(1) + ' m' + m('hand', p.h, P.hand, true) + '</td></tr>' +
     '<tr><td>' + T('Pendiente', 'Slope') + '</td><td>' + (+p.pe).toFixed(1) + '°' + m('pend', p.pe, P.pend, true) + '</td></tr>' +
@@ -276,16 +281,27 @@ function htmlCelda(p, lugar, ll) {
     '<tr><td>' + T('Río o canal', 'River or canal') + '</td><td>' + p.dr + ' m' + m('dist_rio', p.dr, P.dist_rio, true) + '</td></tr>' +
     '<tr><td>' + T('Lluvia jun–sep (normal 1981–2010)', 'Jun–Sep rainfall (1981–2010 normal)') + '</td><td>' + p.ll + ' mm' + m('lluvia_temp', p.ll, P.lluvia_temp, false) + '</td></tr>' +
     '<tr><td>' + T('Zona geotécnica', 'Geotechnical zone') + '</td><td>' + (zonas[p.zg] || '–') + (m('zona_geo') || '') + '</td></tr>' +
-    '</table>' + htmlCascada(p) +
-    (ll ? '<button class="btn-compartir" onclick="compartirCelda(this,' + ll.lat.toFixed(5) + ',' + ll.lng.toFixed(5) + ')">' + ico('enlace') + ' ' + T('Copiar link de esta celda', 'Copy link to this cell') + '</button>' : '') + '<div class="lluvia" id="lluvia">' + T('Consultando lluvia mensual en NASA POWER…', 'Fetching monthly rainfall from NASA POWER…') + '</div></div>';
+    '</table>' + htmlAlcaldia(p.a) +
+    (ll ? '<button class="btn-compartir" onclick="compartirCelda(this,' + ll.lat.toFixed(5) + ',' + ll.lng.toFixed(5) + ')">' + ico('enlace') + ' ' + T('Copiar link de esta celda', 'Copy link to this cell') + '</button>' : '') + '</div>' +
+    '<div class="ficha-panel' + on('porque') + '" data-p="porque">' + (htmlCascada(p) || '<p class="nota-c">' + T('Explicación no disponible.', 'Explanation not available.') + '</p>') + '</div>' +
+    '<div class="ficha-panel' + on('lluvia') + '" data-p="lluvia"><div class="lluvia" id="lluvia">' + T('Consultando lluvia mensual en NASA POWER…', 'Fetching monthly rainfall from NASA POWER…') + '</div></div></div>';
 }
-function abrirCelda(map, p, latlng, lugar) {
+let FICHA = null;   // ficha (popup) abierta, para reacomodarla al cambiar de pestaña
+function abrirCelda(map, p, latlng, lugar, pestana) {
   if (map.getContainer().classList.contains('midiendo')) return;   // en modo medición no se abren fichas
   Promise.all([cargarShap(), cargarConf()]).then(function () {
-    L.popup({ maxWidth: Math.min(340, window.innerWidth - 80), autoPanPaddingTopLeft: [window.innerWidth <= 900 ? 52 : 10, 60] }).setLatLng(latlng).setContent(htmlCelda(p, lugar, latlng) + htmlAlcaldia(p.a)).openOn(map);
+    FICHA = L.popup({ maxWidth: Math.min(330, window.innerWidth - 80), autoPanPaddingTopLeft: [window.innerWidth <= 900 ? 52 : 10, 110] })
+      .setLatLng(latlng).setContent(htmlCelda(p, lugar, latlng, pestana)).openOn(map);
     lluviaNASA(latlng);
   });
 }
+// Pestañas de la ficha: Datos · ¿Por qué? · Lluvia
+document.addEventListener('click', function (e) {
+  const b = e.target.closest && e.target.closest('.ficha-tab'); if (!b) return;
+  const caja = b.closest('.popup'), k = b.getAttribute('data-p');
+  caja.querySelectorAll('.ficha-tab, .ficha-panel').forEach(function (el) { el.classList.toggle('activa', el.getAttribute('data-p') === k); });
+  if (FICHA && FICHA.isOpen()) FICHA.update();
+});
 function lluviaNASA(ll) {
   let url = 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=PRECTOTCORR&community=AG&longitude=' +
             ll.lng.toFixed(3) + '&latitude=' + ll.lat.toFixed(3) + '&format=JSON';

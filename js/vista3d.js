@@ -25,20 +25,23 @@ function abrir3D(datos) {
       '<div id="mapa3d"></div>' +
       '<div class="v3d-titulo"><b>' + T('La Cuenca de México en 3D', 'The Basin of Mexico in 3D') + '</b><span>' + T('Relieve exagerado sobre imagen satelital · susceptibilidad estimada por la IA', 'Exaggerated terrain over satellite imagery · AI-estimated susceptibility') + '</span></div>' +
       '<button class="v3d-cerrar" id="v3dCerrar" title="' + T('Cerrar (Esc)', 'Close (Esc)') + '">✕ ' + T('Cerrar 3D', 'Close 3D') + '</button>' +
-      '<div class="v3d-panel">' +
-      '  <button class="v3d-vuelo" id="v3dVuelo">▶ ' + T('Vuelo 3D', '3D flight') + '</button>' +
+      '<div class="v3d-panel' + (window.innerWidth <= 900 ? ' plegado' : '') + '" id="v3dPanel">' +
+      '  <div class="v3d-fila"><button class="v3d-vuelo" id="v3dVuelo">▶ ' + T('Vuelo 3D', '3D flight') + '</button>' +
+      '  <button class="v3d-mas" id="v3dMas" title="' + T('Capas y opciones', 'Layers and options') + '">' + ico('capas') + '</button></div>' +
+      '  <div class="v3d-cuerpo">' +
       '  <label><input type="checkbox" id="v3dIa" checked> ' + T('Susceptibilidad (IA)', 'Susceptibility (AI)') + '</label>' +
       '  <label><input type="checkbox" id="v3dLago"> ' + T('Antiguo lago (Zona III)', 'Former lake (Zone III)') + '</label>' +
       '  <label><input type="checkbox" id="v3dEnch"> ' + T('Encharcamientos 2016–2018', 'Floodings 2016–2018') + '</label>' +
       '  <label><input type="checkbox" id="v3dSat" checked> ' + T('Imagen satelital', 'Satellite imagery') + '</label>' +
       '  <div class="v3d-exa">' + T('Exageración del relieve', 'Terrain exaggeration') + ': <b id="v3dExaV">×2.5</b><input type="range" id="v3dExa" min="1" max="5" step="0.5" value="2.5"></div>' +
       '  <div class="v3d-ley">' + [5, 4, 3, 2, 1].map(function (k) { return '<span><i style="background:' + CLASES[k][1] + '"></i>' + CLASES[k][0] + '</span>'; }).join('') + '</div>' +
-      '  <p>' + T('Arrastra para mover · clic derecho (o Ctrl) + arrastrar para girar e inclinar · rueda para acercar. En celular: dos dedos para girar e inclinar.', 'Drag to pan · right-click (or Ctrl) + drag to rotate and tilt · wheel to zoom. On mobile: two fingers to rotate and tilt.') + '</p>' +
-      '</div>' +
+      '  <p class="v3d-ayuda">' + T('Arrastra para mover · clic derecho (o Ctrl) + arrastrar para girar e inclinar · rueda para acercar. En celular: dos dedos para girar e inclinar.', 'Drag to pan · right-click (or Ctrl) + drag to rotate and tilt · wheel to zoom. On mobile: two fingers to rotate and tilt.') + '</p>' +
+      '  </div></div>' +
       '<div class="v3d-texto" id="v3dTexto"></div>';
     document.body.appendChild(cont);
     document.getElementById('v3dCerrar').onclick = cerrar3D;
     document.getElementById('v3dVuelo').onclick = vuelo3D;
+    document.getElementById('v3dMas').onclick = function () { document.getElementById('v3dPanel').classList.toggle('plegado'); };
   }
   cont.style.display = 'block';
   document.body.classList.add('con-3d');
@@ -51,7 +54,7 @@ function iniciarMapa3D() {
   const d = V3D.datos;
   const color = ['match', ['get', 'c'], 1, CLASES[1][1], 2, CLASES[2][1], 3, CLASES[3][1], 4, CLASES[4][1], CLASES[5][1]];
   let map = V3D.map = new maplibregl.Map({
-    container: 'mapa3d', antialias: true, maxPitch: 80,
+    container: 'mapa3d', antialias: true, maxPitch: 80, attributionControl: false,
     center: [-99.13, 19.36], zoom: 10.2, pitch: 62, bearing: -25,
     style: {
       version: 8,
@@ -83,6 +86,7 @@ function iniciarMapa3D() {
     }
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
   map.addControl(new maplibregl.FullscreenControl({ container: document.getElementById('vista3d') }), 'top-right');
   map.on('load', function () {

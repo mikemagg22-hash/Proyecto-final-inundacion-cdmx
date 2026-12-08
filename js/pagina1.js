@@ -75,7 +75,7 @@ const PASOS = [
     ir: function () {
       mostrar({ lago: 0, ench: true }); const ll = L.latLng(19.4088, -99.0976);
       map.flyTo(ll, 16, { duration: 3 });
-      map.once('moveend', function () { if (!REC.activo) return; const c = celdaEn(CAPAS.ia, ll); if (c) abrirCelda(map, c.feature.properties, ll, 'Iztacalco'); });
+      map.once('moveend', function () { if (!REC.activo) return; const c = celdaEn(CAPAS.ia, ll); if (c) abrirCelda(map, c.feature.properties, ll, 'Iztacalco', 'porque'); });
     }, dur: 12000 },
   { tit: T('Ahora busca tu colonia', 'Now find your neighborhood'),
     txt: T('Con este mapa se pueden priorizar coladeras, cárcamos y desazolve antes de la temporada de lluvias. En el <a href="explorador.html">Explorador local</a> puedes buscar tu calle, filtrar por alcaldía y consultar cualquier celda.', 'This map can help prioritize drains, pumping stations and cleaning before the rainy season. In the <a href="explorador.html">Local explorer</a> you can search your street, filter by borough and check any cell.'),

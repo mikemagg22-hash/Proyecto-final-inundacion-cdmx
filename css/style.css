@@ -329,3 +329,32 @@ figure img:hover { transform: scale(1.01); }
 }
 @media (max-width: 420px) { #menu .marca { display: flex; } }
 @media (max-width: 900px) { #panel { height: 42%; } .mapas { height: 58%; } }
+
+/* ---------- Ficha con pestañas (Datos · ¿Por qué? · Lluvia) ---------- */
+.ficha-tabs { display: flex; gap: 4px; margin: 8px 0 6px; border-bottom: 2px solid #e6ecef; }
+.ficha-tab { flex: 1; border: 0; background: none; padding: 6px 4px; font-size: 12.5px; font-weight: 600; color: var(--gris); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.ficha-tab:hover { color: var(--azul2); }
+.ficha-tab.activa { color: var(--azul); border-bottom-color: var(--azul2); }
+.ficha-panel { display: none; }
+.ficha-panel.activa { display: block; }
+.ficha-panel .cascada { border-top: 0; padding-top: 0; margin-top: 2px; }
+.ficha-panel .lluvia { margin-top: 2px; border-top: 0; padding-top: 0; }
+/* El botón «Ver recorrido» se esconde mientras hay una ficha abierta, para no tapar su título */
+.con-ficha .btn-recorrido { opacity: 0; pointer-events: none; }
+.btn-recorrido { transition: opacity .25s; }
+
+/* ---------- Vista 3D: panel plegable y créditos visibles ---------- */
+.v3d-fila { display: flex; gap: 6px; align-items: stretch; }
+.v3d-fila .v3d-vuelo { flex: 1; margin-bottom: 0; }
+.v3d-mas { width: 40px; border: 1px solid #d5dde2; border-radius: 8px; background: #fff; color: var(--azul); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.v3d-mas:hover { background: #eef6f7; }
+.v3d-cuerpo { margin-top: 6px; }
+.v3d-panel.plegado .v3d-cuerpo { display: none; }
+@media (max-width: 900px) {
+  .v3d-titulo { top: 10px; left: 10px; max-width: calc(100% - 200px); padding: 6px 10px; }
+  .v3d-titulo b { font-size: 13.5px; line-height: 1.2; }
+  .v3d-cerrar { left: auto; right: 54px; top: 10px; transform: none; padding: 6px 11px; font-size: 13px; }
+  .v3d-panel { top: 64px; bottom: auto; left: 10px; width: 210px; max-height: calc(100% - 130px); overflow-y: auto; padding: 8px; }
+  .v3d-ayuda { display: none; }
+  .v3d-texto { top: auto; bottom: 48px; font-size: 13px; max-width: calc(100% - 24px); }
+}
