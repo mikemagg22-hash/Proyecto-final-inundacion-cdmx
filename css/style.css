@@ -360,3 +360,5 @@ figure img:hover { transform: scale(1.01); }
 }
 
 .nota.aviso { background: #fff8e6; border-left: 3px solid #f2c14e; padding: 6px 9px; border-radius: 4px; }
+.efic.modelos tr.publicado td { background: #eef6f7; }
+.efic.modelos small { font-weight: 400; }

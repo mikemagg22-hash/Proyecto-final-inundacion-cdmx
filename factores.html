@@ -88,6 +88,15 @@
     </section>
 
     <section>
+      <h2><span class="es">¿Es Random Forest el mejor modelo?</span><span class="en">Is Random Forest the best model?</span></h2>
+      <p class="es">Se compararon 6 modelos con <b>validación cruzada espacial anidada</b>: el bucle externo usa los mismos 5 grupos de bloques de 3 km y, dentro de cada uno, los hiperparámetros se ajustan solo con los grupos de entrenamiento (búsqueda aleatoria optimizando PR-AUC), sin fuga de datos.</p>
+      <p class="en">Six models were compared with <b>nested spatial cross-validation</b>: the outer loop uses the same 5 groups of 3 km blocks and, inside each, hyperparameters are tuned only on the training groups (random search optimizing PR-AUC), with no data leakage.</p>
+      <div id="modelos"></div>
+      <p class="es"><b>Resultado:</b> todos los modelos quedan entre 0.133 y 0.147 de PR-AUC y las diferencias son menores que la variación entre bloques (±0.01–0.02). La regresión logística logra el PR-AUC promedio más alto, pero el Random Forest tiene el mejor AUC y gana o empata en 3 de los 5 bloques. Se conservó el Random Forest porque su desempeño es equivalente, capta relaciones no lineales y permite medir la <b>confianza</b> con sus 500 árboles y explicar cada celda con SHAP. Que un modelo lineal casi lo iguale indica que el límite está en los datos (reportes 2016–2018), no en el algoritmo.</p>
+      <p class="en"><b>Result:</b> all models fall between 0.133 and 0.147 PR-AUC and the differences are smaller than the variation across blocks (±0.01–0.02). Logistic regression has the highest mean PR-AUC, but Random Forest has the best AUC and wins or ties in 3 of the 5 blocks. Random Forest was kept because its performance is equivalent, it captures non-linear relations and it allows measuring <b>confidence</b> with its 500 trees and explaining each cell with SHAP. That a linear model almost matches it shows the limit lies in the data (2016–2018 reports), not in the algorithm.</p>
+    </section>
+
+    <section>
       <h2><span class="es"><i data-ico="diana"></i> ¿Qué tan segura está la IA?</span><span class="en"><i data-ico="diana"></i> How confident is the AI?</span></h2>
       <p class="es">Cada celda la evalúan <b>500 árboles de decisión</b>. Si casi todos dan una probabilidad parecida, la confianza es <b>alta</b>; si se reparten, es <b>baja</b>.</p>
       <p class="en">Each cell is scored by <b>500 decision trees</b>. If almost all give a similar probability, confidence is <b>high</b>; if they disagree, it is <b>low</b>.</p>

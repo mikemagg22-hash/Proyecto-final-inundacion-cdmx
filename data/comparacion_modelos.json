@@ -1,0 +1,141 @@
+{
+ "Random Forest (publicado, sin ajuste)": {
+  "pr_auc": 0.129,
+  "pr_auc_media": 0.137,
+  "pr_auc_de": 0.012,
+  "auc": 0.742,
+  "auc_media": 0.75,
+  "auc_de": 0.03,
+  "recall_25": 0.562,
+  "pr_auc_folds": [
+   0.136,
+   0.136,
+   0.153,
+   0.143,
+   0.118
+  ],
+  "mejores": [],
+  "seg": 59
+ },
+ "Random Forest (ajustado)": {
+  "pr_auc": 0.124,
+  "pr_auc_media": 0.135,
+  "pr_auc_de": 0.007,
+  "auc": 0.738,
+  "auc_media": 0.749,
+  "auc_de": 0.029,
+  "recall_25": 0.558,
+  "pr_auc_folds": [
+   0.136,
+   0.133,
+   0.147,
+   0.131,
+   0.129
+  ],
+  "mejores": [
+   "{'min_samples_leaf': 50, 'max_features': 0.3, 'max_depth': None}",
+   "{'min_samples_leaf': 100, 'max_features': 0.3, 'max_depth': None}",
+   "{'min_samples_leaf': 25, 'max_features': 0.3, 'max_depth': 12}",
+   "{'min_samples_leaf': 100, 'max_features': 0.3, 'max_depth': 20}",
+   "{'min_samples_leaf': 100, 'max_features': 0.3, 'max_depth': 12}"
+  ],
+  "seg": 633
+ },
+ "Gradient Boosting (sklearn)": {
+  "pr_auc": 0.136,
+  "pr_auc_media": 0.144,
+  "pr_auc_de": 0.021,
+  "auc": 0.738,
+  "auc_media": 0.748,
+  "auc_de": 0.033,
+  "recall_25": 0.573,
+  "pr_auc_folds": [
+   0.14,
+   0.134,
+   0.183,
+   0.139,
+   0.123
+  ],
+  "mejores": [
+   "{'min_samples_leaf': 100, 'max_leaf_nodes': 31, 'max_iter': 400, 'learning_rate': 0.03, 'l2_regularization': 5}",
+   "{'min_samples_leaf': 100, 'max_leaf_nodes': 15, 'max_iter': 200, 'learning_rate': 0.03, 'l2_regularization': 5}",
+   "{'min_samples_leaf': 100, 'max_leaf_nodes': 31, 'max_iter': 400, 'learning_rate': 0.03, 'l2_regularization': 5}",
+   "{'min_samples_leaf': 50, 'max_leaf_nodes': 31, 'max_iter': 200, 'learning_rate': 0.06, 'l2_regularization': 1}",
+   "{'min_samples_leaf': 100, 'max_leaf_nodes': 31, 'max_iter': 400, 'learning_rate': 0.03, 'l2_regularization': 0}"
+  ],
+  "seg": 448
+ },
+ "XGBoost": {
+  "pr_auc": 0.129,
+  "pr_auc_media": 0.138,
+  "pr_auc_de": 0.013,
+  "auc": 0.73,
+  "auc_media": 0.738,
+  "auc_de": 0.022,
+  "recall_25": 0.552,
+  "pr_auc_folds": [
+   0.122,
+   0.134,
+   0.16,
+   0.131,
+   0.143
+  ],
+  "mejores": [
+   "{'subsample': 0.9, 'min_child_weight': 10, 'max_depth': 3, 'learning_rate': 0.06, 'colsample_bytree': 1.0}",
+   "{'subsample': 0.7, 'min_child_weight': 5, 'max_depth': 3, 'learning_rate': 0.03, 'colsample_bytree': 1.0}",
+   "{'subsample': 0.9, 'min_child_weight': 5, 'max_depth': 3, 'learning_rate': 0.03, 'colsample_bytree': 0.6}",
+   "{'subsample': 0.9, 'min_child_weight': 5, 'max_depth': 3, 'learning_rate': 0.03, 'colsample_bytree': 0.6}",
+   "{'subsample': 0.7, 'min_child_weight': 1, 'max_depth': 3, 'learning_rate': 0.06, 'colsample_bytree': 0.6}"
+  ],
+  "seg": 110
+ },
+ "LightGBM": {
+  "pr_auc": 0.126,
+  "pr_auc_media": 0.133,
+  "pr_auc_de": 0.008,
+  "auc": 0.726,
+  "auc_media": 0.73,
+  "auc_de": 0.021,
+  "recall_25": 0.543,
+  "pr_auc_folds": [
+   0.123,
+   0.136,
+   0.145,
+   0.127,
+   0.135
+  ],
+  "mejores": [
+   "{'subsample_freq': 1, 'subsample': 0.9, 'reg_lambda': 1, 'num_leaves': 15, 'min_child_samples': 50, 'learning_rate': 0.03, 'colsample_bytree': 0.6}",
+   "{'subsample_freq': 1, 'subsample': 0.9, 'reg_lambda': 1, 'num_leaves': 15, 'min_child_samples': 100, 'learning_rate': 0.03, 'colsample_bytree': 0.8}",
+   "{'subsample_freq': 1, 'subsample': 0.9, 'reg_lambda': 1, 'num_leaves': 15, 'min_child_samples': 20, 'learning_rate': 0.03, 'colsample_bytree': 0.8}",
+   "{'subsample_freq': 1, 'subsample': 0.9, 'reg_lambda': 5, 'num_leaves': 15, 'min_child_samples': 20, 'learning_rate': 0.03, 'colsample_bytree': 1.0}",
+   "{'subsample_freq': 1, 'subsample': 0.7, 'reg_lambda': 1, 'num_leaves': 15, 'min_child_samples': 100, 'learning_rate': 0.03, 'colsample_bytree': 1.0}"
+  ],
+  "seg": 182
+ },
+ "Regresión logística regularizada": {
+  "pr_auc": 0.14,
+  "pr_auc_media": 0.147,
+  "pr_auc_de": 0.012,
+  "auc": 0.732,
+  "auc_media": 0.737,
+  "auc_de": 0.021,
+  "recall_25": 0.583,
+  "pr_auc_folds": [
+   0.144,
+   0.168,
+   0.151,
+   0.141,
+   0.132
+  ],
+  "mejores": [
+   "{'logisticregression__penalty': 'l1', 'logisticregression__C': 0.03}",
+   "{'logisticregression__penalty': 'l1', 'logisticregression__C': 0.01}",
+   "{'logisticregression__penalty': 'l1', 'logisticregression__C': 0.01}",
+   "{'logisticregression__penalty': 'l1', 'logisticregression__C': 0.01}",
+   "{'logisticregression__penalty': 'l1', 'logisticregression__C': 0.01}"
+  ],
+  "seg": 13
+ },
+ "_prevalencia": 0.049
+}

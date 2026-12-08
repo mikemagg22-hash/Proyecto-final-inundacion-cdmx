@@ -88,3 +88,23 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
     '<p class="nota aviso">' + T('<b>Sesgo y vigencia de los datos:</b> los encharcamientos son reportes ciudadanos, que se concentran en avenidas y zonas pobladas (sesgo de reporte urbano), y el inventario abarca solo 2016–2018. El mapa refleja ese periodo y conviene actualizarlo con reportes recientes.',
       '<b>Data bias and validity:</b> floodings are citizen reports, concentrated on avenues and populated areas (urban reporting bias), and the inventory covers only 2016–2018. The map reflects that period and should be updated with recent reports.') + '</p>';
 }).catch(function (e) { av.textContent = T('No se pudieron cargar los datos: ', 'Data could not be loaded: ') + e; });
+
+// =====================================================================
+// Comparación de modelos (validación cruzada espacial anidada, ver procesamiento/09_comparacion_modelos.py)
+// =====================================================================
+getJSON('data/comparacion_modelos.json').then(function (R) {
+  const nombresEN = { 'Random Forest (publicado, sin ajuste)': 'Random Forest (published, untuned)', 'Random Forest (ajustado)': 'Random Forest (tuned)',
+    'Gradient Boosting (sklearn)': 'Gradient Boosting (sklearn)', 'XGBoost': 'XGBoost', 'LightGBM': 'LightGBM', 'Regresión logística regularizada': 'Regularized logistic regression' };
+  const filas = Object.keys(R).filter(function (k) { return k.charAt(0) !== '_'; })
+    .sort(function (a, b) { return R[b].pr_auc_media - R[a].pr_auc_media; });
+  const mejor = R[filas[0]].pr_auc_media;
+  document.getElementById('modelos').innerHTML =
+    '<table class="efic modelos"><tr><th>' + T('Modelo', 'Model') + '</th><th>PR-AUC<br><small>' + T('media ± d.e.', 'mean ± s.d.') + '</small></th><th>AUC</th><th>' + T('Recall en 25 % del área', 'Recall in 25 % of area') + '</th></tr>' +
+    filas.map(function (k) {
+      const r = R[k], pub = k.indexOf('publicado') >= 0;
+      return '<tr class="' + (pub ? 'publicado' : '') + '"><td>' + (LANG === 'en' ? (nombresEN[k] || k) : k) + (pub ? ' ★' : '') + '</td><td><b>' + r.pr_auc_media.toFixed(3) + '</b> ± ' + r.pr_auc_de.toFixed(3) +
+        '</td><td>' + r.auc_media.toFixed(3) + '</td><td>' + Math.round(r.recall_25 * 100) + ' %</td></tr>';
+    }).join('') + '</table>' +
+    '<p class="nota">' + T('★ Modelo publicado en el mapa. Línea base (azar): PR-AUC = ' + R._prevalencia.toFixed(3) + '. Cada valor es el promedio de los 5 grupos de validación espacial y su desviación estándar.',
+      '★ Model published on the map. Baseline (random): PR-AUC = ' + R._prevalencia.toFixed(3) + '. Each value is the mean over the 5 spatial validation groups and its standard deviation.') + '</p>';
+}).catch(function () { const el = document.getElementById('modelos'); if (el) el.textContent = T('No se pudo cargar la comparación.', 'The comparison could not be loaded.'); });
