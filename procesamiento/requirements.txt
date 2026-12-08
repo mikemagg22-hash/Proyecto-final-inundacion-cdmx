@@ -1,0 +1,13 @@
+numpy
+pandas
+geopandas
+shapely
+rasterio
+pysheds
+scikit-learn>=1.3
+xgboost
+lightgbm
+shap
+scipy
+Pillow
+matplotlib
