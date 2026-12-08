@@ -2,15 +2,15 @@
 // vista3d.js – La Cuenca de México en 3D (MapLibre GL JS + relieve AWS Terrain Tiles)
 // Proyecto final · Web Mapping 2026 (MIIGAiK) · Miguel Ángel González García
 // =====================================================================
-var V3D = { map: null, datos: null, girando: false, cargando: null };
+const V3D = { map: null, datos: null, girando: false, cargando: null };
 
 function cargarMapLibre() {
   if (window.maplibregl) return Promise.resolve();
   if (V3D.cargando) return V3D.cargando;
   V3D.cargando = new Promise(function (ok, mal) {
-    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
     document.head.appendChild(css);
-    var js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
     js.onload = ok; js.onerror = mal; document.head.appendChild(js);
   });
   return V3D.cargando;
@@ -18,7 +18,7 @@ function cargarMapLibre() {
 
 function abrir3D(datos) {
   V3D.datos = datos || V3D.datos;
-  var cont = document.getElementById('vista3d');
+  let cont = document.getElementById('vista3d');
   if (!cont) {
     cont = document.createElement('div'); cont.id = 'vista3d';
     cont.innerHTML =
@@ -43,14 +43,14 @@ function abrir3D(datos) {
   cont.style.display = 'block';
   document.body.classList.add('con-3d');
   if (V3D.map) { V3D.map.resize(); return; }
-  var aviso3 = document.getElementById('v3dTexto'); aviso3.textContent = T('Cargando el relieve 3D…', 'Loading 3D terrain…'); aviso3.style.opacity = 1;
+  const aviso3 = document.getElementById('v3dTexto'); aviso3.textContent = T('Cargando el relieve 3D…', 'Loading 3D terrain…'); aviso3.style.opacity = 1;
   cargarMapLibre().then(iniciarMapa3D).catch(function () { aviso3.textContent = T('No se pudo cargar la librería 3D. Revisa tu conexión.', 'The 3D library could not load. Check your connection.'); });
 }
 
 function iniciarMapa3D() {
-  var d = V3D.datos;
-  var color = ['match', ['get', 'c'], 1, CLASES[1][1], 2, CLASES[2][1], 3, CLASES[3][1], 4, CLASES[4][1], CLASES[5][1]];
-  var map = V3D.map = new maplibregl.Map({
+  const d = V3D.datos;
+  const color = ['match', ['get', 'c'], 1, CLASES[1][1], 2, CLASES[2][1], 3, CLASES[3][1], 4, CLASES[4][1], CLASES[5][1]];
+  let map = V3D.map = new maplibregl.Map({
     container: 'mapa3d', antialias: true, maxPitch: 80,
     center: [-99.13, 19.36], zoom: 10.2, pitch: 62, bearing: -25,
     style: {
@@ -89,7 +89,7 @@ function iniciarMapa3D() {
     texto3D(T('Arrastra con clic derecho para girar la cuenca. O pulsa ▶ Vuelo 3D.', 'Right-click and drag to rotate the basin. Or press ▶ 3D flight.'), 5000);
   });
   map.on('click', 'ia', function (e) {
-    var p = e.features[0].properties, cl = CLASES[p.c];
+    const p = e.features[0].properties, cl = CLASES[p.c];
     new maplibregl.Popup({ closeButton: true, maxWidth: '260px' }).setLngLat(e.lngLat)
       .setHTML('<div class="popup"><h3>' + T('Susceptibilidad', 'Susceptibility') + ': <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
                T('Probabilidad estimada por la IA', 'AI-estimated probability') + ': <b>' + p.p + ' %</b><br>' + (p.a || '') + '<br>' + T('Altitud', 'Elevation') + ': ' + p.e + ' m' +
@@ -110,16 +110,16 @@ function iniciarMapa3D() {
 }
 
 function texto3D(html, ms) {
-  var t = document.getElementById('v3dTexto'); if (!t) return;
+  const t = document.getElementById('v3dTexto'); if (!t) return;
   t.innerHTML = html; t.style.opacity = 1;
   clearTimeout(t._tm); if (ms) t._tm = setTimeout(function () { t.style.opacity = 0; }, ms);
 }
 
 // Vuelo de cámara: las sierras, la "tina" del antiguo lago y el centro de la ciudad
 function vuelo3D() {
-  var map = V3D.map; if (!map) return;
-  var chk = function (id, v) { var c = document.getElementById(id); if (c.checked !== v) { c.checked = v; c.onchange(); } };
-  var pasos = [
+  const map = V3D.map; if (!map) return;
+  const chk = function (id, v) { let c = document.getElementById(id); if (c.checked !== v) { c.checked = v; c.onchange(); } };
+  const pasos = [
     function () { chk('v3dLago', false); chk('v3dEnch', false); chk('v3dIa', true);
       texto3D(T('<b>Las sierras rodean la cuenca.</b> Al poniente y al sur, el relieve sube a más de 3,000 m. El agua de lluvia baja hacia el centro.', '<b>Mountains surround the basin.</b> To the west and south the terrain rises above 3,000 m. Rainwater flows down toward the center.'));
       map.flyTo({ center: [-99.27, 19.25], zoom: 10.6, pitch: 70, bearing: 40, duration: 6000, essential: true }); return 7000; },
@@ -135,13 +135,13 @@ function vuelo3D() {
     function () { chk('v3dEnch', false);
       map.flyTo({ center: [-99.13, 19.36], zoom: 10.2, pitch: 62, bearing: -25, duration: 5000, essential: true }); return 0; }
   ];
-  var i = 0; clearTimeout(V3D.tmVuelo);
-  (function sig() { if (i >= pasos.length || !V3D.map) return; var ms = pasos[i++](); if (ms) V3D.tmVuelo = setTimeout(sig, ms); })();
+  let i = 0; clearTimeout(V3D.tmVuelo);
+  (function sig() { if (i >= pasos.length || !V3D.map) return; const ms = pasos[i++](); if (ms) V3D.tmVuelo = setTimeout(sig, ms); })();
 }
 
 function cerrar3D() {
   clearTimeout(V3D.tmVuelo);
-  var c = document.getElementById('vista3d'); if (c) c.style.display = 'none';
+  const c = document.getElementById('vista3d'); if (c) c.style.display = 'none';
   document.body.classList.remove('con-3d');
   if (document.fullscreenElement) document.exitFullscreen();
 }

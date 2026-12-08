@@ -1,28 +1,28 @@
 // Página 1 · Panorama general (Global Overview)
-var map = crearMapa('mapa1', [19.39, -99.13], 11);
-var base = mapasBase(); base[BASE_GRIS].addTo(map);
+const map = crearMapa('mapa1', [19.39, -99.13], 11);
+const base = mapasBase(); base[BASE_GRIS].addTo(map);
 if (LANG === 'en') document.title = '1 · Overview | Where does Mexico City flood?';
-var av = aviso(map, T('Cargando mapa…', 'Loading map…'));
-var LAGO = null, CAPAS = null, DATOS3D = null;
+const av = aviso(map, T('Cargando mapa…', 'Loading map…'));
+let LAGO = null, CAPAS = null, DATOS3D = null;
 
 Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'), getJSON('data/alcaldias.geojson'), getJSON('data/encharcamientos.geojson'), getJSON('data/lago.geojson')])
 .then(function (d) {
   MODELO = d[0];
   d[2].features.forEach(function (f) { ESTAD_ALC[f.properties.nombre] = f.properties; });
-  var ia = capaSusceptibilidad(d[1], function (p, ll) { abrirCelda(map, p, ll); }).addTo(map);
-  var alc = capaAlcaldias(d[2]).addTo(map);
-  var ench = capaEncharcamientos(d[3]);
+  const ia = capaSusceptibilidad(d[1], function (p, ll) { abrirCelda(map, p, ll); }).addTo(map);
+  const alc = capaAlcaldias(d[2]).addTo(map);
+  const ench = capaEncharcamientos(d[3]);
   L.control.layers(base, {
     [T('Susceptibilidad (modelo de IA)', 'Susceptibility (AI model)')]: ia, [T('Límites de alcaldías', 'Borough boundaries')]: alc, [T('Encharcamientos 2016–2018', 'Floodings 2016–2018')]: ench
   }, { collapsed: true }).addTo(map);
-  var capasLey = { ia: ia, alc: alc, ench: ench };
+  const capasLey = { ia: ia, alc: alc, ench: ench };
   leyendaDinamica(map, capasLey);
   LAGO = controlLago(map, d[4], function (on) { if (on && !map.hasLayer(ench)) map.addLayer(ench); });
   capasLey.lago = LAGO.capa;
   DATOS3D = { ia: d[1], lago: d[4], ench: d[3], alc: d[2] };
-  var c3 = L.control({ position: 'topleft' });
+  const c3 = L.control({ position: 'topleft' });
   c3.onAdd = function () {
-    var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton'); a.href = '#'; a.title = T('Ver la cuenca en 3D', 'View the basin in 3D'); a.innerHTML = ico('montana');
+    let a = L.DomUtil.create('a', 'leaflet-bar ctl-boton'); a.href = '#'; a.title = T('Ver la cuenca en 3D', 'View the basin in 3D'); a.innerHTML = ico('montana');
     L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); abrir3D(DATOS3D); });
     return a;
   };
@@ -32,8 +32,8 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
   av.remove();
 
   // Cifras clave
-  var tab = MODELO.tabla_cv, tot = tab.reduce(function (a, r) { return a + r.ench; }, 0);
-  var top25 = tab.filter(function (r) { return r.clase_cv >= 3; }).reduce(function (a, r) { return a + r.ench; }, 0) / tot * 100;
+  const tab = MODELO.tabla_cv, tot = tab.reduce(function (a, r) { return a + r.ench; }, 0);
+  const top25 = tab.filter(function (r) { return r.clase_cv >= 3; }).reduce(function (a, r) { return a + r.ench; }, 0) / tot * 100;
   document.getElementById('cifras').innerHTML =
     '<div class="cifra"><b class="cuenta">' + MODELO.encharcamientos.toLocaleString('es-MX') + '</b><span>' + T('encharcamientos en la zona urbana analizada (2016–2018)', 'floodings in the analyzed urban area (2016–2018)') + '</span></div>' +
     '<div class="cifra"><b class="cuenta">' + MODELO.celdas.toLocaleString('es-MX') + '</b><span>' + T('celdas de 200 m analizadas', '200 m cells analyzed') + '</span></div>' +
@@ -44,9 +44,9 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
   animarCifras(document.getElementById('cifras'));
 
   // Ranking de alcaldías
-  var arr = d[2].features.map(function (f) { return f.properties; }).filter(function (p) { return p.celdas > 0; })
+  const arr = d[2].features.map(function (f) { return f.properties; }).filter(function (p) { return p.celdas > 0; })
     .sort(function (a, b) { return b.alta - a.alta; });
-  var max = arr[0].alta;
+  const max = arr[0].alta;
   document.getElementById('ranking').innerHTML = arr.slice(0, 8).map(function (p) {
     return '<div class="barra"><span class="nom">' + p.nombre + '</span><span class="bar g-relieve" style="width:' + (p.alta / max * 140) + 'px;background:#2c7fb8"></span><span class="val">' + p.alta.toFixed(1) + ' %</span></div>';
   }).join('');
@@ -56,8 +56,8 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
 // =====================================================================
 // Recorrido guiado: del antiguo lago a una calle que se encharca
 // =====================================================================
-var REC = { activo: false, i: 0, pausa: false, timer: null, t0: 0, dur: 0, restante: 0 };
-var PASOS = [
+const REC = { activo: false, i: 0, pausa: false, timer: null, t0: 0, dur: 0, restante: 0 };
+const PASOS = [
   { tit: T('Hace 500 años, aquí había un lago', '500 years ago, there was a lake here'),
     txt: T('La Cuenca de México no tiene salida natural al mar. Los lagos de <b>Texcoco, Xochimilco y Chalco</b> cubrían el fondo del valle y Tenochtitlan era una isla. En azul: la antigua zona lacustre.', 'The Basin of Mexico has no natural outlet to the sea. Lakes <b>Texcoco, Xochimilco and Chalco</b> covered the valley floor and Tenochtitlan was an island. In blue: the former lakebed.'),
     ir: function () { mostrar({ lago: 1, ench: false }); map.flyTo([19.40, -99.06], 10.6, { duration: 2.5 }); }, dur: 9000 },
@@ -73,9 +73,9 @@ var PASOS = [
   { tit: T('Una calle de Iztacalco', 'A street in Iztacalco'),
     txt: T('Esta celda tiene <b>86 %</b> y <b>8 encharcamientos</b> reportados. La IA explica por qué: la <b>densidad de avenidas</b> le suma 27 puntos y estar a 10 m de una <b>vialidad primaria</b>, otros 12. No es una caja negra: cada celda trae su explicación.', 'This cell scores <b>86 %</b> and has <b>8 reported floodings</b>. The AI explains why: <b>main-road density</b> adds 27 points and being 10 m from a <b>main road</b> another 12. It is not a black box: every cell comes with its explanation.'),
     ir: function () {
-      mostrar({ lago: 0, ench: true }); var ll = L.latLng(19.4088, -99.0976);
+      mostrar({ lago: 0, ench: true }); const ll = L.latLng(19.4088, -99.0976);
       map.flyTo(ll, 16, { duration: 3 });
-      map.once('moveend', function () { if (!REC.activo) return; var c = celdaEn(CAPAS.ia, ll); if (c) abrirCelda(map, c.feature.properties, ll, 'Iztacalco'); });
+      map.once('moveend', function () { if (!REC.activo) return; const c = celdaEn(CAPAS.ia, ll); if (c) abrirCelda(map, c.feature.properties, ll, 'Iztacalco'); });
     }, dur: 12000 },
   { tit: T('Ahora busca tu colonia', 'Now find your neighborhood'),
     txt: T('Con este mapa se pueden priorizar coladeras, cárcamos y desazolve antes de la temporada de lluvias. En el <a href="explorador.html">Explorador local</a> puedes buscar tu calle, filtrar por alcaldía y consultar cualquier celda.', 'This map can help prioritize drains, pumping stations and cleaning before the rainy season. In the <a href="explorador.html">Local explorer</a> you can search your street, filter by borough and check any cell.'),
@@ -86,10 +86,10 @@ function mostrar(o) {
   if (!map.hasLayer(CAPAS.ia)) map.addLayer(CAPAS.ia);
   if (o.ench) map.addLayer(CAPAS.ench); else map.removeLayer(CAPAS.ench);
 }
-var tarjeta = L.DomUtil.create('div', 'tarjeta-rec', map.getContainer()); tarjeta.style.display = 'none';
+const tarjeta = L.DomUtil.create('div', 'tarjeta-rec', map.getContainer()); tarjeta.style.display = 'none';
 L.DomEvent.disableClickPropagation(tarjeta); L.DomEvent.disableScrollPropagation(tarjeta);
 function pintarTarjeta() {
-  var p = PASOS[REC.i];
+  const p = PASOS[REC.i];
   tarjeta.innerHTML = '<div class="paso">' + T('Recorrido · ', 'Tour · ') + (REC.i + 1) + T(' de ', ' of ') + PASOS.length + '</div><h3>' + p.tit + '</h3><p>' + p.txt + '</p>' +
     '<div class="ctl"><button data-a="ant" title="' + T('Anterior', 'Previous') + '">◀</button><button data-a="pausa">' + (REC.pausa ? T('▶ Seguir', '▶ Resume') : T('⏸ Pausa', '⏸ Pause')) + '</button>' +
     '<button data-a="sig" title="' + T('Siguiente', 'Next') + '">▶▶</button><button data-a="salir" title="' + T('Salir del recorrido', 'Exit tour') + '">✕ ' + T('Salir', 'Exit') + '</button>' +
@@ -98,7 +98,7 @@ function pintarTarjeta() {
 }
 function programar(ms) {
   clearTimeout(REC.timer); REC.restante = ms; REC.t0 = performance.now();
-  var b = document.getElementById('barraT');
+  let b = document.getElementById('barraT');
   if (b) { b.style.transition = 'none'; b.style.width = (100 * (1 - ms / PASOS[REC.i].dur)) + '%'; b.offsetWidth; b.style.transition = 'width ' + ms + 'ms linear'; b.style.width = '100%'; }
   REC.timer = setTimeout(function () { irPaso(REC.i + 1); }, ms);
 }
@@ -121,19 +121,19 @@ function salirRecorrido() {
   map.flyToBounds(CAPAS.ia.getBounds(), { duration: 1.5 });
 }
 tarjeta.addEventListener('click', function (e) {
-  var a = e.target.getAttribute('data-a'); if (!a) return;
+  let a = e.target.getAttribute('data-a'); if (!a) return;
   if (a === 'sig') irPaso(REC.i + 1);
   else if (a === 'ant') irPaso(REC.i - 1);
   else if (a === 'salir') salirRecorrido();
   else if (a === 'pausa' && PASOS[REC.i].dur) {
     REC.pausa = !REC.pausa;
-    if (REC.pausa) { clearTimeout(REC.timer); REC.restante -= performance.now() - REC.t0; var b = document.getElementById('barraT'); if (b) { b.style.transition = 'none'; b.style.width = getComputedStyle(b).width; } pintarTarjetaPausa(); }
+    if (REC.pausa) { clearTimeout(REC.timer); REC.restante -= performance.now() - REC.t0; let b = document.getElementById('barraT'); if (b) { b.style.transition = 'none'; b.style.width = getComputedStyle(b).width; } pintarTarjetaPausa(); }
     else { pintarTarjeta(); programar(Math.max(REC.restante, 300)); }
   }
 });
 function pintarTarjetaPausa() {
-  var w = document.getElementById('barraT') ? (100 * (1 - REC.restante / PASOS[REC.i].dur)) : 0;
-  pintarTarjeta(); var b = document.getElementById('barraT'); if (b) { b.style.transition = 'none'; b.style.width = w + '%'; }
+  const w = document.getElementById('barraT') ? (100 * (1 - REC.restante / PASOS[REC.i].dur)) : 0;
+  pintarTarjeta(); let b = document.getElementById('barraT'); if (b) { b.style.transition = 'none'; b.style.width = w + '%'; }
 }
 document.getElementById('btnRec').addEventListener('click', function (e) { e.stopPropagation(); iniciarRecorrido(); });
 document.getElementById('btnRec2').addEventListener('click', iniciarRecorrido);
@@ -143,10 +143,10 @@ L.DomEvent.disableClickPropagation(document.getElementById('btnRec'));
 document.addEventListener('keydown', function (e) {
   if (/INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
   if (!REC.activo) { if (e.key === 'r' || e.key === 'R') { iniciarRecorrido(); e.preventDefault(); } return; }
-  var accion = { ArrowRight: 'sig', PageDown: 'sig', ArrowLeft: 'ant', PageUp: 'ant', ' ': 'pausa', Escape: 'salir' }[e.key];
+  const accion = { ArrowRight: 'sig', PageDown: 'sig', ArrowLeft: 'ant', PageUp: 'ant', ' ': 'pausa', Escape: 'salir' }[e.key];
   if (!accion) return;
   e.preventDefault();
-  var b = tarjeta.querySelector('[data-a="' + accion + '"]'); if (b) b.click();
+  const b = tarjeta.querySelector('[data-a="' + accion + '"]'); if (b) b.click();
 });
 document.getElementById('btn3d2').addEventListener('click', function () { if (DATOS3D) { if (REC.activo) salirRecorrido(); abrir3D(DATOS3D); } });
 
@@ -154,10 +154,10 @@ document.getElementById('btn3d2').addEventListener('click', function () { if (DA
 // Pantalla de bienvenida (una vez por sesión; con ?intro se fuerza)
 // =====================================================================
 (function () {
-  var forzar = /[?&]intro/.test(location.search), vista = false;
+  let forzar = /[?&]intro/.test(location.search), vista = false;
   try { vista = sessionStorage.getItem('bienvenida') === '1'; } catch (e) {}
   if (vista && !forzar) return;
-  var bv = document.createElement('div'); bv.id = 'bienvenida';
+  const bv = document.createElement('div'); bv.id = 'bienvenida';
   bv.innerHTML = '<div class="bv-caja"><img class="bv-logo" src="assets/logo_magg.png" alt="MÁGG"><div>' +
     '<p class="bv-kicker">' + T('Proyecto final · Web Mapping 2026 · MIIGAiK', 'Final project · Web Mapping 2026 · MIIGAiK') + '</p>' +
     '<h1>' + T('¿Dónde se encharca la CDMX?', 'Where does Mexico City flood?') + '</h1>' +

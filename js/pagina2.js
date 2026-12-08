@@ -1,12 +1,12 @@
 // Página 2 · Factores y validación: dos mapas sincronizados (IA vs. Atlas)
-var mapA = crearMapa('mapa2a', [19.40, -99.12], 12);
-var mapB = crearMapa('mapa2b', [19.40, -99.12], 12);
-var baseA = mapasBase(), baseB = mapasBase();
+const mapA = crearMapa('mapa2a', [19.40, -99.12], 12);
+const mapB = crearMapa('mapa2b', [19.40, -99.12], 12);
+const baseA = mapasBase(), baseB = mapasBase();
 baseA[BASE_GRIS].addTo(mapA); baseB[BASE_GRIS].addTo(mapB);
 if (LANG === 'en') document.title = '2 · Factors & validation | Where does Mexico City flood?';
 
 // Sincronización de vistas entre los dos mapas
-var sincronizando = false;
+let sincronizando = false;
 function sincronizar(origen, destino) {
   origen.on('move', function () {
     if (sincronizando) return;
@@ -17,8 +17,8 @@ function sincronizar(origen, destino) {
 }
 sincronizar(mapA, mapB); sincronizar(mapB, mapA);
 
-var av = aviso(mapA, T('Cargando mapas…', 'Loading maps…'));
-var NOMBRES = LANG === 'en' ? {
+const av = aviso(mapA, T('Cargando mapas…', 'Loading maps…'));
+const NOMBRES = LANG === 'en' ? {
   dens_vial: ['Main-road density', 'ciudad'], tpi: ['Topographic position (low area)', 'relieve'],
   dens_pob: ['Population density', 'ciudad'], dist_via: ['Distance to main road', 'ciudad'],
   pend: ['Terrain slope', 'relieve'], elev: ['Elevation', 'relieve'], dist_desnivel: ['Distance to underpass', 'ciudad'],
@@ -39,34 +39,34 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
 .then(function (d) {
   MODELO = d[0];
   // Mapa 2a: IA
-  var ia = capaSusceptibilidad(d[1], function (p, ll) { abrirCelda(mapA, p, ll); }).addTo(mapA);
-  var riosA = capaRios(d[3]).addTo(mapA), desn = capaDesniveles(d[4]).addTo(mapA);
-  var conf = capaConfianza(d[1]);
+  const ia = capaSusceptibilidad(d[1], function (p, ll) { abrirCelda(mapA, p, ll); }).addTo(mapA);
+  const riosA = capaRios(d[3]).addTo(mapA), desn = capaDesniveles(d[4]).addTo(mapA);
+  const conf = capaConfianza(d[1]);
   L.control.layers(baseA, { [T('Susceptibilidad (IA)', 'Susceptibility (AI)')]: ia, [T('Confianza de la IA', 'AI confidence')]: conf,
     [T('Ríos y canales', 'Rivers and canals')]: riosA, [T('Pasos a desnivel (OSM)', 'Underpasses (OSM)')]: desn }, { collapsed: true }).addTo(mapA);
   leyendaDinamica(mapA, { ia: ia, conf: conf, rios: riosA, desn: desn });
-  var btnC = document.getElementById('btnConf');
+  const btnC = document.getElementById('btnConf');
   btnC.addEventListener('click', function () {
-    var ver = !mapA.hasLayer(conf);
+    const ver = !mapA.hasLayer(conf);
     if (ver) { mapA.removeLayer(ia); mapA.addLayer(conf); } else { mapA.removeLayer(conf); mapA.addLayer(ia); }
     btnC.innerHTML = ver ? T('◀ Volver al mapa de susceptibilidad', '◀ Back to the susceptibility map') : ico('diana') + ' ' + T('Ver el mapa de confianza', 'Show the confidence map');
     if (window.innerWidth <= 900) document.getElementById('mapa2a').scrollIntoView();
   });
   // Mapa 2b: Atlas
-  var atlas = capaAtlas(d[2]).addTo(mapB), riosB = capaRios(d[3]).addTo(mapB);
+  const atlas = capaAtlas(d[2]).addTo(mapB), riosB = capaRios(d[3]).addTo(mapB);
   L.control.layers(baseB, { [T('Atlas: peligro por inundación (AGEB)', 'Atlas: flood hazard (census tract)')]: atlas, [T('Ríos y canales', 'Rivers and canals')]: riosB }, { collapsed: true }).addTo(mapB);
   leyendaDinamica(mapB, { atlas: atlas, rios: riosB });
   av.remove();
 
   // Importancia de variables
-  var imp = MODELO.importancia, max = Math.max.apply(null, Object.values(imp));
+  const imp = MODELO.importancia, max = Math.max.apply(null, Object.values(imp));
   document.getElementById('importancia').innerHTML = Object.keys(imp).map(function (k) {
-    var n = NOMBRES[k] || [k, 'relieve'];
+    const n = NOMBRES[k] || [k, 'relieve'];
     return '<div class="barra"><span class="nom">' + n[0] + '</span><span class="bar g-' + n[1] + '" style="width:' + Math.max(2, imp[k] / max * 140) + 'px"></span><span class="val">' + (imp[k] * 100).toFixed(1) + '</span></div>';
   }).join('') + '<p class="nota"><span class="chip g-ciudad"></span>' + T('ciudad', 'city') + ' <span class="chip g-relieve"></span>' + T('relieve', 'terrain') + ' <span class="chip g-agua"></span>' + T('agua', 'water') + ' <span class="chip g-suelo"></span>' + T('suelo', 'soil') + '</p>';
 
   // Métricas
-  var M = MODELO;
+  const M = MODELO;
   document.getElementById('metricas').innerHTML =
     '<p class="nota">' + T('Solo el ' + (M.prevalencia * 100).toFixed(1) + ' % de las celdas tiene reportes (clases desbalanceadas). Por eso, además del AUC, se reportan PR-AUC, precisión, exhaustividad (recall) y F1. Todas las métricas son de validación espacial.',
       'Only ' + (M.prevalencia * 100).toFixed(1) + ' % of cells have reports (imbalanced classes). So besides AUC we report PR-AUC, precision, recall and F1. All metrics come from spatial validation.') + '</p>' +
@@ -75,8 +75,8 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
     '<tr><td>PR-AUC</td><td><b>' + M.pr_auc.toFixed(3) + '</b></td><td>' + M.pr_auc_atlas.toFixed(3) + '</td><td>' + M.prevalencia.toFixed(3) + '</td></tr></table>' +
     '<table class="efic"><tr><th>' + T('Si se marca como «riesgo»…', 'If flagged as "risk"…') + '</th><th>' + T('Precisión', 'Precision') + '</th><th>Recall</th><th>F1</th></tr>' +
     Object.keys(M.umbrales).map(function (k) {
-      var u = M.umbrales[k];
-      var kk = LANG === 'en' ? ({ 'Alta o Muy alta (10 % del área)': 'High or Very high (10 % of area)', 'Media o superior (25 % del área)': 'Medium or above (25 % of area)', 'Umbral de F1 máximo': 'Max-F1 threshold' }[k] || k) : k;
+      const u = M.umbrales[k];
+      const kk = LANG === 'en' ? ({ 'Alta o Muy alta (10 % del área)': 'High or Very high (10 % of area)', 'Media o superior (25 % del área)': 'Medium or above (25 % of area)', 'Umbral de F1 máximo': 'Max-F1 threshold' }[k] || k) : k;
       return '<tr><td>' + kk + (u.pct_area ? ' (' + u.pct_area + T(' % del área)', ' % of area)') : '') + '</td><td>' + u.precision.toFixed(2) + '</td><td>' + u.recall.toFixed(2) + '</td><td><b>' + u.f1.toFixed(2) + '</b></td></tr>';
     }).join('') + '</table>' +
     '<p class="nota">' + T('Lectura: la PR-AUC del modelo es ' + (M.pr_auc / M.prevalencia).toFixed(1) + ' veces la del azar y más del doble que la del Atlas. Marcando el 25 % de la ciudad se detecta el ' +

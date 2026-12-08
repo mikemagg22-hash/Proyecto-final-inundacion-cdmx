@@ -4,7 +4,7 @@
 // =====================================================================
 
 // ---------- Idioma (ES / EN): se elige con el botón del menú y se recuerda entre páginas ----------
-var LANG = document.documentElement.getAttribute('data-lang') || 'es';
+const LANG = document.documentElement.getAttribute('data-lang') || 'es';
 function T(es, en) { return LANG === 'en' ? en : es; }
 function cambiarIdioma() {
   try { localStorage.setItem('lang', LANG === 'en' ? 'es' : 'en'); } catch (e) {}
@@ -13,7 +13,7 @@ function cambiarIdioma() {
 
 
 // ---------- Íconos de línea (estilo Lucide, SVG en línea; no dependen del sistema como los emojis) ----------
-var ICO_P = {
+const ICO_P = {
   expandir: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
   regla: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
   olas: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
@@ -32,12 +32,12 @@ var ICO_P = {
 };
 function ico(n, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO_P[n] || '') + '</svg>'; }
 
-var CLASES = { 1: [T('Muy baja', 'Very low'), '#ffffcc'], 2: [T('Baja', 'Low'), '#a1dab4'], 3: [T('Media', 'Medium'), '#41b6c4'], 4: [T('Alta', 'High'), '#2c7fb8'], 5: [T('Muy alta', 'Very high'), '#253494'] };
-var ATLAS_EN = { 'Muy Bajo': 'Very low', 'Bajo': 'Low', 'Medio': 'Medium', 'Alto': 'High', 'Muy Alto': 'Very high' };
+const CLASES = { 1: [T('Muy baja', 'Very low'), '#ffffcc'], 2: [T('Baja', 'Low'), '#a1dab4'], 3: [T('Media', 'Medium'), '#41b6c4'], 4: [T('Alta', 'High'), '#2c7fb8'], 5: [T('Muy alta', 'Very high'), '#253494'] };
+const ATLAS_EN = { 'Muy Bajo': 'Very low', 'Bajo': 'Low', 'Medio': 'Medium', 'Alto': 'High', 'Muy Alto': 'Very high' };
 function nomAtlas(k) { return LANG === 'en' ? (ATLAS_EN[k] || k) : k; }
-var BASE_GRIS = T('Gris claro (Esri)', 'Light gray (Esri)'), BASE_OSM = 'OpenStreetMap';
-var ATLAS = { 'Muy Bajo': '#fee5d9', 'Bajo': '#fcae91', 'Medio': '#fb6a4a', 'Alto': '#de2d26', 'Muy Alto': '#a50f15' };
-var COL_ANIO = { 2016: '#111111', 2017: '#555555', 2018: '#999999' };
+const BASE_GRIS = T('Gris claro (Esri)', 'Light gray (Esri)'), BASE_OSM = 'OpenStreetMap';
+const ATLAS = { 'Muy Bajo': '#fee5d9', 'Bajo': '#fcae91', 'Medio': '#fb6a4a', 'Alto': '#de2d26', 'Muy Alto': '#a50f15' };
+const COL_ANIO = { 2016: '#111111', 2017: '#555555', 2018: '#999999' };
 
 function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
 
@@ -54,13 +54,13 @@ function mapasBase() {
 }
 
 function crearMapa(id, centro, zoom) {
-  var map = L.map(id, { preferCanvas: true }).setView(centro || [19.39, -99.13], zoom || 11);
+  const map = L.map(id, { preferCanvas: true }).setView(centro || [19.39, -99.13], zoom || 11);
   L.control.scale({ imperial: false }).addTo(map);
   controlPantallaCompleta(map);
   controlMedicion(map);
   // La etiqueta del mapa se oculta mientras hay una ventana emergente abierta
-  map.on('popupopen', function () { var e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = 'none'; });
-  map.on('popupclose', function () { var e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = ''; });
+  map.on('popupopen', function () { let e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = 'none'; });
+  map.on('popupclose', function () { const e = map.getContainer().querySelector('.etiqueta-mapa'); if (e) e.style.display = ''; });
   return map;
 }
 
@@ -83,7 +83,7 @@ function capaAtlas(data) {
 function capaRios(data) {
   return L.geoJSON(data, {
     style: function (f) { return { color: '#1f78d1', weight: f.properties.CONDICION === 'PERENNE' ? 2.4 : 1.3, opacity: 0.9 }; },
-    onEachFeature: function (f, l) { var cond = (f.properties.CONDICION || '').toLowerCase(); if (LANG === 'en') cond = { perenne: 'perennial', intermitente: 'intermittent' }[cond] || cond;
+    onEachFeature: function (f, l) { let cond = (f.properties.CONDICION || '').toLowerCase(); if (LANG === 'en') cond = { perenne: 'perennial', intermitente: 'intermittent' }[cond] || cond;
       l.bindTooltip((f.properties.NOMBRE || T('Corriente sin nombre', 'Unnamed stream')) + ' (' + cond + ')'); }
   });
 }
@@ -97,7 +97,7 @@ function capaEncharcamientos(data, filtro) {
       return L.circleMarker(ll, { radius: 3, color: '#fff', weight: 0.7, fillColor: COL_ANIO[f.properties.anio] || '#000', fillOpacity: 0.85 });
     },
     onEachFeature: function (f, l) {
-      var p = f.properties;
+      let p = f.properties;
       l.bindPopup('<b>' + T('Encharcamiento reportado', 'Reported flooding') + ' (' + p.anio + ')</b><br>' + (p.f ? p.f + '<br>' : '') + (p.calle || '') +
                   '<br>' + T('Col. ', 'Neighborhood: ') + (p.col || '–') + ', ' + (p.alc || ''));
     }
@@ -107,15 +107,15 @@ function capaAlcaldias(data) {
   // Solo contorno y sin interacción, para no tapar los clics sobre las celdas
   return L.geoJSON(data, { style: { color: '#0b3954', weight: 1.6, fill: false, dashArray: '5,4' }, interactive: false });
 }
-var ESTAD_ALC = {};
+const ESTAD_ALC = {};
 function htmlAlcaldia(nombre) {
-  var p = ESTAD_ALC[nombre]; if (!p) return '';
+  const p = ESTAD_ALC[nombre]; if (!p) return '';
   return '<div class="alc-resumen">' + T('<b>Alcaldía ' + p.nombre + '</b>: ' + p.ench + ' encharcamientos en su zona urbana analizada (2016–2018) · ' + p.alta + ' % de su área urbana en clase Alta o Muy alta.',
     '<b>' + p.nombre + ' borough</b>: ' + p.ench + ' floodings in its analyzed urban area (2016–2018) · ' + p.alta + ' % of its urban area in High or Very high class.') + '</div>';
 }
 
 // ---------- Leyenda dinámica: muestra solo las capas encendidas ----------
-var DEF_LEYENDA = {
+const DEF_LEYENDA = {
   ia: function () { return '<h4>' + T('Susceptibilidad (IA)', 'Susceptibility (AI)') + '</h4>' + [5, 4, 3, 2, 1].map(function (k) { return '<i style="background:' + CLASES[k][1] + '"></i>' + CLASES[k][0]; }).join('<br>'); },
   atlas: function () { return '<h4>' + T('Atlas: peligro por inundación', 'Atlas: flood hazard') + '</h4>' + ['Muy Alto', 'Alto', 'Medio', 'Bajo', 'Muy Bajo'].map(function (k) { return '<i style="background:' + ATLAS[k] + '"></i>' + nomAtlas(k); }).join('<br>'); },
   conf: function () { return '<h4>' + T('Confianza de la IA', 'AI confidence') + '</h4>' + [0, 1, 2].map(function (k) { return '<i style="background:' + CONF_COL[k] + '"></i>' + CONF_NOM()[k]; }).join('<br>') +
@@ -127,11 +127,11 @@ var DEF_LEYENDA = {
   lago: function () { return '<i style="background:#2f7fc1"></i>' + T('Antiguo lago (Zona III lacustre)', 'Former lake (Zone III lakebed)'); }
 };
 function leyendaDinamica(map, capas, pos) {
-  var ctl = L.control({ position: pos || 'bottomright' }), div;
-  var cuerpo;
+  let ctl = L.control({ position: pos || 'bottomright' }), div;
+  let cuerpo;
   ctl.onAdd = function () {
     div = L.DomUtil.create('div', 'leyenda' + (window.innerWidth <= 900 ? ' plegada' : ''));
-    var tit = L.DomUtil.create('div', 'ley-tit', div); tit.innerHTML = ico('capas') + ' ' + T('Leyenda', 'Legend') + ' <span class="flecha"></span>';
+    const tit = L.DomUtil.create('div', 'ley-tit', div); tit.innerHTML = ico('capas') + ' ' + T('Leyenda', 'Legend') + ' <span class="flecha"></span>';
     cuerpo = L.DomUtil.create('div', 'ley-cuerpo', div);
     L.DomEvent.on(tit, 'click', function () { div.classList.toggle('plegada'); });
     L.DomEvent.disableClickPropagation(div); L.DomEvent.disableScrollPropagation(div);
@@ -139,7 +139,7 @@ function leyendaDinamica(map, capas, pos) {
   };
   function actualizar() {
     if (!cuerpo) return;
-    var partes = [];
+    const partes = [];
     Object.keys(capas).forEach(function (k) { if (capas[k] && map.hasLayer(capas[k]) && DEF_LEYENDA[k]) partes.push('<div class="ley-bloque">' + DEF_LEYENDA[k]() + '</div>'); });
     cuerpo.innerHTML = partes.join('') || '<i>' + T('Sin capas temáticas activas', 'No thematic layers on') + '</i>';
   }
@@ -150,13 +150,13 @@ function leyendaDinamica(map, capas, pos) {
 
 // ---------- Botón de pantalla completa ----------
 function controlPantallaCompleta(map) {
-  var c = L.control({ position: 'topleft' });
+  let c = L.control({ position: 'topleft' });
   c.onAdd = function () {
-    var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
+    let a = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
     a.href = '#'; a.title = T('Pantalla completa', 'Full screen'); a.innerHTML = ico('expandir');
     L.DomEvent.on(a, 'click', function (e) {
       L.DomEvent.preventDefault(e);
-      var el = map.getContainer();
+      let el = map.getContainer();
       if (!document.fullscreenElement) (el.requestFullscreen ? el.requestFullscreen() : null);
       else document.exitFullscreen();
     });
@@ -168,9 +168,9 @@ function controlPantallaCompleta(map) {
 
 // ---------- Botón "mi ubicación" ----------
 function controlUbicacion(map, alEncontrar) {
-  var c = L.control({ position: 'topleft' });
+  let c = L.control({ position: 'topleft' });
   c.onAdd = function () {
-    var a = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
+    let a = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
     a.href = '#'; a.title = T('Ir a mi ubicación', 'Go to my location'); a.innerHTML = ico('ubicar');
     L.DomEvent.on(a, 'click', function (e) { L.DomEvent.preventDefault(e); map.locate({ setView: true, maxZoom: 16 }); });
     return a;
@@ -182,15 +182,15 @@ function controlUbicacion(map, alEncontrar) {
 
 // ---------- Aviso de carga ----------
 function aviso(map, texto) {
-  var d = L.DomUtil.create('div', 'cargando', map.getContainer());
+  let d = L.DomUtil.create('div', 'cargando', map.getContainer());
   d.textContent = texto; return d;
 }
 
 // ---------- Ficha de una celda (probabilidad, factores y lluvia NASA POWER) ----------
-var MODELO = null;
+let MODELO = null;
 // ---------- IA explicable: contribución real de cada variable (SHAP, calculado en Python) ----------
-var SHAP = null, _shapProm = null;
-var NOM_VAR = LANG === 'en' ? { elev: 'Elevation', pend: 'Slope', tpi: 'Topographic position (TPI)', logacc: 'Flow accumulation', twi: 'Wetness index (TWI)',
+let SHAP = null, _shapProm = null;
+const NOM_VAR = LANG === 'en' ? { elev: 'Elevation', pend: 'Slope', tpi: 'Topographic position (TPI)', logacc: 'Flow accumulation', twi: 'Wetness index (TWI)',
   hand: 'Height above drainage', depresion: 'Terrain depression', dist_rio: 'Closeness to river/canal', dist_agua: 'Closeness to water body',
   zona_geo: 'Geotechnical zone', lluvia_temp: 'Rainy-season rainfall', hundimiento: 'Land subsidence', dist_via: 'Closeness to main road',
   dens_vial: 'Main-road density', dist_desnivel: 'Closeness to underpass' } :
@@ -200,17 +200,17 @@ var NOM_VAR = LANG === 'en' ? { elev: 'Elevation', pend: 'Slope', tpi: 'Topograp
   dens_vial: 'Densidad de avenidas', dist_desnivel: 'Cercanía a paso a desnivel' };
 
 // ---------- Confianza del modelo: desacuerdo entre los 500 árboles del Random Forest ----------
-var CONF = null, _confProm = null, CONF_COL = ['#54278f', '#9e9ac8', '#f2f0f7'];
+let CONF = null, _confProm = null, CONF_COL = ['#54278f', '#9e9ac8', '#f2f0f7'];
 function CONF_NOM() { return [T('Alta', 'High'), T('Media', 'Medium'), T('Baja', 'Low')]; }
 function cargarConf() {
   if (!_confProm) _confProm = getJSON('data/confianza.json').then(function (j) { CONF = j; return j; }).catch(function () { return null; });
   return _confProm;
 }
-function claseConf(i) { var d = CONF.de[i] / 10; return d < CONF.cortes_pp[0] ? 0 : (d < CONF.cortes_pp[1] ? 1 : 2); }
+function claseConf(i) { let d = CONF.de[i] / 10; return d < CONF.cortes_pp[0] ? 0 : (d < CONF.cortes_pp[1] ? 1 : 2); }
 function capaConfianza(data) {
   return L.geoJSON(data, {
-    style: function (f) { var k = CONF ? claseConf(f.properties._i) : 1; return { stroke: false, fillColor: CONF_COL[k], fillOpacity: 0.85 }; },
-    onEachFeature: function (f, l) { l.on('click', function (e) { var i = f.properties._i;
+    style: function (f) { let k = CONF ? claseConf(f.properties._i) : 1; return { stroke: false, fillColor: CONF_COL[k], fillOpacity: 0.85 }; },
+    onEachFeature: function (f, l) { l.on('click', function (e) { let i = f.properties._i;
       L.popup().setLatLng(e.latlng).setContent('<div class="popup"><h3>' + T('Confianza de la IA', 'AI confidence') + ': ' + CONF_NOM()[claseConf(i)] + '</h3>' +
         T('Probabilidad', 'Probability') + ': <b>' + f.properties.p + ' %</b><br>' + T('El 80 % de los árboles dio entre', '80 % of the trees gave between') + ' <b>' + CONF.q10[i] + ' %</b> ' + T('y', 'and') + ' <b>' + CONF.q90[i] + ' %</b>' +
         '<br>' + T('Desacuerdo (desv. estándar)', 'Disagreement (std. dev.)') + ': ' + (CONF.de[i] / 10).toFixed(1) + ' pp</div>').openOn(l._map); }); }
@@ -222,27 +222,27 @@ function cargarShap() {
 }
 function aportes(p) {   // {var: puntos porcentuales} de la celda
   if (!SHAP || p._i == null || !SHAP.v[p._i]) return null;
-  var o = {}; SHAP.vars.forEach(function (k, j) { o[k] = SHAP.v[p._i][j] / 10; }); return o;
+  const o = {}; SHAP.vars.forEach(function (k, j) { o[k] = SHAP.v[p._i][j] / 10; }); return o;
 }
 function marcaShap(a, k) {
   if (!a || a[k] == null) return null;
-  var v = a[k]; if (Math.abs(v) < 0.5) return ' <span class="neutro">· ±0</span>';
+  let v = a[k]; if (Math.abs(v) < 0.5) return ' <span class="neutro">· ±0</span>';
   return v > 0 ? ' <span class="sube">▲ +' + v.toFixed(1) + '</span>' : ' <span class="baja">▼ ' + v.toFixed(1) + '</span>';
 }
 function htmlCascada(p) {
-  var a = aportes(p); if (!a) return '';
-  var orden = Object.keys(a).sort(function (x, y) { return Math.abs(a[y]) - Math.abs(a[x]); });
-  var top = orden.slice(0, 5), resto = +p.p - SHAP.base - top.reduce(function (s, k) { return s + a[k]; }, 0);
-  var filas = [{ n: T('Promedio del modelo', 'Model average'), ini: 0, fin: SHAP.base, tipo: 'base' }], x = SHAP.base;
+  const a = aportes(p); if (!a) return '';
+  const orden = Object.keys(a).sort(function (x, y) { return Math.abs(a[y]) - Math.abs(a[x]); });
+  const top = orden.slice(0, 5), resto = +p.p - SHAP.base - top.reduce(function (s, k) { return s + a[k]; }, 0);
+  let filas = [{ n: T('Promedio del modelo', 'Model average'), ini: 0, fin: SHAP.base, tipo: 'base' }], x = SHAP.base;
   top.forEach(function (k) { filas.push({ n: NOM_VAR[k] || k, ini: x, fin: x + a[k], v: a[k] }); x += a[k]; });
   filas.push({ n: T('Otras variables', 'Other variables'), ini: x, fin: +p.p, v: resto }); filas.push({ n: T('Resultado de la celda', 'Cell result'), ini: 0, fin: +p.p, tipo: 'fin' });
-  var W = 300, LX = 150, BW = W - LX - 38, H = 17;
-  var esc = function (v) { return LX + Math.max(0, Math.min(100, v)) / 100 * BW; };
-  var svg = '<svg width="' + W + '" height="' + (filas.length * H + 14) + '" viewBox="0 0 ' + W + ' ' + (filas.length * H + 14) + '">' +
+  const W = 300, LX = 150, BW = W - LX - 38, H = 17;
+  const esc = function (v) { return LX + Math.max(0, Math.min(100, v)) / 100 * BW; };
+  const svg = '<svg width="' + W + '" height="' + (filas.length * H + 14) + '" viewBox="0 0 ' + W + ' ' + (filas.length * H + 14) + '">' +
     '<line x1="' + esc(50) + '" x2="' + esc(50) + '" y1="0" y2="' + (filas.length * H) + '" stroke="#ccc" stroke-dasharray="2,2"/>' +
     filas.map(function (f, i) {
-      var y = i * H, x1 = esc(Math.min(f.ini, f.fin)), x2 = esc(Math.max(f.ini, f.fin)), col = f.tipo ? '#0b3954' : (f.v >= 0 ? '#d9534f' : '#3a9a5b');
-      var et = f.tipo ? f.fin.toFixed(0) + ' %' : (f.v >= 0 ? '+' : '') + f.v.toFixed(1);
+      let y = i * H, x1 = esc(Math.min(f.ini, f.fin)), x2 = esc(Math.max(f.ini, f.fin)), col = f.tipo ? '#0b3954' : (f.v >= 0 ? '#d9534f' : '#3a9a5b');
+      const et = f.tipo ? f.fin.toFixed(0) + ' %' : (f.v >= 0 ? '+' : '') + f.v.toFixed(1);
       return '<text x="' + (LX - 6) + '" y="' + (y + 12) + '" font-size="10.5" text-anchor="end" fill="#333"' + (f.tipo === 'fin' ? ' font-weight="700"' : '') + '>' + f.n + '</text>' +
         '<rect x="' + x1 + '" y="' + (y + 3) + '" width="' + Math.max(2, x2 - x1) + '" height="' + (H - 6) + '" rx="2" fill="' + col + '"/>' +
         '<text x="' + (x2 + 4) + '" y="' + (y + 12) + '" font-size="10" fill="' + col + '" font-weight="600">' + et + '</text>';
@@ -254,14 +254,14 @@ function htmlCascada(p) {
 
 function nivel(v, p, inverso) {
   if (v == null || !p) return '';
-  var alto = inverso ? v <= p[1] : v >= p[3], bajo = inverso ? v >= p[3] : v <= p[1];
+  const alto = inverso ? v <= p[1] : v >= p[3], bajo = inverso ? v >= p[3] : v <= p[1];
   return alto ? ' <span class="sube">▲ ' + T('favorece', 'raises') + '</span>' : (bajo ? ' <span class="baja">▼ ' + T('reduce', 'lowers') + '</span>' : '');
 }
 function htmlCelda(p, lugar, ll) {
-  var P = (MODELO && MODELO.percentiles) || {}, cl = CLASES[p.c], A = aportes(p);
-  var m = function (k, v, pc, inv) { var s = marcaShap(A, k); return s != null ? s : nivel(v, pc, inv); };
-  var zonas = { 1: T('I · Lomas', 'I · Hills'), 2: T('II · Transición', 'II · Transition'), 3: T('III · Lacustre', 'III · Lakebed') };
-  var conf = (CONF && p._i != null && CONF.de[p._i] != null) ? '<br>' + T('Confianza de la IA', 'AI confidence') + ': <b>' + CONF_NOM()[claseConf(p._i)] + '</b> <span class="nota-c" style="display:inline">(' +
+  const P = (MODELO && MODELO.percentiles) || {}, cl = CLASES[p.c], A = aportes(p);
+  let m = function (k, v, pc, inv) { let s = marcaShap(A, k); return s != null ? s : nivel(v, pc, inv); };
+  const zonas = { 1: T('I · Lomas', 'I · Hills'), 2: T('II · Transición', 'II · Transition'), 3: T('III · Lacustre', 'III · Lakebed') };
+  const conf = (CONF && p._i != null && CONF.de[p._i] != null) ? '<br>' + T('Confianza de la IA', 'AI confidence') + ': <b>' + CONF_NOM()[claseConf(p._i)] + '</b> <span class="nota-c" style="display:inline">(' +
     T('80 % de los árboles: ', '80 % of trees: ') + CONF.q10[p._i] + '–' + CONF.q90[p._i] + ' %)</span>' : '';
   return '<div class="popup">' + (lugar ? '<div class="lugar">' + ico('pin') + ' ' + lugar + '</div>' : '') +
     '<h3>' + T('Susceptibilidad', 'Susceptibility') + ': <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
@@ -287,36 +287,36 @@ function abrirCelda(map, p, latlng, lugar) {
   });
 }
 function lluviaNASA(ll) {
-  var url = 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=PRECTOTCORR&community=AG&longitude=' +
+  let url = 'https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=PRECTOTCORR&community=AG&longitude=' +
             ll.lng.toFixed(3) + '&latitude=' + ll.lat.toFixed(3) + '&format=JSON';
   fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-    var v = j.properties.parameter.PRECTOTCORR, meses = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-    var dias = [31,28,31,30,31,30,31,31,30,31,30,31];
-    var mm = meses.map(function (m, i) { return v[m] * dias[i]; });
-    var max = Math.max.apply(null, mm), w = 290, h = 70, bw = w / 12;
-    var barras = mm.map(function (x, i) {
-      var bh = x / max * (h - 14);
+    const v = j.properties.parameter.PRECTOTCORR, meses = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const dias = [31,28,31,30,31,30,31,31,30,31,30,31];
+    const mm = meses.map(function (m, i) { return v[m] * dias[i]; });
+    const max = Math.max.apply(null, mm), w = 290, h = 70, bw = w / 12;
+    const barras = mm.map(function (x, i) {
+      const bh = x / max * (h - 14);
       return '<rect x="' + (i * bw + 2) + '" y="' + (h - 12 - bh) + '" width="' + (bw - 4) + '" height="' + bh + '" fill="' + (i >= 5 && i <= 8 ? '#087e8b' : '#9fb3c8') + '"/>' +
              '<text x="' + (i * bw + bw / 2) + '" y="' + (h - 2) + '" font-size="9" text-anchor="middle" fill="#555">' + T('EFMAMJJASOND', 'JFMAMJJASOND')[i] + '</text>';
     }).join('');
-    var rango = (j.header && j.header.range) ? (j.header.range.match(/(\d{4})\D+(\d{4})/) || []).slice(1).join('–') : '';
-    var el = document.getElementById('lluvia');
+    const rango = (j.header && j.header.range) ? (j.header.range.match(/(\d{4})\D+(\d{4})/) || []).slice(1).join('–') : '';
+    let el = document.getElementById('lluvia');
     if (el) el.innerHTML = '<b>' + T('Lluvia mensual promedio', 'Average monthly rainfall') + ' (NASA POWER' + (rango ? ', ' + rango : '') + '):</b> ' +
       Math.round(mm.reduce(function (a, b) { return a + b; }, 0)) + T(' mm/año', ' mm/year') + '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + barras + '</svg>';
-  }).catch(function () { var el = document.getElementById('lluvia'); if (el) el.textContent = T('No se pudo consultar NASA POWER.', 'NASA POWER could not be reached.'); });
+  }).catch(function () { const el = document.getElementById('lluvia'); if (el) el.textContent = T('No se pudo consultar NASA POWER.', 'NASA POWER could not be reached.'); });
 }
 
 // Busca la celda que contiene un punto (o la más cercana a menos de 300 m)
 function celdaEn(capa, ll) {
-  var hit = null;
+  let hit = null;
   capa.eachLayer(function (l) { if (!hit && l.getBounds().contains(ll)) hit = l; });
-  if (!hit) { var dmin = 300; capa.eachLayer(function (l) { var d = l.getBounds().getCenter().distanceTo(ll); if (d < dmin) { dmin = d; hit = l; } }); }
+  if (!hit) { let dmin = 300; capa.eachLayer(function (l) { const d = l.getBounds().getCenter().distanceTo(ll); if (d < dmin) { dmin = d; hit = l; } }); }
   return hit;
 }
 
 // ---------- Herramienta de medición de distancias ----------
 function controlMedicion(map) {
-  var activo = false, puntos = [], linea = null, marcas = L.layerGroup().addTo(map), etiqueta = null, boton;
+  let activo = false, puntos = [], linea = null, marcas = L.layerGroup().addTo(map), etiqueta = null, boton;
   function formato(m) { return m >= 1000 ? (m / 1000).toFixed(2) + ' km' : Math.round(m) + ' m'; }
   function limpiar() { puntos = []; marcas.clearLayers(); linea = null; etiqueta = null; }
   function alClic(e) {
@@ -324,8 +324,8 @@ function controlMedicion(map) {
     L.circleMarker(e.latlng, { radius: 4, color: '#e4572e', weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(marcas);
     if (!linea) linea = L.polyline(puntos, { color: '#e4572e', weight: 3, dashArray: '6,6' }).addTo(marcas);
     else linea.setLatLngs(puntos);
-    var total = 0;
-    for (var i = 1; i < puntos.length; i++) total += map.distance(puntos[i - 1], puntos[i]);
+    let total = 0;
+    for (let i = 1; i < puntos.length; i++) total += map.distance(puntos[i - 1], puntos[i]);
     if (etiqueta) marcas.removeLayer(etiqueta);
     etiqueta = L.marker(e.latlng, { opacity: 0, interactive: false }).bindTooltip(T('Distancia: ', 'Distance: ') + formato(total), { permanent: true, direction: 'right', className: 'tt-medida' }).addTo(marcas);
   }
@@ -344,7 +344,7 @@ function controlMedicion(map) {
       map.getContainer().classList.remove('midiendo');
     }
   }
-  var c = L.control({ position: 'topleft' });
+  let c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     boton = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
     boton.href = '#'; boton.title = T('Medir distancia (clic en el mapa para agregar puntos; clic de nuevo aquí para terminar)', 'Measure distance (click the map to add points; click here again to finish)'); boton.innerHTML = ico('regla');
@@ -357,29 +357,29 @@ function controlMedicion(map) {
 // ---------- "La ciudad que fue lago": cortina deslizable sobre el mapa ----------
 // Izquierda: antigua zona lacustre (Zona III del Atlas). Derecha: el mapa de hoy.
 function controlLago(map, datosLago, alCambiar) {
-  var pane = map.createPane('lago'); pane.style.zIndex = 450; pane.style.pointerEvents = 'none';
-  var capa = L.geoJSON(datosLago, { pane: 'lago', renderer: L.svg({ pane: 'lago', padding: 1 }), interactive: false,
+  const pane = map.createPane('lago'); pane.style.zIndex = 450; pane.style.pointerEvents = 'none';
+  const capa = L.geoJSON(datosLago, { pane: 'lago', renderer: L.svg({ pane: 'lago', padding: 1 }), interactive: false,
     style: { color: '#0d4f8b', weight: 1.5, fillColor: '#2f7fc1', fillOpacity: 0.72 } });
-  var activo = false, razon = 0.5, boton;
-  var cont = map.getContainer();
-  var divisor = L.DomUtil.create('div', 'lago-divisor', cont);
+  let activo = false, razon = 0.5, boton;
+  const cont = map.getContainer();
+  const divisor = L.DomUtil.create('div', 'lago-divisor', cont);
   divisor.innerHTML = '<div class="lago-asa" title="' + T('Arrastra para comparar', 'Drag to compare') + '">⇔</div>' +
     '<div class="lago-tit izq">' + ico('olas') + ' ' + T('Antes: el lago', 'Then: the lake') + '</div><div class="lago-tit der">' + T('Hoy: la ciudad', 'Now: the city') + '</div>';
   L.DomEvent.disableClickPropagation(divisor);
   function recortar() {
     if (!activo) return;
-    var t = map.getSize(), nw = map.containerPointToLayerPoint([0, 0]), se = map.containerPointToLayerPoint(t);
-    var x = nw.x + t.x * razon;
+    const t = map.getSize(), nw = map.containerPointToLayerPoint([0, 0]), se = map.containerPointToLayerPoint(t);
+    const x = nw.x + t.x * razon;
     pane.style.clip = 'rect(' + nw.y + 'px,' + x + 'px,' + se.y + 'px,' + nw.x + 'px)';
     divisor.style.left = (t.x * razon) + 'px';
     divisor.classList.toggle('sin-izq', razon < 0.18); divisor.classList.toggle('sin-der', razon > 0.82); divisor.classList.toggle('lleno', razon > 0.98);
   }
   function fijarRazon(r) { razon = Math.max(0, Math.min(1, r)); recortar(); }
-  var arrastrando = false;
+  let arrastrando = false;
   L.DomEvent.on(divisor, 'pointerdown', function (e) { arrastrando = true; map.dragging.disable(); divisor.setPointerCapture(e.pointerId); });
   L.DomEvent.on(divisor, 'pointermove', function (e) {
     if (!arrastrando) return;
-    var r = cont.getBoundingClientRect(); fijarRazon((e.clientX - r.left) / r.width);
+    const r = cont.getBoundingClientRect(); fijarRazon((e.clientX - r.left) / r.width);
   });
   L.DomEvent.on(divisor, 'pointerup pointercancel', function () { arrastrando = false; map.dragging.enable(); });
   map.on('move zoom resize viewreset zoomend', recortar);
@@ -390,7 +390,7 @@ function controlLago(map, datosLago, alCambiar) {
     if (boton) boton.classList.toggle('activo', on);
     if (alCambiar) alCambiar(on);
   }
-  var c = L.control({ position: 'topleft' });
+  const c = L.control({ position: 'topleft' });
   c.onAdd = function () {
     boton = L.DomUtil.create('a', 'leaflet-bar ctl-boton');
     boton.href = '#'; boton.title = T('La ciudad que fue lago: compara el antiguo lago con el mapa de hoy', 'The city that was a lake: compare the former lake with today\'s map'); boton.innerHTML = ico('olas');
@@ -401,8 +401,8 @@ function controlLago(map, datosLago, alCambiar) {
   return {
     poner: poner, activo: function () { return activo; },
     animarA: function (destino, ms) {   // mueve la cortina suavemente (para el recorrido guiado)
-      var ini = razon, t0 = performance.now();
-      (function paso(t) { var k = Math.min(1, (t - t0) / ms); k = k * k * (3 - 2 * k); fijarRazon(ini + (destino - ini) * k); if (k < 1) requestAnimationFrame(paso); })(t0);
+      let ini = razon, t0 = performance.now();
+      (function paso(t) { let k = Math.min(1, (t - t0) / ms); k = k * k * (3 - 2 * k); fijarRazon(ini + (destino - ini) * k); if (k < 1) requestAnimationFrame(paso); })(t0);
     },
     fijar: fijarRazon, capa: capa
   };
@@ -410,16 +410,16 @@ function controlLago(map, datosLago, alCambiar) {
 
 // ---------- Compartir: link directo a una celda (abre el Explorador en ese punto con su ficha) ----------
 function compartirCelda(btn, lat, lng) {
-  var url = location.href.split('#')[0].replace(/[^\/]*$/, '') + 'explorador.html#ll=' + lat + ',' + lng;
-  var listo = function () { btn.textContent = T('✔ Link copiado: pégalo donde quieras', '✔ Link copied: paste it anywhere'); btn.classList.add('ok'); };
-  var pedir = function () { prompt(T('Copia este link:', 'Copy this link:'), url); };
+  const url = location.href.split('#')[0].replace(/[^\/]*$/, '') + 'explorador.html#ll=' + lat + ',' + lng;
+  const listo = function () { btn.textContent = T('✔ Link copiado: pégalo donde quieras', '✔ Link copied: paste it anywhere'); btn.classList.add('ok'); };
+  const pedir = function () { prompt(T('Copia este link:', 'Copy this link:'), url); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(listo, pedir);
   else pedir();
 }
 
 // ---------- Código QR: abrir el sitio en el celular (útil al presentar con proyector) ----------
 function mostrarQR() {
-  var m = document.getElementById('modalQR');
+  let m = document.getElementById('modalQR');
   if (!m) {
     m = document.createElement('div'); m.id = 'modalQR';
     m.innerHTML = '<div class="qr-caja"><button class="qr-cerrar" title="' + T('Cerrar', 'Close') + '">✕</button>' +
@@ -434,9 +434,9 @@ function mostrarQR() {
   m.style.display = 'flex';
 }
 (function () {
-  var menu = document.getElementById('menu'), idi = menu && menu.querySelector('.idioma');
+  const menu = document.getElementById('menu'), idi = menu && menu.querySelector('.idioma');
   if (!menu) return;
-  var b = document.createElement('button'); b.className = 'idioma btn-qr'; b.title = T('Abrir en el celular (código QR)', 'Open on your phone (QR code)');
+  const b = document.createElement('button'); b.className = 'idioma btn-qr'; b.title = T('Abrir en el celular (código QR)', 'Open on your phone (QR code)');
   b.innerHTML = ico('qr') + ' QR'; b.onclick = mostrarQR;
   menu.insertBefore(b, idi || null);
 })();
@@ -447,23 +447,23 @@ document.querySelectorAll('[data-ico]').forEach(function (e) { e.innerHTML = ico
 // ---------- Cifras animadas: los números "cuentan" desde 0 al aparecer ----------
 function animarCifras(raiz) {
   (raiz || document).querySelectorAll('.cuenta').forEach(function (el) {
-    var txt = el.textContent.trim(), m = /^([\d,]*\.?\d+)(.*)$/.exec(txt); if (!m) return;
-    var fin = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, coma = m[1].indexOf(',') >= 0, suf = m[2], t0 = null, dur = 1400;
-    function fmt(v) { var s = v.toFixed(dec); return coma ? Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : s; }
-    function paso(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(fin * k) + suf; if (k < 1) requestAnimationFrame(paso); }
+    const txt = el.textContent.trim(), m = /^([\d,]*\.?\d+)(.*)$/.exec(txt); if (!m) return;
+    let fin = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, coma = m[1].indexOf(',') >= 0, suf = m[2], t0 = null, dur = 1400;
+    function fmt(v) { const s = v.toFixed(dec); return coma ? Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : s; }
+    function paso(t) { if (!t0) t0 = t; let k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(fin * k) + suf; if (k < 1) requestAnimationFrame(paso); }
     el.textContent = fmt(0) + suf; requestAnimationFrame(paso);
   });
 }
 
 // ---------- Imágenes del panel ampliables (clic) ----------
 (function () {
-  var lb = document.createElement('div'); lb.id = 'lightbox'; lb.innerHTML = '<img alt=""><p></p>'; document.body.appendChild(lb);
+  const lb = document.createElement('div'); lb.id = 'lightbox'; lb.innerHTML = '<img alt=""><p></p>'; document.body.appendChild(lb);
   lb.addEventListener('click', function () { lb.style.display = 'none'; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.style.display = 'none'; });
   document.querySelectorAll('#panel figure img').forEach(function (img) {
     img.title = T('Clic para ampliar', 'Click to enlarge');
     img.addEventListener('click', function () {
-      var cap = img.parentNode.querySelector('figcaption.' + LANG) || img.parentNode.querySelector('figcaption');
+      const cap = img.parentNode.querySelector('figcaption.' + LANG) || img.parentNode.querySelector('figcaption');
       lb.querySelector('img').src = img.src; lb.querySelector('p').textContent = cap ? cap.textContent : '';
       lb.style.display = 'flex';
     });
