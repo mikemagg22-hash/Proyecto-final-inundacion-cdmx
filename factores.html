@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 <div id="menu">
@@ -56,7 +56,7 @@
       <figure>
         <img src="assets/flujo_modelo.svg" alt="Flujo de trabajo del modelo / Model workflow">
         <figcaption class="es">Figura 2. Flujo de trabajo del modelo. Elaboración propia.</figcaption>
-        <figcaption class="en">Figure 2. Model workflow: data sources → preprocessing (Python) → 200 m grid with 16 variables → Random Forest (500 trees) → spatial validation → susceptibility map. Own elaboration (labels in Spanish).</figcaption>
+        <figcaption class="en">Figure 2. Model workflow: data sources → preprocessing (Python) → 200 m grid with 16 variables → Random Forest (1000 trees, Grid Search) → spatial validation → susceptibility map. Own elaboration (labels in Spanish).</figcaption>
       </figure>
       <p class="es"><b>16 variables por celda:</b> relieve (altitud, pendiente, posición topográfica, altura sobre el drenaje <i>HAND</i>, depresiones, índice de humedad TWI, acumulación de flujo), agua (distancia a ríos y cuerpos de agua, lluvia de temporada), suelo (zona geotécnica, hundimientos) y ciudad (densidad y distancia a vialidades primarias, pasos a desnivel, población).</p>
       <p class="en"><b>16 variables per cell:</b> terrain (elevation, slope, topographic position, height above nearest drainage <i>HAND</i>, depressions, TWI wetness index, flow accumulation), water (distance to rivers and water bodies, rainy-season rainfall), soil (geotechnical zone, subsidence) and city (density of and distance to main roads, underpasses, population).</p>
@@ -92,16 +92,16 @@
       <p class="es">Se compararon 6 modelos con <b>validación cruzada espacial anidada</b>: el bucle externo usa los mismos 5 grupos de bloques de 3 km y, dentro de cada uno, los hiperparámetros se ajustan solo con los grupos de entrenamiento (búsqueda aleatoria optimizando PR-AUC), sin fuga de datos.</p>
       <p class="en">Six models were compared with <b>nested spatial cross-validation</b>: the outer loop uses the same 5 groups of 3 km blocks and, inside each, hyperparameters are tuned only on the training groups (random search optimizing PR-AUC), with no data leakage.</p>
       <div id="modelos"></div>
-      <p class="es"><b>Resultado:</b> todos los modelos quedan entre 0.133 y 0.147 de PR-AUC y las diferencias son menores que la variación entre bloques (±0.01–0.02). La regresión logística logra el PR-AUC promedio más alto, pero el Random Forest tiene el mejor AUC y gana o empata en 3 de los 5 bloques. Se conservó el Random Forest porque su desempeño es equivalente, capta relaciones no lineales y permite medir la <b>confianza</b> con sus 500 árboles y explicar cada celda con SHAP. Que un modelo lineal casi lo iguale indica que el límite está en los datos (reportes 2016–2018), no en el algoritmo.</p>
-      <p class="en"><b>Result:</b> all models fall between 0.133 and 0.147 PR-AUC and the differences are smaller than the variation across blocks (±0.01–0.02). Logistic regression has the highest mean PR-AUC, but Random Forest has the best AUC and wins or ties in 3 of the 5 blocks. Random Forest was kept because its performance is equivalent, it captures non-linear relations and it allows measuring <b>confidence</b> with its 500 trees and explaining each cell with SHAP. That a linear model almost matches it shows the limit lies in the data (2016–2018 reports), not in the algorithm.</p>
+      <p class="es"><b>Resultado:</b> todos los modelos quedan entre 0.133 y 0.147 de PR-AUC y las diferencias son menores que la variación entre bloques (±0.01–0.02). Los hiperparámetros del Random Forest publicado (1000 árboles, hoja mínima de 25 celdas y 30 % de las variables por división) se eligieron con un <b>Grid Search</b> que probó las 36 combinaciones de la rejilla con los mismos 5 grupos espaciales; su valor es ligeramente optimista porque se eligió con esos mismos grupos. Tiene el mejor AUC y supera a la regresión logística y al Gradient Boosting en 3 de los 5 bloques. Se conservó porque, además, capta relaciones no lineales y permite medir la <b>confianza</b> con sus árboles y explicar cada celda con SHAP. Que un modelo lineal casi lo iguale indica que el límite está en los datos (reportes 2016–2018), no en el algoritmo.</p>
+      <p class="en"><b>Result:</b> all models fall between 0.133 and 0.147 PR-AUC and the differences are smaller than the variation across blocks (±0.01–0.02). The hyperparameters of the published Random Forest (1000 trees, minimum leaf of 25 cells and 30 % of variables per split) were chosen with a <b>Grid Search</b> that tested all 36 combinations of the grid on the same 5 spatial groups; its score is slightly optimistic because it was chosen on those same groups. It has the best AUC and beats logistic regression and Gradient Boosting in 3 of the 5 blocks. It was kept because it also captures non-linear relations and allows measuring <b>confidence</b> with its trees and explaining each cell with SHAP. That a linear model almost matches it shows the limit lies in the data (2016–2018 reports), not in the algorithm.</p>
     </section>
 
     <section>
       <h2><span class="es"><i data-ico="diana"></i> ¿Qué tan segura está la IA?</span><span class="en"><i data-ico="diana"></i> How confident is the AI?</span></h2>
-      <p class="es">Cada celda la evalúan <b>500 árboles de decisión</b>. Si casi todos dan una probabilidad parecida, la confianza es <b>alta</b>; si se reparten, es <b>baja</b>.</p>
-      <p class="en">Each cell is scored by <b>500 decision trees</b>. If almost all give a similar probability, confidence is <b>high</b>; if they disagree, it is <b>low</b>.</p>
-      <p class="es"><b>Hallazgo:</b> la IA está más segura justo donde más importa. En las celdas <b>Muy alta</b> los árboles difieren solo ±17 puntos y ninguna tiene confianza baja; donde más dudan es en las clases Baja y Media (±30 puntos). Esas zonas son las que convendría verificar en campo.</p>
-      <p class="en"><b>Finding:</b> the AI is most confident exactly where it matters. In <b>Very high</b> cells the trees differ by only ±17 points and none has low confidence; they doubt most in the Low and Medium classes (±30 points). Those are the places worth checking in the field.</p>
+      <p class="es">Cada celda la evalúan <b>1000 árboles de decisión</b>. Si casi todos dan una probabilidad parecida, la confianza es <b>alta</b>; si se reparten, es <b>baja</b>.</p>
+      <p class="en">Each cell is scored by <b>1000 decision trees</b>. If almost all give a similar probability, confidence is <b>high</b>; if they disagree, it is <b>low</b>.</p>
+      <p class="es"><b>Hallazgo:</b> la IA está más segura justo donde más importa. En las celdas <b>Muy alta</b> ninguna tiene confianza baja (los árboles difieren ±26 puntos), mientras que donde más dudan es en las clases intermedias (±33–35 puntos). Esas zonas son las que convendría verificar en campo.</p>
+      <p class="en"><b>Finding:</b> the AI is most confident exactly where it matters. No <b>Very high</b> cell has low confidence (the trees differ by ±26 points), while they doubt most in the intermediate classes (±33–35 points). Those are the places worth checking in the field.</p>
       <button class="btn-panel" id="btnConf"><span class="es"><i data-ico="diana"></i> Ver el mapa de confianza</span><span class="en"><i data-ico="diana"></i> Show the confidence map</span></button>
     </section>
 
@@ -111,13 +111,13 @@
         <li><b>Sistemas de referencia (CRS):</b> las capas del Atlas vienen en ITRF2008 época 2010.0 (EPSG:6365). El análisis (malla, distancias, relieve e hidrología) se hizo en UTM zona 14N, WGS84 (EPSG:32614), para medir en metros. Las capas del visor están en WGS84 geográficas (EPSG:4326) y Leaflet las muestra en Web Mercator (EPSG:3857).</li>
         <li><b>Periodos de los datos:</b> los encharcamientos (lo que aprende la IA) son reportes de 2016 a 2018. La lluvia de temporada usada como variable viene de las normales climatológicas 1981–2010 del Atlas (clima típico de largo plazo). La gráfica de NASA POWER del explorador es la climatología mensual 2001–2025 (MERRA-2), consultada en vivo como contexto. No se usó para entrenar el modelo.</li>
         <li><b>Validación:</b> la ciudad se dividió en bloques de 3 km asignados a 5 grupos. El modelo se entrenó con 4 grupos y se evaluó en el que no vio.</li>
-        <li><b>Explicación y confianza:</b> SHAP (TreeExplainer) para el aporte de cada variable por celda, y la dispersión de las predicciones de los 500 árboles para la confianza.</li>
+        <li><b>Explicación y confianza:</b> SHAP (TreeExplainer) para el aporte de cada variable por celda, y la dispersión de las predicciones de los 1000 árboles para la confianza.</li>
       </ul>
       <ul class="en">
         <li><b>Coordinate reference systems (CRS):</b> Atlas layers come in ITRF2008 epoch 2010.0 (EPSG:6365). The analysis (grid, distances, terrain and hydrology) was done in UTM zone 14N, WGS84 (EPSG:32614), to measure in meters. Viewer layers are in geographic WGS84 (EPSG:4326) and Leaflet displays them in Web Mercator (EPSG:3857).</li>
         <li><b>Data periods:</b> floodings (what the AI learns) are reports from 2016 to 2018. The rainy-season rainfall variable comes from the Atlas 1981–2010 climate normals (long-term typical climate). The NASA POWER chart in the explorer is the 2001–2025 monthly climatology (MERRA-2), fetched live as context. It was not used to train the model.</li>
         <li><b>Validation:</b> the city was split into 3 km blocks assigned to 5 groups. The model was trained on 4 groups and tested on the unseen one.</li>
-        <li><b>Explanation and confidence:</b> SHAP (TreeExplainer) for each variable's contribution per cell, and the spread of the 500 trees' predictions for confidence.</li>
+        <li><b>Explanation and confidence:</b> SHAP (TreeExplainer) for each variable's contribution per cell, and the spread of the 1000 trees' predictions for confidence.</li>
       </ul>
     </section>
 
@@ -131,7 +131,7 @@
   </div>
 </div>
 
-<script src="js/comun.js?v=7"></script>
-<script src="js/pagina2.js?v=7"></script>
+<script src="js/comun.js?v=8"></script>
+<script src="js/pagina2.js?v=8"></script>
 </body>
 </html>

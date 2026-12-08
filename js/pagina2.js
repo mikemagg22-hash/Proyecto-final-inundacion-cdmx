@@ -93,7 +93,7 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
 // Comparación de modelos (validación cruzada espacial anidada, ver procesamiento/09_comparacion_modelos.py)
 // =====================================================================
 getJSON('data/comparacion_modelos.json').then(function (R) {
-  const nombresEN = { 'Random Forest (publicado, sin ajuste)': 'Random Forest (published, untuned)', 'Random Forest (ajustado)': 'Random Forest (tuned)',
+  const nombresEN = { 'Random Forest (publicado, Grid Search)': 'Random Forest (published, Grid Search)', 'Random Forest (500 árboles, versión anterior)': 'Random Forest (500 trees, previous version)', 'Random Forest (búsqueda aleatoria anidada)': 'Random Forest (nested random search)',
     'Gradient Boosting (sklearn)': 'Gradient Boosting (sklearn)', 'XGBoost': 'XGBoost', 'LightGBM': 'LightGBM', 'Regresión logística regularizada': 'Regularized logistic regression' };
   const filas = Object.keys(R).filter(function (k) { return k.charAt(0) !== '_'; })
     .sort(function (a, b) { return R[b].pr_auc_media - R[a].pr_auc_media; });
@@ -105,6 +105,6 @@ getJSON('data/comparacion_modelos.json').then(function (R) {
       return '<tr class="' + (pub ? 'publicado' : '') + '"><td>' + (LANG === 'en' ? (nombresEN[k] || k) : k) + (pub ? ' ★' : '') + '</td><td><b>' + r.pr_auc_media.toFixed(3) + '</b> ± ' + r.pr_auc_de.toFixed(3) +
         '</td><td>' + r.auc_media.toFixed(3) + '</td><td>' + Math.round(r.recall_25 * 100) + ' %</td></tr>';
     }).join('') + '</table>' +
-    '<p class="nota">' + T('★ Modelo publicado en el mapa. Línea base (azar): PR-AUC = ' + R._prevalencia.toFixed(3) + '. Cada valor es el promedio de los 5 grupos de validación espacial y su desviación estándar.',
-      '★ Model published on the map. Baseline (random): PR-AUC = ' + R._prevalencia.toFixed(3) + '. Each value is the mean over the 5 spatial validation groups and its standard deviation.') + '</p>';
+    '<p class="nota">' + T('★ Modelo publicado en el mapa (hiperparámetros del Grid Search; su PR-AUC es ligeramente optimista porque se eligió con los mismos grupos). Línea base (azar): PR-AUC = ' + R._prevalencia.toFixed(3) + '. Cada valor es el promedio de los 5 grupos de validación espacial y su desviación estándar.',
+      '★ Model published on the map (Grid Search hyperparameters; its PR-AUC is slightly optimistic because it was chosen on the same groups). Baseline (random): PR-AUC = ' + R._prevalencia.toFixed(3) + '. Each value is the mean over the 5 spatial validation groups and its standard deviation.') + '</p>';
 }).catch(function () { const el = document.getElementById('modelos'); if (el) el.textContent = T('No se pudo cargar la comparación.', 'The comparison could not be loaded.'); });

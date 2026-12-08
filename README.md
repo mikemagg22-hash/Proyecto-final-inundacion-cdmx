@@ -14,12 +14,12 @@ Proyecto final del curso **Web Mapping 2026** (Universidad Estatal de Geodesia y
 
 ## Resumen
 
-Cada temporada de lluvias la CDMX registra cientos de encharcamientos; entre 2016 y 2018 el Atlas de Riesgos documentó **1,163**. Este proyecto divide la zona urbana (~620 km²) en **15,918 celdas de 200 m**, describe cada una con **16 variables** de relieve, agua, suelo y ciudad, y entrena un **Random Forest de 500 árboles** con **validación cruzada espacial** (bloques de 3 km). En zonas que el modelo no vio al entrenar:
+Cada temporada de lluvias la CDMX registra cientos de encharcamientos; entre 2016 y 2018 el Atlas de Riesgos documentó **1,163**. Este proyecto divide la zona urbana (~620 km²) en **15,918 celdas de 200 m**, describe cada una con **16 variables** de relieve, agua, suelo y ciudad, y entrena un **Random Forest** cuyos hiperparámetros elige un **Grid Search** (1000 árboles, hoja mínima de 25 celdas, 30 % de variables por división), con **validación cruzada espacial** (bloques de 3 km). En zonas que el modelo no vio al entrenar:
 
 | Métrica | IA (Random Forest) | Atlas oficial | Azar (línea base) |
 |---|---|---|---|
-| AUC-ROC | **0.742** | 0.582 | 0.500 |
-| PR-AUC | **0.129** | 0.059 | 0.049 |
+| AUC-ROC | **0.743** | 0.582 | 0.500 |
+| PR-AUC | **0.132** | 0.059 | 0.049 |
 
 Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de los encharcamientos. La antigua zona lacustre ocupa el 38 % del área y concentra el 47 % de los eventos.
 
@@ -31,7 +31,7 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 | 2 · Factores y validación | `factores.html` | Mapas sincronizados IA vs. Atlas, flujo del modelo, importancia de variables, métricas, comparación de modelos y mapa de confianza |
 | 3 · Explorador local | `explorador.html` | Buscador de colonias, filtros, fichas por celda, animación de la temporada de lluvias y descarga de datos |
 
-**Funciones principales:** leyenda dinámica, 3 mapas base, pantalla completa, medición de distancias, fichas con pestañas (datos, explicación SHAP y lluvia de NASA POWER), confianza por celda (acuerdo entre los 500 árboles), vista 3D con MapLibre GL JS, enlace para compartir una celda, idioma español/inglés, código QR y diseño para celular.
+**Funciones principales:** leyenda dinámica, 3 mapas base, pantalla completa, medición de distancias, fichas con pestañas (datos, explicación SHAP y lluvia de NASA POWER), confianza por celda (acuerdo entre los 1000 árboles), vista 3D con MapLibre GL JS, enlace para compartir una celda, idioma español/inglés, código QR y diseño para celular.
 
 ## Estructura del repositorio
 
@@ -59,7 +59,8 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 | `rios.geojson`, `desniveles.geojson`, `alcaldias.geojson`, `lago.geojson` | Ríos y canales, pasos a desnivel (OSM), alcaldías y antigua zona lacustre (Zona III) |
 | `modelo.json` | Métricas, importancia de variables y umbrales |
 | `shap.json`, `confianza.json` | Explicación SHAP y confianza por celda |
-| `comparacion_modelos.json` | Comparación de 6 modelos con validación cruzada espacial anidada |
+| `comparacion_modelos.json` | Comparación de modelos con validación cruzada espacial anidada |
+| `gridsearch_rf.json` | Resultados de las 36 combinaciones del Grid Search del Random Forest |
 | `celdas_susceptibilidad.csv`, `resumen_alcaldias.csv` | Tablas para Excel |
 
 **Fuentes:** [Atlas de Riesgos de la CDMX – datos abiertos](https://www.atlas.cdmx.gob.mx/datosabiertos.html) · [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) · [OpenStreetMap](https://www.openstreetmap.org) (Overpass y Nominatim) · [NASA POWER](https://power.larc.nasa.gov) · mapas base de Esri.
@@ -73,12 +74,13 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 | 1 | `01_dem.py` | Modelo digital de elevación de 30 m a partir de Terrain Tiles |
 | 2 | `02_hidro.py` | Hidrología con pysheds: acumulación de flujo, TWI, HAND y depresiones |
 | 3 | `03_malla.py` | Malla de 200 m y 16 variables por celda |
-| 4 | `04_modelo.py` | Random Forest con validación cruzada espacial y métricas |
+| 4 | `04_modelo.py` | Grid Search de hiperparámetros (36 combinaciones), Random Forest con validación cruzada espacial y métricas |
 | 5 | `05_exportar.py` | Exportación a GeoJSON para el visor |
 | 6 | `06_extras.py` | Alcaldías, figuras y tablas |
 | 7 | `07_shap.py` | Explicación SHAP (TreeExplainer) por celda |
-| 8 | `08_confianza.py` | Confianza: dispersión de las predicciones de los 500 árboles |
+| 8 | `08_confianza.py` | Confianza: dispersión de las predicciones de los 1000 árboles |
 | 9 | `09_comparacion_modelos.py` | Comparación de modelos con validación cruzada espacial anidada |
+| 10 | `10_tablas_descarga.py` | Tablas CSV para descarga |
 
 Requisitos: `pip install -r procesamiento/requirements.txt`. Los datos crudos del Atlas no se incluyen por su tamaño; se descargan del portal de datos abiertos.
 
@@ -90,13 +92,16 @@ Se compararon 6 modelos con **validación cruzada espacial anidada** (`procesami
 |---|---|---|---|
 | Regresión logística regularizada (L1) | 0.147 ± 0.012 | 0.737 | 58 % |
 | Gradient Boosting (sklearn) | 0.144 ± 0.021 | 0.748 | 57 % |
+| **Random Forest (publicado, Grid Search)\*** | **0.142 ± 0.010** | **0.751** | **56 %** |
 | XGBoost | 0.138 ± 0.013 | 0.738 | 55 % |
-| **Random Forest (publicado)** | **0.137 ± 0.012** | **0.750** | **56 %** |
-| Random Forest (ajustado) | 0.135 ± 0.007 | 0.749 | 56 % |
+| Random Forest (500 árboles, versión anterior) | 0.137 ± 0.012 | 0.750 | 56 % |
+| Random Forest (búsqueda aleatoria anidada) | 0.135 ± 0.007 | 0.749 | 56 % |
 | LightGBM | 0.133 ± 0.008 | 0.730 | 54 % |
 | *Azar (línea base)* | *0.049* | *0.500* | *25 %* |
 
-Las diferencias son menores que la variación entre bloques. Se conservó el Random Forest: desempeño equivalente, mejor AUC, relaciones no lineales, y permite medir la confianza (dispersión de sus 500 árboles) y explicar cada celda con SHAP. Que un modelo lineal casi lo iguale indica que el límite está en los datos, no en el algoritmo.
+\* Hiperparámetros elegidos por el Grid Search de `04_modelo.py`, que prueba las 36 combinaciones de la rejilla (árboles 100/200/500/1000 × hoja mínima 25/50/100 × variables por división 0.3/0.5/0.7) con los mismos 5 grupos espaciales y elige la de mayor PR-AUC (resultados completos en `data/gridsearch_rf.json`). Su valor es ligeramente optimista porque se eligió con esos mismos grupos.
+
+Las diferencias son menores que la variación entre bloques. Se usa el Random Forest: mejor AUC, supera a la regresión logística y al Gradient Boosting en 3 de los 5 bloques, capta relaciones no lineales y permite medir la confianza (dispersión de sus árboles) y explicar cada celda con SHAP. Que un modelo lineal casi lo iguale indica que el límite está en los datos, no en el algoritmo.
 
 ## Limitaciones
 

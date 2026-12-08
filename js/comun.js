@@ -119,7 +119,7 @@ const DEF_LEYENDA = {
   ia: function () { return '<h4>' + T('Susceptibilidad (IA)', 'Susceptibility (AI)') + '</h4>' + [5, 4, 3, 2, 1].map(function (k) { return '<i style="background:' + CLASES[k][1] + '"></i>' + CLASES[k][0]; }).join('<br>'); },
   atlas: function () { return '<h4>' + T('Atlas: peligro por inundación', 'Atlas: flood hazard') + '</h4>' + ['Muy Alto', 'Alto', 'Medio', 'Bajo', 'Muy Bajo'].map(function (k) { return '<i style="background:' + ATLAS[k] + '"></i>' + nomAtlas(k); }).join('<br>'); },
   conf: function () { return '<h4>' + T('Confianza de la IA', 'AI confidence') + '</h4>' + [0, 1, 2].map(function (k) { return '<i style="background:' + CONF_COL[k] + '"></i>' + CONF_NOM()[k]; }).join('<br>') +
-    '<div class="ley-nota">' + T('Acuerdo entre los 500 árboles', 'Agreement among the 500 trees') + '</div>'; },
+    '<div class="ley-nota">' + T('Acuerdo entre los 1000 árboles', 'Agreement among the 1000 trees') + '</div>'; },
   ench: function () { return '<h4>' + T('Encharcamientos reportados', 'Reported floodings') + '</h4>' + [2016, 2017, 2018].map(function (a) { return '<i class="pt" style="background:' + COL_ANIO[a] + '"></i>' + a; }).join('<br>'); },
   rios: function () { return '<i class="ln"></i>' + T('Río o canal', 'River or canal'); },
   desn: function () { return '<i class="ln des"></i>' + T('Paso a desnivel', 'Underpass'); },
@@ -199,7 +199,7 @@ const NOM_VAR = LANG === 'en' ? { elev: 'Elevation', pend: 'Slope', tpi: 'Topogr
   zona_geo: 'Zona geotécnica', lluvia_temp: 'Lluvia de temporada', hundimiento: 'Hundimiento del suelo', dist_via: 'Cercanía a vialidad primaria',
   dens_vial: 'Densidad de avenidas', dist_desnivel: 'Cercanía a paso a desnivel' };
 
-// ---------- Confianza del modelo: desacuerdo entre los 500 árboles del Random Forest ----------
+// ---------- Confianza del modelo: desacuerdo entre los 1000 árboles del Random Forest ----------
 let CONF = null, _confProm = null, CONF_COL = ['#54278f', '#9e9ac8', '#f2f0f7'];
 function CONF_NOM() { return [T('Alta', 'High'), T('Media', 'Medium'), T('Baja', 'Low')]; }
 function cargarConf() {

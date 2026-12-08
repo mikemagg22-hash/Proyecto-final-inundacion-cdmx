@@ -33,8 +33,8 @@
     <text x="200" y="222" text-anchor="middle" fill="#dbe7ee">Etiqueta: ¿la celda tuvo encharcamientos 2016–2018?</text>
     <path d="M200 232 L200 250" stroke="#5f6b76" stroke-width="1.5" marker-end="url(#f)"/>
     <rect x="40" y="252" width="320" height="46" rx="8" fill="#087e8b"/>
-    <text x="200" y="271" text-anchor="middle" fill="#fff" font-weight="700">3. Random Forest (500 árboles)</text>
-    <text x="200" y="288" text-anchor="middle" fill="#e0f2f1">Clases balanceadas · hojas de mínimo 50 celdas</text>
+    <text x="200" y="271" text-anchor="middle" fill="#fff" font-weight="700">3. Random Forest (1000 árboles, Grid Search)</text>
+    <text x="200" y="288" text-anchor="middle" fill="#e0f2f1">Clases balanceadas · hojas de mínimo 25 celdas</text>
     <path d="M200 298 L200 316" stroke="#5f6b76" stroke-width="1.5" marker-end="url(#f)"/>
     <rect x="40" y="318" width="320" height="46" rx="8" fill="#087e8b"/>
     <text x="200" y="337" text-anchor="middle" fill="#fff" font-weight="700">4. Validación espacial (bloques de 3 km)</text>
