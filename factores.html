@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
 <div id="menu">
@@ -108,13 +108,13 @@
     <section class="creditos">
       <h2><span class="es">Notas técnicas</span><span class="en">Technical notes</span></h2>
       <ul class="es">
-        <li><b>Sistemas de referencia (CRS):</b> las capas del Atlas vienen en ITRF2008 época 2010.0 (EPSG:6365). El análisis (malla, distancias, relieve e hidrología) se hizo en UTM zona 14N, WGS84 (EPSG:32614), para medir en metros. Las capas del visor están en WGS84 geográficas (EPSG:4326) y Leaflet las muestra en Web Mercator (EPSG:3857).</li>
+        <li><b>Sistemas de referencia (CRS):</b> las capas del Atlas vienen en ITRF2008 época 2010.0 (EPSG:6365). El análisis (malla, distancias, relieve e hidrología) se hizo en UTM zona 14N sobre el mismo marco ITRF2008 (EPSG:6369), para medir en metros sin cambiar de marco de referencia. Las capas del visor están en WGS84 geográficas (EPSG:4326) y Leaflet las muestra en Web Mercator (EPSG:3857).</li>
         <li><b>Periodos de los datos:</b> los encharcamientos (lo que aprende la IA) son reportes de 2016 a 2018. La lluvia de temporada usada como variable viene de las normales climatológicas 1981–2010 del Atlas (clima típico de largo plazo). La gráfica de NASA POWER del explorador es la climatología mensual 2001–2025 (MERRA-2), consultada en vivo como contexto. No se usó para entrenar el modelo.</li>
         <li><b>Validación:</b> la ciudad se dividió en bloques de 3 km asignados a 5 grupos. El modelo se entrenó con 4 grupos y se evaluó en el que no vio.</li>
         <li><b>Explicación y confianza:</b> SHAP (TreeExplainer) para el aporte de cada variable por celda, y la dispersión de las predicciones de los 1000 árboles para la confianza.</li>
       </ul>
       <ul class="en">
-        <li><b>Coordinate reference systems (CRS):</b> Atlas layers come in ITRF2008 epoch 2010.0 (EPSG:6365). The analysis (grid, distances, terrain and hydrology) was done in UTM zone 14N, WGS84 (EPSG:32614), to measure in meters. Viewer layers are in geographic WGS84 (EPSG:4326) and Leaflet displays them in Web Mercator (EPSG:3857).</li>
+        <li><b>Coordinate reference systems (CRS):</b> Atlas layers come in ITRF2008 epoch 2010.0 (EPSG:6365). The analysis (grid, distances, terrain and hydrology) was done in UTM zone 14N on the same ITRF2008 frame (EPSG:6369), to measure in meters without changing the reference frame. Viewer layers are in geographic WGS84 (EPSG:4326) and Leaflet displays them in Web Mercator (EPSG:3857).</li>
         <li><b>Data periods:</b> floodings (what the AI learns) are reports from 2016 to 2018. The rainy-season rainfall variable comes from the Atlas 1981–2010 climate normals (long-term typical climate). The NASA POWER chart in the explorer is the 2001–2025 monthly climatology (MERRA-2), fetched live as context. It was not used to train the model.</li>
         <li><b>Validation:</b> the city was split into 3 km blocks assigned to 5 groups. The model was trained on 4 groups and tested on the unseen one.</li>
         <li><b>Explanation and confidence:</b> SHAP (TreeExplainer) for each variable's contribution per cell, and the spread of the 1000 trees' predictions for confidence.</li>
@@ -131,7 +131,7 @@
   </div>
 </div>
 
-<script src="js/comun.js?v=10"></script>
-<script src="js/pagina2.js?v=10"></script>
+<script src="js/comun.js?v=11"></script>
+<script src="js/pagina2.js?v=11"></script>
 </body>
 </html>

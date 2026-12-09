@@ -65,7 +65,7 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 
 **Fuentes:** [Atlas de Riesgos de la CDMX – datos abiertos](https://www.atlas.cdmx.gob.mx/datosabiertos.html) · [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) · [OpenStreetMap](https://www.openstreetmap.org) (Overpass y Nominatim) · [NASA POWER](https://power.larc.nasa.gov) · mapas base de Esri.
 
-**Sistemas de referencia:** el Atlas viene en EPSG:6365; el análisis se hizo en UTM 14N (EPSG:32614) para medir en metros; el visor usa WGS84 (EPSG:4326) mostrado en Web Mercator (EPSG:3857).
+**Sistemas de referencia:** el Atlas viene en EPSG:6365; el análisis se hizo en UTM 14N sobre el mismo marco ITRF2008 (EPSG:6369, Mexico ITRF2008 / UTM zone 14N) para medir en metros sin cambiar de marco de referencia; el visor usa WGS84 (EPSG:4326) mostrado en Web Mercator (EPSG:3857).
 
 ## Metodología (carpeta `procesamiento/`)
 

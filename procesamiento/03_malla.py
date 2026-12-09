@@ -3,7 +3,7 @@ import json, numpy as np, pandas as pd, geopandas as gpd, rasterio
 from shapely.geometry import box
 from rasterio.mask import mask
 
-CRS = 'EPSG:32614'; TAM = 200
+CRS = 'EPSG:6369'; TAM = 200
 
 def fix(s):
     if isinstance(s, str):

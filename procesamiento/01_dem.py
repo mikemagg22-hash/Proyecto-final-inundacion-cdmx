@@ -19,7 +19,7 @@ R = 6378137.0; orig = math.pi * R; ts = 2 * orig / 2 ** z
 minx = -orig + x0 * ts; maxx = -orig + (x1 + 1) * ts
 maxy = orig - y0 * ts; miny = orig - (y1 + 1) * ts
 tr = from_bounds(minx, miny, maxx, maxy, W, H)
-dst_crs = 'EPSG:32614'
+dst_crs = 'EPSG:6369'
 t2, w2, h2 = calculate_default_transform('EPSG:3857', dst_crs, W, H, minx, miny, maxx, maxy, resolution=30)
 out = np.zeros((h2, w2), dtype=np.float32)
 reproject(dem, out, src_transform=tr, src_crs='EPSG:3857', dst_transform=t2, dst_crs=dst_crs,

@@ -68,11 +68,11 @@ guardar('encharcamientos.geojson', gpd.GeoDataFrame(e, crs='EPSG:4326'), ['anio'
 # 3) Atlas de Riesgos: peligro por inundación por AGEB (simplificado)
 ag = gpd.read_file('raw/geo/INDICADORES_AGEB.geojson').set_crs('EPSG:6365', allow_override=True)
 ag['INUNDACION'] = ag['INUNDACION'].map(fix); ag['ALCALDIA'] = ag['ALCALDIA'].map(fixalc)
-ag = ag.to_crs('EPSG:32614'); ag['geometry'] = ag.simplify(25); ag = ag.to_crs('EPSG:4326')
+ag = ag.to_crs('EPSG:6369'); ag['geometry'] = ag.simplify(25); ag = ag.to_crs('EPSG:4326')
 guardar('atlas_inundacion_ageb.geojson', ag, ['INUNDACION', 'ALCALDIA'])
 
 # 4) Ríos y canales (simplificados, solo dentro del área de estudio)
-r = gpd.read_file('raw/geo/SPC_Corrientes_Agua.geojson').set_crs('EPSG:6365', allow_override=True).to_crs('EPSG:32614')
+r = gpd.read_file('raw/geo/SPC_Corrientes_Agua.geojson').set_crs('EPSG:6365', allow_override=True).to_crs('EPSG:6369')
 area = gpd.read_file('malla_resultado.gpkg').geometry.union_all().buffer(500)
 r = r[r.intersects(area)].copy(); r['geometry'] = r.simplify(30)
 r['NOMBRE'] = r['NOMBRE'].map(fix); r['CONDICION'] = r['CONDICION'].map(fix)
@@ -80,7 +80,7 @@ guardar('rios.geojson', r.to_crs('EPSG:4326'), ['NOMBRE', 'CONDICION'])
 
 # 5) Pasos a desnivel (vialidades en túnel / deprimidos) de OpenStreetMap
 v = gpd.read_file('vias_primarias.geojson')
-t = v[v.t == 1].to_crs('EPSG:32614'); t['geometry'] = t.simplify(10)
+t = v[v.t == 1].to_crs('EPSG:6369'); t['geometry'] = t.simplify(10)
 guardar('desniveles.geojson', t.to_crs('EPSG:4326'), ['h'])
 
 res = json.load(open('resumen_modelo.json'))

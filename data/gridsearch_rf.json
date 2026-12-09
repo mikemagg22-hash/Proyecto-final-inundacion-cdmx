@@ -18,16 +18,11 @@
   ]
  },
  "mejores": {
-  "max_features": 0.3,
+  "n_estimators": 1000,
   "min_samples_leaf": 25,
-  "n_estimators": 1000
+  "max_features": 0.3
  },
  "mejor_pr_auc": 0.1425,
- "publicado": {
-  "rango": 15,
-  "pr_auc": 0.1374,
-  "auc": 0.7499
- },
  "combinaciones": 36,
  "tabla": [
   {
@@ -89,7 +84,7 @@
    "hoja_min": 50,
    "var_por_division": 0.3,
    "pr_auc": 0.1408,
-   "pr_auc_de": 0.009,
+   "pr_auc_de": 0.0091,
    "auc": 0.7504,
    "rango": 7
   },
@@ -355,5 +350,5 @@
    "rango": 36
   }
  ],
- "seg": 1957
+ "seg": 1737
 }

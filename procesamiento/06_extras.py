@@ -20,7 +20,7 @@ def fix(s):
     return s
 
 # ---------- Alcaldías (disolviendo AGEB) + estadísticas del modelo ----------
-ag = gpd.read_file('raw/geo/INDICADORES_AGEB.geojson').set_crs('EPSG:6365', allow_override=True).to_crs('EPSG:32614')
+ag = gpd.read_file('raw/geo/INDICADORES_AGEB.geojson').set_crs('EPSG:6365', allow_override=True).to_crs('EPSG:6369')
 ag['ALCALDIA'] = ag['ALCALDIA'].map(fixalc)
 alc = ag.dissolve('ALCALDIA', as_index=False)[['ALCALDIA', 'geometry']]
 alc['geometry'] = alc.buffer(30).buffer(-30).simplify(40)
@@ -55,7 +55,7 @@ ext = [T.c, T.c + T.a * dem.shape[1], T.f + T.e * dem.shape[0], T.f]
 ls = LightSource(azdeg=315, altdeg=45)
 z = np.nan_to_num(dem, nan=np.nanmin(dem))
 rgb = ls.shade(z, cmap=plt.cm.gist_earth, vert_exag=3, blend_mode='soft', vmin=2000, vmax=4000)
-geo = gpd.read_file('raw/geo/SPC_Zonificacion_Geotecnica.geojson').set_crs('EPSG:6365', allow_override=True).to_crs('EPSG:32614')
+geo = gpd.read_file('raw/geo/SPC_Zonificacion_Geotecnica.geojson').set_crs('EPSG:6365', allow_override=True).to_crs('EPSG:6369')
 geo['DESCRIPCIO'] = geo['DESCRIPCIO'].map(fix)
 lac = geo[geo['DESCRIPCIO'].str.contains('Zona III', na=False)]
 area = m.dissolve()
@@ -64,7 +64,7 @@ ax.imshow(rgb, extent=ext)
 lac.boundary.plot(ax=ax, color='#0b3954', linewidth=0.8)
 lac.plot(ax=ax, color='#3c91e6', alpha=0.25)
 area.boundary.plot(ax=ax, color='#e4572e', linewidth=1.2)
-alc.to_crs('EPSG:32614').boundary.plot(ax=ax, color='k', linewidth=0.3, alpha=0.6)
+alc.to_crs('EPSG:6369').boundary.plot(ax=ax, color='k', linewidth=0.3, alpha=0.6)
 ax.set_xlim(T.c + 3000, T.c + T.a * dem.shape[1] - 3000); ax.set_ylim(T.f + T.e * dem.shape[0] + 4000, T.f - 4000)
 ax.set_axis_off()
 from matplotlib.patches import Patch
