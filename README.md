@@ -59,7 +59,7 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 | `rios.geojson`, `desniveles.geojson`, `alcaldias.geojson`, `lago.geojson` | Ríos y canales, pasos a desnivel (OSM), alcaldías y antigua zona lacustre (Zona III) |
 | `modelo.json` | Métricas, importancia de variables y umbrales |
 | `shap.json`, `confianza.json` | Explicación SHAP y confianza por celda |
-| `comparacion_modelos.json` | Comparación de modelos con validación cruzada espacial anidada |
+| `comparacion_modelos.json` | Comparación de 9 algoritmos con Grid Search y validación cruzada espacial anidada |
 | `gridsearch_rf.json` | Resultados de las 36 combinaciones del Grid Search del Random Forest |
 | `celdas_susceptibilidad.csv`, `resumen_alcaldias.csv` | Tablas para Excel |
 
@@ -79,29 +79,33 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 | 6 | `06_extras.py` | Alcaldías, figuras y tablas |
 | 7 | `07_shap.py` | Explicación SHAP (TreeExplainer) por celda |
 | 8 | `08_confianza.py` | Confianza: dispersión de las predicciones de los 1000 árboles |
-| 9 | `09_comparacion_modelos.py` | Comparación de modelos con validación cruzada espacial anidada |
 | 10 | `10_tablas_descarga.py` | Tablas CSV para descarga |
+| 11 | `11_comparacion_gridsearch.py` | Comparación de 9 algoritmos (árboles, lineal, K-means, MLP e híbridos) con Grid Search en cada uno |
 
 Requisitos: `pip install -r procesamiento/requirements.txt`. Los datos crudos del Atlas no se incluyen por su tamaño; se descargan del portal de datos abiertos.
 
 ## ¿Es Random Forest el mejor modelo?
 
-Se compararon 6 modelos con **validación cruzada espacial anidada** (`procesamiento/09_comparacion_modelos.py`): bucle externo con los mismos 5 grupos de bloques de 3 km; bucle interno con búsqueda aleatoria de hiperparámetros sobre los grupos de entrenamiento (GroupKFold), optimizando PR-AUC. Valores = media ± desviación estándar de los 5 grupos.
+Se compararon **9 algoritmos** (`procesamiento/11_comparacion_gridsearch.py`). A **cada uno** se le aplicó **Grid Search** (rejilla completa) dentro de una **validación cruzada espacial anidada**: el bucle externo usa los mismos 5 grupos de bloques de 3 km y el bucle interno evalúa la rejilla solo con los grupos de entrenamiento (GroupKFold de 3), optimizando PR-AUC, sin fuga de datos. Valores = media ± desviación estándar de los 5 grupos.
 
-| Modelo | PR-AUC | AUC | Recall en 25 % del área |
-|---|---|---|---|
-| Regresión logística regularizada (L1) | 0.147 ± 0.012 | 0.737 | 58 % |
-| Gradient Boosting (sklearn) | 0.144 ± 0.021 | 0.748 | 57 % |
-| **Random Forest (publicado, Grid Search)\*** | **0.142 ± 0.010** | **0.751** | **56 %** |
-| XGBoost | 0.138 ± 0.013 | 0.738 | 55 % |
-| Random Forest (500 árboles, versión anterior) | 0.137 ± 0.012 | 0.750 | 56 % |
-| Random Forest (búsqueda aleatoria anidada) | 0.135 ± 0.007 | 0.749 | 56 % |
-| LightGBM | 0.133 ± 0.008 | 0.730 | 54 % |
-| *Azar (línea base)* | *0.049* | *0.500* | *25 %* |
+| Modelo | Tipo | Combinaciones | PR-AUC | AUC | Recall en 25 % del área |
+|---|---|---|---|---|---|
+| Regresión logística regularizada | Lineal | 8 | 0.147 ± 0.012 | 0.737 | 59 % |
+| XGBoost | Ensamble de árboles (boosting) | 8 | 0.142 ± 0.010 | 0.740 | 56 % |
+| Gradient Boosting (sklearn) | Ensamble de árboles (boosting) | 8 | 0.142 ± 0.017 | 0.745 | 57 % |
+| Deep Feature Extraction + Random Forest | Híbrido: rasgos de un MLP + Random Forest | 4 | 0.140 ± 0.008 | 0.746 | 56 % |
+| LightGBM | Ensamble de árboles (boosting) | 8 | 0.137 ± 0.007 | 0.740 | 56 % |
+| **Random Forest ★** | **Ensamble de árboles** | **9** | **0.135 ± 0.013** | **0.750** | **56 %** |
+| MLP (deep learning) | Red neuronal multicapa | 12 | 0.131 ± 0.016 | 0.706 | 53 % |
+| Cascada (Random Forest + MLP) | Híbrido: filtrado ML + refinamiento DL | 6 | 0.105 ± 0.016 | 0.737 | 56 % |
+| K-means (clustering) | Clustering: tasa de encharcamiento por grupo | 5 | 0.084 ± 0.013 | 0.641 | 47 % |
+| *Azar (línea base)* | | | *0.049* | *0.500* | *25 %* |
 
-\* Hiperparámetros elegidos por el Grid Search de `04_modelo.py`, que prueba las 36 combinaciones de la rejilla (árboles 100/200/500/1000 × hoja mínima 25/50/100 × variables por división 0.3/0.5/0.7) con los mismos 5 grupos espaciales y elige la de mayor PR-AUC (resultados completos en `data/gridsearch_rf.json`). Su valor es ligeramente optimista porque se eligió con esos mismos grupos.
+★ Algoritmo usado en el mapa. Para el mapa, `04_modelo.py` aplica a todos los datos un Grid Search de 36 combinaciones (árboles 100/200/500/1000 × hoja mínima 25/50/100 × variables por división 0.3/0.5/0.7) con los mismos 5 grupos espaciales; eligió 1000 árboles, hoja mínima de 25 y 30 % de variables (resultados en `data/gridsearch_rf.json`).
 
-Las diferencias son menores que la variación entre bloques. Se usa el Random Forest: mejor AUC, supera a la regresión logística y al Gradient Boosting en 3 de los 5 bloques, capta relaciones no lineales y permite medir la confianza (dispersión de sus árboles) y explicar cada celda con SHAP. Que un modelo lineal casi lo iguale indica que el límite está en los datos, no en el algoritmo.
+Los ensambles de árboles, la regresión logística y el híbrido con rasgos profundos quedan entre 0.135 y 0.147, diferencias menores que la variación entre bloques. El MLP y sobre todo el clustering quedan por debajo: con 16 variables tabulares y 779 celdas con reporte, la red no supera a los árboles, y agrupar sin usar los reportes pierde su relación con los encharcamientos. La cascada conserva el AUC pero baja la PR-AUC porque la red, entrenada con pocas celdas, desordena las más susceptibles. Se usa el Random Forest: mejor AUC (supera a la regresión logística y al Gradient Boosting en 4 de 5 bloques), PR-AUC equivalente a los mejores, capta relaciones no lineales y permite medir la confianza (dispersión de sus árboles) y explicar cada celda con SHAP. Que un modelo lineal casi lo iguale indica que el límite está en los datos, no en el algoritmo.
+
+Todo se hizo en Python con scikit-learn, XGBoost y LightGBM sobre la tabla de celdas (no con imágenes ni Google Earth Engine), por eso no se usa OBIA: la unidad de análisis ya es la celda de 200 m.
 
 ## Limitaciones
 

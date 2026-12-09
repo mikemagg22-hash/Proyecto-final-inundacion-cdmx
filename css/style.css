@@ -391,3 +391,4 @@ figure img:hover { transform: scale(1.01); }
   .btn-qr { display: none; }
   #mapa2a .etiqueta-mapa, #mapa2b .etiqueta-mapa { max-width: calc(100% - 92px); padding: 4px 8px; }
 }
+.efic.modelos small.tipo { color: var(--gris); font-size: 10.5px; font-weight: 400; }
