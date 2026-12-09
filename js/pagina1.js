@@ -12,10 +12,14 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
   const ia = capaSusceptibilidad(d[1], function (p, ll) { abrirCelda(map, p, ll); }).addTo(map);
   const alc = capaAlcaldias(d[2]).addTo(map);
   const ench = capaEncharcamientos(d[3]);
+  // Relieve del MDT (30 m): pendiente por clases con sombreado multidireccional (procesamiento/12_relieve.py)
+  const pr = map.createPane('relieve'); pr.style.zIndex = 250; pr.style.mixBlendMode = 'multiply';
+  const relieve = L.imageOverlay('assets/relieve_mdt.webp?v=1', [[19.019755, -99.405830], [19.643042, -98.920417]], { pane: 'relieve', opacity: 0.85, interactive: false });
   L.control.layers(base, {
+    [T('Relieve del MDT: sombreado y pendiente', 'DEM terrain: hillshade and slope')]: relieve,
     [T('Susceptibilidad (modelo de IA)', 'Susceptibility (AI model)')]: ia, [T('Límites de alcaldías', 'Borough boundaries')]: alc, [T('Encharcamientos 2016–2018', 'Floodings 2016–2018')]: ench
   }, { collapsed: true }).addTo(map);
-  const capasLey = { ia: ia, alc: alc, ench: ench };
+  const capasLey = { ia: ia, alc: alc, ench: ench, relieve: relieve };
   leyendaDinamica(map, capasLey);
   LAGO = controlLago(map, d[4], function (on) { if (on && !map.hasLayer(ench)) map.addLayer(ench); });
   capasLey.lago = LAGO.capa;
@@ -27,7 +31,7 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
     return a;
   };
   c3.addTo(map);
-  CAPAS = { ia: ia, alc: alc, ench: ench };
+  CAPAS = { ia: ia, alc: alc, ench: ench, relieve: relieve };
   map.fitBounds(ia.getBounds());
   av.remove();
 
@@ -56,13 +60,37 @@ Promise.all([getJSON('data/modelo.json'), getJSON('data/susceptibilidad.geojson'
 // =====================================================================
 // Recorrido guiado: del antiguo lago a una calle que se encharca
 // =====================================================================
-const REC = { activo: false, i: 0, pausa: false, timer: null, t0: 0, dur: 0, restante: 0 };
+const REC = { activo: false, i: 0, pausa: false, timer: null, t0: 0, dur: 0, restante: 0, voz: false };
+try { REC.voz = localStorage.getItem('voz') === '1'; } catch (e) {}
+
+// Narración con voz (Web Speech API del navegador: no usa archivos de audio)
+const VOZ_OK = 'speechSynthesis' in window;
+function textoPlano(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); }
+function vozIdioma() {
+  const vs = speechSynthesis.getVoices(), pref = LANG === 'en' ? ['en-US', 'en-GB', 'en'] : ['es-MX', 'es-US', 'es-419', 'es-ES', 'es'];
+  for (const p of pref) { const v = vs.find(function (x) { return x.lang && x.lang.replace('_', '-').indexOf(p) === 0; }); if (v) return v; }
+  return null;
+}
+function narrar(p) {
+  if (!VOZ_OK) return;
+  speechSynthesis.cancel();
+  if (!REC.voz) return;
+  const u = new SpeechSynthesisUtterance(textoPlano(p.tit + '. ' + p.txt));
+  const v = vozIdioma(); if (v) u.voice = v;
+  u.lang = LANG === 'en' ? 'en-US' : 'es-MX'; u.rate = 1.02;
+  speechSynthesis.speak(u);
+}
+function duracionPaso(p) {   // con voz, el paso dura al menos lo que tarda la narración (~14 caracteres por segundo)
+  if (!p.dur) return 0;
+  return REC.voz ? Math.max(p.dur, Math.round(textoPlano(p.tit + '. ' + p.txt).length * 72) + 1500) : p.dur;
+}
+if (VOZ_OK) speechSynthesis.getVoices();
 const PASOS = [
   { tit: T('Hace 500 años, aquí había un lago', '500 years ago, there was a lake here'),
-    txt: T('La Cuenca de México no tiene salida natural al mar. Los lagos de <b>Texcoco, Xochimilco y Chalco</b> cubrían el fondo del valle y Tenochtitlan era una isla. En azul: la antigua zona lacustre.', 'The Basin of Mexico has no natural outlet to the sea. Lakes <b>Texcoco, Xochimilco and Chalco</b> covered the valley floor and Tenochtitlan was an island. In blue: the former lakebed.'),
-    ir: function () { mostrar({ lago: 1, ench: false }); map.flyTo([19.40, -99.06], 10.6, { duration: 2.5 }); }, dur: 9000 },
+    txt: T('La Cuenca de México no tiene salida natural al mar. Así la dibujó la <b>Carta hidrográfica del Valle de México de 1862</b>: los lagos de <b>Texcoco, Xochimilco y Chalco</b> todavía cubrían el fondo del valle. La línea azul marca la antigua zona lacustre.', 'The Basin of Mexico has no natural outlet to the sea. This is how the <b>1862 Hydrographic map of the Valley of Mexico</b> drew it: lakes <b>Texcoco, Xochimilco and Chalco</b> still covered the valley floor. The blue line marks the former lakebed.'),
+    ir: function () { mostrar({ lago: 1, ench: false }); map.flyTo([19.42, -99.08], 10.4, { duration: 2.5 }); }, dur: 12000 },
   { tit: T('Hoy la ciudad está encima del lago', 'Today the city sits on the lake'),
-    txt: T('Arrastra la cortina: a la izquierda el lago, a la derecha la ciudad. Los puntos son los <b>1,163 encharcamientos</b> de 2016–2018. El antiguo lago ocupa el 38 % de la zona urbana, pero ahí ocurrió el <b>47 %</b> de ellos.', 'Drag the curtain: the lake on the left, the city on the right. The dots are the <b>1,163 floodings</b> of 2016–2018. The former lake covers 38 % of the urban area, yet <b>47 %</b> of them happened there.'),
+    txt: T('Arrastra la cortina: a la izquierda el mapa de 1862, a la derecha la ciudad de hoy. Los puntos son los <b>1,163 encharcamientos</b> de 2016–2018. El antiguo lago ocupa el 38 % de la zona urbana, pero ahí ocurrió el <b>47 %</b> de ellos.', 'Drag the curtain: the 1862 map on the left, the city of today on the right. The dots are the <b>1,163 floodings</b> of 2016–2018. The former lake covers 38 % of the urban area, yet <b>47 %</b> of them happened there.'),
     ir: function () { mostrar({ lago: 1, ench: true }); map.flyTo([19.39, -99.11], 11.2, { duration: 2 }); setTimeout(function () { LAGO.animarA(0.5, 2200); }, 1200); }, dur: 11000 },
   { tit: T('La IA estima dónde es más probable', 'The AI estimates where it is most likely'),
     txt: T('Un <b>Random Forest</b> afinado con Grid Search combina 16 variables de relieve, agua, suelo y ciudad en celdas de 200 m. Las celdas más oscuras son las más susceptibles. En zonas que no vio al entrenar acierta mejor que el Atlas oficial (<b>AUC 0.74 vs 0.58</b>).', 'A <b>Random Forest</b> tuned with Grid Search combines 16 terrain, water, soil and city variables in 200 m cells. Darker cells are more susceptible. On areas it did not see in training it beats the official Atlas (<b>AUC 0.74 vs 0.58</b>).'),
@@ -92,21 +120,24 @@ function pintarTarjeta() {
   const p = PASOS[REC.i];
   tarjeta.innerHTML = '<div class="paso">' + T('Recorrido · ', 'Tour · ') + (REC.i + 1) + T(' de ', ' of ') + PASOS.length + '</div><h3>' + p.tit + '</h3><p>' + p.txt + '</p>' +
     '<div class="ctl"><button data-a="ant" title="' + T('Anterior', 'Previous') + '">◀</button><button data-a="pausa">' + (REC.pausa ? T('▶ Seguir', '▶ Resume') : T('⏸ Pausa', '⏸ Pause')) + '</button>' +
-    '<button data-a="sig" title="' + T('Siguiente', 'Next') + '">▶▶</button><button data-a="salir" title="' + T('Salir del recorrido', 'Exit tour') + '">✕ ' + T('Salir', 'Exit') + '</button>' +
+    '<button data-a="sig" title="' + T('Siguiente', 'Next') + '">▶▶</button>' +
+    (VOZ_OK ? '<button data-a="voz" class="btn-voz' + (REC.voz ? ' on' : '') + '" title="' + (REC.voz ? T('Quitar la narración', 'Turn narration off') : T('Escuchar la narración', 'Listen to the narration')) + '" aria-pressed="' + REC.voz + '">' + (REC.voz ? '🔊' : '🔈') + '</button>' : '') +
+    '<button data-a="salir" title="' + T('Salir del recorrido', 'Exit tour') + '">✕ ' + T('Salir', 'Exit') + '</button>' +
     '<span class="puntos">' + PASOS.map(function (x, k) { return '<i class="' + (k <= REC.i ? 'on' : '') + '"></i>'; }).join('') + '</span></div>' +
     (p.dur ? '<div class="barra-t"><span id="barraT"></span></div>' : '');
+  REC.dur = duracionPaso(p);
 }
 function programar(ms) {
   clearTimeout(REC.timer); REC.restante = ms; REC.t0 = performance.now();
   let b = document.getElementById('barraT');
-  if (b) { b.style.transition = 'none'; b.style.width = (100 * (1 - ms / PASOS[REC.i].dur)) + '%'; b.offsetWidth; b.style.transition = 'width ' + ms + 'ms linear'; b.style.width = '100%'; }
+  if (b) { b.style.transition = 'none'; b.style.width = (100 * (1 - ms / REC.dur)) + '%'; b.offsetWidth; b.style.transition = 'width ' + ms + 'ms linear'; b.style.width = '100%'; }
   REC.timer = setTimeout(function () { irPaso(REC.i + 1); }, ms);
 }
 function irPaso(i) {
   if (i < 0 || i >= PASOS.length) return;
   REC.i = i; REC.pausa = false; clearTimeout(REC.timer);
-  pintarTarjeta(); map.closePopup(); PASOS[i].ir();
-  if (PASOS[i].dur) programar(PASOS[i].dur);
+  pintarTarjeta(); map.closePopup(); PASOS[i].ir(); narrar(PASOS[i]);
+  if (PASOS[i].dur) programar(REC.dur);
 }
 function iniciarRecorrido() {
   if (!CAPAS) return;
@@ -115,7 +146,7 @@ function iniciarRecorrido() {
   setTimeout(function () { irPaso(0); }, 90);
 }
 function salirRecorrido() {
-  REC.activo = false; clearTimeout(REC.timer); tarjeta.style.display = 'none';
+  REC.activo = false; clearTimeout(REC.timer); tarjeta.style.display = 'none'; if (VOZ_OK) speechSynthesis.cancel();
   map.getContainer().classList.remove('en-recorrido'); map.closePopup(); mostrar({ lago: 0, ench: false });
   document.body.classList.remove('en-rec'); setTimeout(function () { map.invalidateSize(); }, 60);
   map.flyToBounds(CAPAS.ia.getBounds(), { duration: 1.5 });
@@ -125,14 +156,20 @@ tarjeta.addEventListener('click', function (e) {
   if (a === 'sig') irPaso(REC.i + 1);
   else if (a === 'ant') irPaso(REC.i - 1);
   else if (a === 'salir') salirRecorrido();
+  else if (a === 'voz') {
+    REC.voz = !REC.voz; try { localStorage.setItem('voz', REC.voz ? '1' : '0'); } catch (err) {}
+    if (REC.voz) irPaso(REC.i);   // vuelve a empezar el paso para narrarlo completo
+    else { speechSynthesis.cancel(); const b = e.target; b.classList.remove('on'); b.textContent = '🔈'; b.title = T('Escuchar la narración', 'Listen to the narration'); }
+  }
   else if (a === 'pausa' && PASOS[REC.i].dur) {
     REC.pausa = !REC.pausa;
+    if (VOZ_OK) { if (REC.pausa) speechSynthesis.pause(); else speechSynthesis.resume(); }
     if (REC.pausa) { clearTimeout(REC.timer); REC.restante -= performance.now() - REC.t0; let b = document.getElementById('barraT'); if (b) { b.style.transition = 'none'; b.style.width = getComputedStyle(b).width; } pintarTarjetaPausa(); }
     else { pintarTarjeta(); programar(Math.max(REC.restante, 300)); }
   }
 });
 function pintarTarjetaPausa() {
-  const w = document.getElementById('barraT') ? (100 * (1 - REC.restante / PASOS[REC.i].dur)) : 0;
+  const w = document.getElementById('barraT') ? (100 * (1 - REC.restante / REC.dur)) : 0;
   pintarTarjeta(); let b = document.getElementById('barraT'); if (b) { b.style.transition = 'none'; b.style.width = w + '%'; }
 }
 document.getElementById('btnRec').addEventListener('click', function (e) { e.stopPropagation(); iniciarRecorrido(); });
@@ -143,7 +180,7 @@ L.DomEvent.disableClickPropagation(document.getElementById('btnRec'));
 document.addEventListener('keydown', function (e) {
   if (/INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
   if (!REC.activo) { if (e.key === 'r' || e.key === 'R') { iniciarRecorrido(); e.preventDefault(); } return; }
-  const accion = { ArrowRight: 'sig', PageDown: 'sig', ArrowLeft: 'ant', PageUp: 'ant', ' ': 'pausa', Escape: 'salir' }[e.key];
+  const accion = { ArrowRight: 'sig', PageDown: 'sig', ArrowLeft: 'ant', PageUp: 'ant', ' ': 'pausa', Escape: 'salir', v: 'voz', V: 'voz' }[e.key];
   if (!accion) return;
   e.preventDefault();
   const b = tarjeta.querySelector('[data-a="' + accion + '"]'); if (b) b.click();

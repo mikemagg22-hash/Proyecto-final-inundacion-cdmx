@@ -124,7 +124,10 @@ const DEF_LEYENDA = {
   rios: function () { return '<i class="ln"></i>' + T('Río o canal', 'River or canal'); },
   desn: function () { return '<i class="ln des"></i>' + T('Paso a desnivel', 'Underpass'); },
   alc: function () { return '<i class="ln alc"></i>' + T('Límite de alcaldía', 'Borough boundary'); },
-  lago: function () { return '<i style="background:#2f7fc1"></i>' + T('Antiguo lago (Zona III lacustre)', 'Former lake (Zone III lakebed)'); }
+  lago: function () { return '<h4>' + T('Antes: carta de 1862', 'Then: 1862 map') + '</h4><i style="background:rgba(47,127,193,.35);border:1.5px dashed #0d4f8b"></i>' + T('Antiguo lago (Zona III lacustre)', 'Former lake (Zone III lakebed)') +
+    '<div class="ley-nota">' + T('Carta hidrográfica del Valle de México, 1862 (Díaz Covarrubias). Georreferenciada por Harvard; error medio ≈ 336 m.', 'Hydrographic map of the Valley of Mexico, 1862 (Díaz Covarrubias). Georeferenced by Harvard; mean error ≈ 336 m.') + '</div>'; },
+  relieve: function () { return '<h4>' + T('Relieve (MDT 30 m): pendiente', 'Terrain (30 m DEM): slope') + '</h4>' + [['#f6f3e6', '< 2°', T('plano (fondo del antiguo lago)', 'flat (former lakebed)')], ['#e6dab0', '2–5°', ''], ['#d0ac70', '5–15°', ''], ['#a67446', '15–30°', ''], ['#704830', '> 30°', T('sierras', 'ranges')]].map(function (c) { return '<i style="background:' + c[0] + '"></i>' + c[1] + (c[2] ? ' · ' + c[2] : ''); }).join('<br>') +
+    '<div class="ley-nota">' + T('Con sombreado: el agua escurre de las sierras al fondo plano.', 'With hillshade: water runs from the ranges to the flat floor.') + '</div>'; }
 };
 function leyendaDinamica(map, capas, pos) {
   let ctl = L.control({ position: pos || 'bottomright' }), div;
@@ -375,13 +378,19 @@ function controlMedicion(map) {
 // Izquierda: antigua zona lacustre (Zona III del Atlas). Derecha: el mapa de hoy.
 function controlLago(map, datosLago, alCambiar) {
   const pane = map.createPane('lago'); pane.style.zIndex = 450; pane.style.pointerEvents = 'none';
-  const capa = L.geoJSON(datosLago, { pane: 'lago', renderer: L.svg({ pane: 'lago', padding: 1 }), interactive: false,
-    style: { color: '#0d4f8b', weight: 1.5, fillColor: '#2f7fc1', fillOpacity: 0.72 } });
+  // Carta hidrográfica del Valle de México de 1862 (Harvard Map Collection), georreferenciada en Web Mercator:
+  // se carga solo al abrir la cortina. Encima, el contorno de la zona lacustre del Atlas.
+  const carta = L.imageOverlay('assets/carta1862.webp?v=1', [[19.152841, -99.355359], [19.993682, -98.786322]],
+    { pane: 'lago', opacity: 0.95, interactive: false, className: 'carta-1862',
+      attribution: T('Carta hidrográfica del Valle de México, 1862 · Harvard Map Collection', 'Hydrographic map of the Valley of Mexico, 1862 · Harvard Map Collection') });
+  const poligono = L.geoJSON(datosLago, { pane: 'lago', renderer: L.svg({ pane: 'lago', padding: 1 }), interactive: false,
+    style: { color: '#0d4f8b', weight: 1.6, dashArray: '6 4', fillColor: '#2f7fc1', fillOpacity: 0.22 } });
+  const capa = L.layerGroup([carta, poligono]);
   let activo = false, razon = 0.5, boton;
   const cont = map.getContainer();
   const divisor = L.DomUtil.create('div', 'lago-divisor', cont);
   divisor.innerHTML = '<div class="lago-asa" title="' + T('Arrastra para comparar', 'Drag to compare') + '">⇔</div>' +
-    '<div class="lago-tit izq">' + ico('olas') + ' ' + T('Antes: el lago', 'Then: the lake') + '</div><div class="lago-tit der">' + T('Hoy: la ciudad', 'Now: the city') + '</div>';
+    '<div class="lago-tit izq">' + ico('olas') + ' ' + T('Antes: carta de 1862', 'Then: the 1862 map') + '</div><div class="lago-tit der">' + T('Hoy: la ciudad', 'Now: the city') + '</div>';
   L.DomEvent.disableClickPropagation(divisor);
   function recortar() {
     if (!activo) return;

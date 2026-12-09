@@ -27,7 +27,7 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 
 | Página | Archivo | Contenido |
 |---|---|---|
-| 1 · Panorama general | `index.html` | Bienvenida, recorrido guiado de 6 pasos, cortina «la ciudad que fue lago», vista 3D de la cuenca, cifras y ranking de alcaldías |
+| 1 · Panorama general | `index.html` | Bienvenida, recorrido guiado de 6 pasos con narración por voz, cortina «la ciudad que fue lago» con la carta hidrográfica de 1862, relieve del MDT (sombreado y pendiente), vista 3D de la cuenca, cifras y ranking de alcaldías |
 | 2 · Factores y validación | `factores.html` | Mapas sincronizados IA vs. Atlas, flujo del modelo, importancia de variables, métricas, comparación de modelos y mapa de confianza |
 | 3 · Explorador local | `explorador.html` | Buscador de colonias, filtros, fichas por celda, animación de la temporada de lluvias y descarga de datos |
 
@@ -63,7 +63,7 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 | `gridsearch_rf.json` | Resultados de las 36 combinaciones del Grid Search del Random Forest |
 | `celdas_susceptibilidad.csv`, `resumen_alcaldias.csv` | Tablas para Excel |
 
-**Fuentes:** [Atlas de Riesgos de la CDMX – datos abiertos](https://www.atlas.cdmx.gob.mx/datosabiertos.html) · [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) · [OpenStreetMap](https://www.openstreetmap.org) (Overpass y Nominatim) · [NASA POWER](https://power.larc.nasa.gov) · mapas base de Esri.
+**Fuentes:** [Atlas de Riesgos de la CDMX – datos abiertos](https://www.atlas.cdmx.gob.mx/datosabiertos.html) · [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) · [OpenStreetMap](https://www.openstreetmap.org) (Overpass y Nominatim) · [NASA POWER](https://power.larc.nasa.gov) · mapas base de Esri · *Carta hidrográfica del Valle de México* (1862, F. Díaz Covarrubias; escala 1:80,000), [Harvard Map Collection](https://hgl.harvard.edu/catalog/harvard-g4412-m4s12-1862-a5), georreferenciada por Harvard (RMS ≈ 336 m; uso educativo y no comercial).
 
 **Sistemas de referencia:** el Atlas viene en EPSG:6365; el análisis se hizo en UTM 14N sobre el mismo marco ITRF2008 (EPSG:6369, Mexico ITRF2008 / UTM zone 14N) para medir en metros sin cambiar de marco de referencia; el visor usa WGS84 (EPSG:4326) mostrado en Web Mercator (EPSG:3857).
 
@@ -81,6 +81,8 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 | 8 | `08_confianza.py` | Confianza: dispersión de las predicciones de los 1000 árboles |
 | 10 | `10_tablas_descarga.py` | Tablas CSV para descarga |
 | 11 | `11_comparacion_gridsearch.py` | Comparación de 9 algoritmos (árboles, lineal, K-means, MLP e híbridos) con Grid Search en cada uno |
+| 12 | `12_relieve.py` | Capa de relieve del MDT de 30 m: pendiente por clases con sombreado multidireccional |
+| 13 | `13_carta1862.py` | Carta hidrográfica del Valle de México de 1862 para la cortina «Antes / Hoy» |
 
 Requisitos: `pip install -r procesamiento/requirements.txt`. Los datos crudos del Atlas no se incluyen por su tamaño; se descargan del portal de datos abiertos.
 

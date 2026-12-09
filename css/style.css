@@ -392,3 +392,7 @@ figure img:hover { transform: scale(1.01); }
   #mapa2a .etiqueta-mapa, #mapa2b .etiqueta-mapa { max-width: calc(100% - 92px); padding: 4px 8px; }
 }
 .efic.modelos small.tipo { color: var(--gris); font-size: 10.5px; font-weight: 400; }
+/* Narración con voz en el recorrido */
+.tarjeta-rec .btn-voz.on { background: #f2c14e; color: #10303f; border-color: #f2c14e; }
+/* Carta de 1862 dentro de la cortina */
+.carta-1862 { image-rendering: auto; }
