@@ -116,7 +116,8 @@ function htmlAlcaldia(nombre) {
 
 // ---------- Leyenda dinámica: muestra solo las capas encendidas ----------
 const DEF_LEYENDA = {
-  ia: function () { return '<h4>' + T('Susceptibilidad (IA)', 'Susceptibility (AI)') + '</h4>' + [5, 4, 3, 2, 1].map(function (k) { return '<i style="background:' + CLASES[k][1] + '"></i>' + CLASES[k][0]; }).join('<br>'); },
+  ia: function () { return '<h4>' + T('Susceptibilidad (IA)', 'Susceptibility (AI)') + '</h4>' + [5, 4, 3, 2, 1].map(function (k) { return '<i style="background:' + CLASES[k][1] + '"></i>' + CLASES[k][0] + ' <span class="ley-frec">' + FREC_CLASE[k] + ' %</span>'; }).join('<br>') +
+    '<div class="ley-nota">' + T('% de celdas con reportes en cada clase (validación espacial; azar: 4.9 %)', '% of cells with reports in each class (spatial validation; random: 4.9 %)') + '</div>'; },
   atlas: function () { return '<h4>' + T('Atlas: peligro por inundación', 'Atlas: flood hazard') + '</h4>' + ['Muy Alto', 'Alto', 'Medio', 'Bajo', 'Muy Bajo'].map(function (k) { return '<i style="background:' + ATLAS[k] + '"></i>' + nomAtlas(k); }).join('<br>'); },
   conf: function () { return '<h4>' + T('Confianza de la IA', 'AI confidence') + '</h4>' + [0, 1, 2].map(function (k) { return '<i style="background:' + CONF_COL[k] + '"></i>' + CONF_NOM()[k]; }).join('<br>') +
     '<div class="ley-nota">' + T('Acuerdo entre los 1000 árboles', 'Agreement among the 1000 trees') + '</div>'; },
@@ -189,8 +190,12 @@ function aviso(map, texto) {
   d.textContent = texto; return d;
 }
 
-// ---------- Ficha de una celda (probabilidad, factores y lluvia NASA POWER) ----------
+// ---------- Ficha de una celda (índice de susceptibilidad, factores y lluvia NASA POWER) ----------
 let MODELO = null;
+// Índice de susceptibilidad (0–100): salida del Random Forest entrenado con clases balanceadas. No es una probabilidad calibrada.
+// Frecuencia real: % de celdas de cada clase con encharcamientos reportados, en validación cruzada espacial (procesamiento/14_validacion_extra.py).
+const FREC_CLASE = { 1: 1.6, 2: 5.4, 3: 8.5, 4: 12.0, 5: 21.3 };
+function htmlFrec(c) { return FREC_CLASE[c] != null ? '<br><span class="nota-c" style="display:inline">' + T('En esta clase, el ' + FREC_CLASE[c] + ' % de las celdas tuvo reportes (azar: 4.9 %)', 'In this class, ' + FREC_CLASE[c] + ' % of cells had reports (random: 4.9 %)') + '</span>' : ''; }
 // ---------- IA explicable: contribución real de cada variable (SHAP, calculado en Python) ----------
 let SHAP = null, _shapProm = null;
 const NOM_VAR = LANG === 'en' ? { elev: 'Elevation', pend: 'Slope', tpi: 'Topographic position (TPI)', logacc: 'Flow accumulation', twi: 'Wetness index (TWI)',
@@ -215,15 +220,15 @@ function capaConfianza(data) {
     style: function (f) { let k = CONF ? claseConf(f.properties._i) : 1; return { stroke: false, fillColor: CONF_COL[k], fillOpacity: 0.85 }; },
     onEachFeature: function (f, l) { l.on('click', function (e) { let i = f.properties._i;
       L.popup().setLatLng(e.latlng).setContent('<div class="popup"><h3>' + T('Confianza de la IA', 'AI confidence') + ': ' + CONF_NOM()[claseConf(i)] + '</h3>' +
-        T('Probabilidad', 'Probability') + ': <b>' + f.properties.p + ' %</b><br>' + T('El 80 % de los árboles dio entre', '80 % of the trees gave between') + ' <b>' + CONF.q10[i] + ' %</b> ' + T('y', 'and') + ' <b>' + CONF.q90[i] + ' %</b>' +
-        '<br>' + T('Desacuerdo (desv. estándar)', 'Disagreement (std. dev.)') + ': ' + (CONF.de[i] / 10).toFixed(1) + ' pp</div>').openOn(l._map); }); }
+        T('Índice de susceptibilidad', 'Susceptibility index') + ': <b>' + f.properties.p + '</b> / 100<br>' + T('El 80 % de los árboles dio entre', '80 % of the trees gave between') + ' <b>' + CONF.q10[i] + '</b> ' + T('y', 'and') + ' <b>' + CONF.q90[i] + '</b>' +
+        '<br>' + T('Desacuerdo (desv. estándar)', 'Disagreement (std. dev.)') + ': ' + (CONF.de[i] / 10).toFixed(1) + ' ' + T('puntos', 'points') + '</div>').openOn(l._map); }); }
   });
 }
 function cargarShap() {
   if (!_shapProm) _shapProm = getJSON('data/shap.json').then(function (j) { SHAP = j; return j; }).catch(function () { return null; });
   return _shapProm;
 }
-function aportes(p) {   // {var: puntos porcentuales} de la celda
+function aportes(p) {   // {var: puntos del índice} de la celda
   if (!SHAP || p._i == null || !SHAP.v[p._i]) return null;
   const o = {}; SHAP.vars.forEach(function (k, j) { o[k] = SHAP.v[p._i][j] / 10; }); return o;
 }
@@ -245,14 +250,14 @@ function htmlCascada(p) {
     '<line x1="' + esc(50) + '" x2="' + esc(50) + '" y1="0" y2="' + (filas.length * H) + '" stroke="#ccc" stroke-dasharray="2,2"/>' +
     filas.map(function (f, i) {
       let y = i * H, x1 = esc(Math.min(f.ini, f.fin)), x2 = esc(Math.max(f.ini, f.fin)), col = f.tipo ? '#0b3954' : (f.v >= 0 ? '#d9534f' : '#3a9a5b');
-      const et = f.tipo ? f.fin.toFixed(0) + ' %' : (f.v >= 0 ? '+' : '') + f.v.toFixed(1);
+      const et = f.tipo ? f.fin.toFixed(0) : (f.v >= 0 ? '+' : '') + f.v.toFixed(1);
       return '<text x="' + (LX - 6) + '" y="' + (y + 12) + '" font-size="10.5" text-anchor="end" fill="#333"' + (f.tipo === 'fin' ? ' font-weight="700"' : '') + '>' + f.n + '</text>' +
         '<rect x="' + x1 + '" y="' + (y + 3) + '" width="' + Math.max(2, x2 - x1) + '" height="' + (H - 6) + '" rx="2" fill="' + col + '"/>' +
         '<text x="' + (x2 + 4) + '" y="' + (y + 12) + '" font-size="10" fill="' + col + '" font-weight="600">' + et + '</text>';
     }).join('') +
-    '<text x="' + esc(0) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888">0 %</text><text x="' + esc(50) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888" text-anchor="middle">50 %</text><text x="' + esc(100) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888" text-anchor="end">100 %</text></svg>';
-  return '<div class="cascada"><b>' + T('¿Por qué la IA le dio ' + p.p + ' %?', 'Why did the AI give it ' + p.p + ' %?') + '</b><span class="nota-c">' +
-    T('Aporte de cada variable en puntos porcentuales (SHAP)', 'Contribution of each variable in percentage points (SHAP)') + '</span>' + svg + '</div>';
+    '<text x="' + esc(0) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888">0</text><text x="' + esc(50) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888" text-anchor="middle">50</text><text x="' + esc(100) + '" y="' + (filas.length * H + 11) + '" font-size="9" fill="#888" text-anchor="end">100</text></svg>';
+  return '<div class="cascada"><b>' + T('¿Por qué la IA le dio ' + p.p + ' puntos?', 'Why did the AI give it ' + p.p + ' points?') + '</b><span class="nota-c">' +
+    T('Aporte de cada variable al índice de susceptibilidad (0–100), en puntos (SHAP)', 'Contribution of each variable to the susceptibility index (0–100), in points (SHAP)') + '</span>' + svg + '</div>';
 }
 
 function nivel(v, p, inverso) {
@@ -265,11 +270,11 @@ function htmlCelda(p, lugar, ll, pestana) {
   let m = function (k, v, pc, inv) { let s = marcaShap(A, k); return s != null ? s : nivel(v, pc, inv); };
   const zonas = { 1: T('I · Lomas', 'I · Hills'), 2: T('II · Transición', 'II · Transition'), 3: T('III · Lacustre', 'III · Lakebed') };
   const conf = (CONF && p._i != null && CONF.de[p._i] != null) ? '<br>' + T('Confianza de la IA', 'AI confidence') + ': <b>' + CONF_NOM()[claseConf(p._i)] + '</b> <span class="nota-c" style="display:inline">(' +
-    T('80 % de los árboles: ', '80 % of trees: ') + CONF.q10[p._i] + '–' + CONF.q90[p._i] + ' %)</span>' : '';
+    T('80 % de los árboles: ', '80 % of trees: ') + CONF.q10[p._i] + '–' + CONF.q90[p._i] + ')</span>' : '';
   const pest = pestana || 'datos', on = function (k) { return k === pest ? ' activa' : ''; };
   return '<div class="popup">' + (lugar ? '<div class="lugar">' + ico('pin') + ' ' + lugar + '</div>' : '') +
     '<h3>' + T('Susceptibilidad', 'Susceptibility') + ': <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
-    T('Probabilidad estimada por la IA', 'AI-estimated probability') + ': <b>' + p.p + ' %</b>' + conf + '<br>' + (p.a || '') +
+    T('Índice de susceptibilidad de la IA', 'AI susceptibility index') + ': <b>' + p.p + '</b> / 100' + htmlFrec(p.c) + conf + '<br>' + (p.a || '') +
     (p.n ? '<br><b>' + p.n + '</b> ' + T('encharcamiento(s) reportado(s) en esta celda (2016–2018)', 'reported flooding(s) in this cell (2016–2018)') : '') +
     '<div class="ficha-tabs">' +
       '<button class="ficha-tab' + on('datos') + '" data-p="datos">' + T('Datos', 'Data') + '</button>' +

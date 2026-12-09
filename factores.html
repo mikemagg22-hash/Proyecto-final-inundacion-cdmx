@@ -22,7 +22,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 <div id="menu">
@@ -63,9 +63,9 @@
       <p class="nota es">Para que el mapa no premie solo a las zonas con más gente (que reportan más), al calcular el resultado final la densidad de población se fijó en su valor mediano.</p>
       <p class="nota en">So the map does not simply reward crowded areas (which report more), population density was fixed at its median when computing the final result.</p>
       <figure>
-        <img src="assets/variables.png" alt="Algunas variables y la probabilidad de la IA / Some variables and the AI probability">
-        <figcaption class="es">Figura 3. Algunas de las variables que «ve» la IA en cada celda y la probabilidad resultante. Elaboración propia.</figcaption>
-        <figcaption class="en">Figure 3. Some of the variables the AI "sees" in each cell (elevation, HAND, main-road density) and the resulting probability. Own elaboration.</figcaption>
+        <img src="assets/variables.png" alt="Algunas variables y el índice de la IA / Some variables and the AI index">
+        <figcaption class="es">Figura 3. Algunas de las variables que «ve» la IA en cada celda y el índice de susceptibilidad resultante. Elaboración propia.</figcaption>
+        <figcaption class="en">Figure 3. Some of the variables the AI "sees" in each cell (elevation, HAND, main-road density) and the resulting susceptibility index. Own elaboration.</figcaption>
       </figure>
     </section>
 
@@ -73,13 +73,15 @@
       <h2><span class="es">¿Qué pesa más?</span><span class="en">What matters most?</span></h2>
       <p class="nota"><span class="es">Importancia por permutación: cuánto empeora el modelo (AUC) si se revuelve esa variable.</span><span class="en">Permutation importance: how much the model (AUC) gets worse if that variable is shuffled.</span></p>
       <div id="importancia"></div>
-      <p class="nota es">Además, cada ficha del mapa explica su propia celda con <b>SHAP</b>: cuántos puntos porcentuales suma o resta cada variable en ese lugar.</p>
-      <p class="nota en">In addition, every map popup explains its own cell with <b>SHAP</b>: how many percentage points each variable adds or subtracts at that spot.</p>
+      <p class="nota es">Además, cada ficha del mapa explica su propia celda con <b>SHAP</b>: cuántos puntos del índice de susceptibilidad (0–100) suma o resta cada variable en ese lugar.</p>
+      <p class="nota en">In addition, every map popup explains its own cell with <b>SHAP</b>: how many points of the susceptibility index (0–100) each variable adds or subtracts at that spot.</p>
     </section>
 
     <section>
       <h2><span class="es">¿Qué tan bien funciona?</span><span class="en">How well does it work?</span></h2>
       <div id="metricas"></div>
+      <p class="nota es"><b>Índice, no probabilidad:</b> el valor de 0 a 100 de cada celda es un <b>índice de susceptibilidad</b>. Como el modelo se entrenó con clases balanceadas, sus valores salen inflados y no deben leerse como probabilidad de encharcamiento (Wallace y Dahabreh, 2014; Dal Pozzolo et al., 2015). La frecuencia real se ve por clase: en validación espacial tuvo reportes el <b>21.3 %</b> de las celdas Muy alta, el 12.0 % de las Alta, el 8.5 % de las Media, el 5.4 % de las Baja y el 1.6 % de las Muy baja (azar: 4.9 %). Otras métricas: índice de Boyce continuo de <b>0.99</b> (Hirzel et al., 2006), área bajo la curva de tasa de éxito de 0.73 (Chung y Fabbri, 2003) y MCC máximo de 0.17 (Chicco y Jurman, 2020).</p>
+      <p class="nota en"><b>An index, not a probability:</b> each cell's 0–100 value is a <b>susceptibility index</b>. Because the model was trained with balanced classes, its values are inflated and should not be read as a probability of flooding (Wallace and Dahabreh, 2014; Dal Pozzolo et al., 2015). The real frequency shows by class: in spatial validation, <b>21.3 %</b> of Very high cells had reports, 12.0 % of High, 8.5 % of Medium, 5.4 % of Low and 1.6 % of Very low (random: 4.9 %). Other metrics: continuous Boyce index of <b>0.99</b> (Hirzel et al., 2006), area under the success-rate curve of 0.73 (Chung and Fabbri, 2003) and maximum MCC of 0.17 (Chicco and Jurman, 2020).</p>
       <figure>
         <img src="assets/eficacia.png" alt="Porcentaje del área y de encharcamientos por clase / Share of area and floodings by class">
         <figcaption class="es">Figura 4. Si la IA no supiera nada, cada clase tendría el mismo % de encharcamientos que de área. Las clases Media, Alta y Muy alta (25 % del área) reúnen el 60 % de los encharcamientos. Elaboración propia.</figcaption>
@@ -98,8 +100,8 @@
 
     <section>
       <h2><span class="es"><i data-ico="diana"></i> ¿Qué tan segura está la IA?</span><span class="en"><i data-ico="diana"></i> How confident is the AI?</span></h2>
-      <p class="es">Cada celda la evalúan <b>1000 árboles de decisión</b>. Si casi todos dan una probabilidad parecida, la confianza es <b>alta</b>; si se reparten, es <b>baja</b>.</p>
-      <p class="en">Each cell is scored by <b>1000 decision trees</b>. If almost all give a similar probability, confidence is <b>high</b>; if they disagree, it is <b>low</b>.</p>
+      <p class="es">Cada celda la evalúan <b>1000 árboles de decisión</b>. Si casi todos dan un valor parecido, la confianza es <b>alta</b>; si se reparten, es <b>baja</b>.</p>
+      <p class="en">Each cell is scored by <b>1000 decision trees</b>. If almost all give a similar value, confidence is <b>high</b>; if they disagree, it is <b>low</b>.</p>
       <p class="es"><b>Hallazgo:</b> la IA está más segura justo donde más importa. De las 478 celdas <b>Muy alta</b>, solo 1 (0.2 %) tiene confianza baja (los árboles difieren ±25 puntos en promedio), mientras que donde más dudan es en las clases intermedias (±32–35 puntos). Esas zonas son las que convendría verificar en campo.</p>
       <p class="en"><b>Finding:</b> the AI is most confident exactly where it matters. Of the 478 <b>Very high</b> cells, only 1 (0.2 %) has low confidence (the trees differ by ±25 points on average), while they doubt most in the intermediate classes (±32–35 points). Those are the places worth checking in the field.</p>
       <button class="btn-panel" id="btnConf"><span class="es"><i data-ico="diana"></i> Ver el mapa de confianza</span><span class="en"><i data-ico="diana"></i> Show the confidence map</span></button>
@@ -131,7 +133,7 @@
   </div>
 </div>
 
-<script src="js/comun.js?v=12"></script>
-<script src="js/pagina2.js?v=12"></script>
+<script src="js/comun.js?v=13"></script>
+<script src="js/pagina2.js?v=13"></script>
 </body>
 </html>

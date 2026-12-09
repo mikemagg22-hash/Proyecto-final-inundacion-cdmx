@@ -53,13 +53,14 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 
 | Archivo (`data/`) | Contenido |
 |---|---|
-| `susceptibilidad.geojson` | Malla de 200 m con probabilidad (`p`), clase (`c`) y variables de cada celda |
+| `susceptibilidad.geojson` | Malla de 200 m con índice de susceptibilidad 0–100 (`p`), clase (`c`) y variables de cada celda |
 | `encharcamientos.geojson` | Reportes 2016–2018 del Atlas de Riesgos CDMX |
 | `atlas_inundacion_ageb.geojson` | Peligro por inundación del Atlas por AGEB |
 | `rios.geojson`, `desniveles.geojson`, `alcaldias.geojson`, `lago.geojson` | Ríos y canales, pasos a desnivel (OSM), alcaldías y antigua zona lacustre (Zona III) |
 | `modelo.json` | Métricas, importancia de variables y umbrales |
 | `shap.json`, `confianza.json` | Explicación SHAP y confianza por celda |
 | `comparacion_modelos.json` | Comparación de 9 algoritmos con Grid Search y validación cruzada espacial anidada |
+| `validacion_extra.json` | Tasa de éxito, índice de Boyce, MCC y calibración |
 | `gridsearch_rf.json` | Resultados de las 36 combinaciones del Grid Search del Random Forest |
 | `celdas_susceptibilidad.csv`, `resumen_alcaldias.csv` | Tablas para Excel |
 
@@ -83,6 +84,7 @@ Las clases Media, Alta y Muy alta (25 % del área urbana) reúnen el **60 %** de
 | 11 | `11_comparacion_gridsearch.py` | Comparación de 9 algoritmos (árboles, lineal, K-means, MLP e híbridos) con Grid Search en cada uno |
 | 12 | `12_relieve.py` | Capa de relieve del MDT de 30 m: pendiente por clases con sombreado multidireccional |
 | 13 | `13_carta1862.py` | Carta hidrográfica del Valle de México de 1862 para la cortina «Antes / Hoy» |
+| 14 | `14_validacion_extra.py` | Curva de tasa de éxito, índice de Boyce continuo, MCC y calibración del índice |
 
 Requisitos: `pip install -r procesamiento/requirements.txt`. Los datos crudos del Atlas no se incluyen por su tamaño; se descargan del portal de datos abiertos.
 

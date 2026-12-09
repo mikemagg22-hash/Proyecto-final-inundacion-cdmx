@@ -96,7 +96,7 @@ function iniciarMapa3D() {
     const p = e.features[0].properties, cl = CLASES[p.c];
     new maplibregl.Popup({ closeButton: true, maxWidth: '260px' }).setLngLat(e.lngLat)
       .setHTML('<div class="popup"><h3>' + T('Susceptibilidad', 'Susceptibility') + ': <span class="clase" style="background:' + cl[1] + ';color:' + (p.c >= 3 ? '#fff' : '#333') + '">' + cl[0] + '</span></h3>' +
-               T('Probabilidad estimada por la IA', 'AI-estimated probability') + ': <b>' + p.p + ' %</b><br>' + (p.a || '') + '<br>' + T('Altitud', 'Elevation') + ': ' + p.e + ' m' +
+               T('Índice de susceptibilidad', 'Susceptibility index') + ': <b>' + p.p + '</b> / 100<br>' + (p.a || '') + '<br>' + T('Altitud', 'Elevation') + ': ' + p.e + ' m' +
                (+p.n ? '<br><b>' + p.n + '</b> ' + T('encharcamiento(s) reportado(s)', 'reported flooding(s)') : '') + '</div>').addTo(map);
   });
   map.on('mouseenter', 'ia', function () { map.getCanvas().style.cursor = 'pointer'; });
