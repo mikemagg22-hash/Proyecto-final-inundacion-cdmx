@@ -22,17 +22,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <div id="menu">
   <a class="marca" href="index.html"><img class="logo-menu" src="assets/logo_magg.png" alt="MÁGG"><span class="marca-txt"><span class="es">¿Dónde se encharca la CDMX?</span><span class="en">Where does Mexico City flood?</span><small><span class="es">Susceptibilidad a inundación pluvial con IA</span><span class="en">Urban flood susceptibility with AI</span></small></span></a>
   <nav>
-    <a href="index.html"><span class="n">1</span><span class="es">Panorama<span class="largo"> general</span></span><span class="en">Overview</span></a>
-    <a href="factores.html"><span class="n">2</span><span class="es">Factores<span class="largo"> y validación</span></span><span class="en">Factors<span class="largo"> &amp; validation</span></span></a>
-    <a href="explorador.html" class="activo"><span class="n">3</span><span class="es">Explorador<span class="largo"> local</span></span><span class="en"><span class="largo">Local </span>Explorer</span></a>
+    <a href="index.html" title="1 · Panorama general"><span class="n">1</span><span class="es">Panorama<span class="largo"> general</span></span><span class="en">Overview</span></a>
+    <a href="factores.html" title="2 · Factores y validación"><span class="n">2</span><span class="es">Factores<span class="largo"> y validación</span></span><span class="en">Factors<span class="largo"> &amp; validation</span></span></a>
+    <a href="explorador.html" title="3 · Explorador local" class="activo"><span class="n">3</span><span class="es">Explorador<span class="largo"> local</span></span><span class="en"><span class="largo">Local </span>Explorer</span></a>
   </nav>
-  <button class="idioma" onclick="cambiarIdioma()" title="Español / English"><span class="es">EN</span><span class="en">ES</span></button>
+  <button class="idioma" onclick="cambiarIdioma()" title="Español / English" aria-label="Español / English"><svg class="globo" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="es">EN</span><span class="en">ES</span></button>
 </div>
 
 <div id="app">
@@ -132,10 +132,10 @@
     <div class="firma"><img src="assets/logo_magg.png" alt="Logo MÁGG"><p><b>Miguel Ángel González García</b><br><span class="es">Ingeniería Topográfica y Fotogramétrica</span><span class="en">Surveying &amp; Photogrammetry Engineering</span><br>ESIA Ticomán, IPN · Web Mapping 2026 · MIIGAiK</p></div>
   </aside>
 
-  <div class="mapas"><main id="mapa3" class="mapa"><div class="etiqueta-mapa"><span class="es">Mapa 3 · Explorador local (clic en una celda)</span><span class="en">Map 3 · Local explorer (click a cell)</span></div></main></div>
+  <div class="mapas"><main id="mapa3" class="mapa"><div class="etiqueta-mapa"><span class="es">Mapa 3 · Explorador local<span class="det"> (clic en una celda)</span></span><span class="en">Map 3 · Local explorer<span class="det"> (click a cell)</span></span></div></main></div>
 </div>
 
-<script src="js/comun.js?v=8"></script>
-<script src="js/pagina3.js?v=8"></script>
+<script src="js/comun.js?v=9"></script>
+<script src="js/pagina3.js?v=9"></script>
 </body>
 </html>

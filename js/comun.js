@@ -290,7 +290,8 @@ let FICHA = null;   // ficha (popup) abierta, para reacomodarla al cambiar de pe
 function abrirCelda(map, p, latlng, lugar, pestana) {
   if (map.getContainer().classList.contains('midiendo')) return;   // en modo medición no se abren fichas
   Promise.all([cargarShap(), cargarConf()]).then(function () {
-    FICHA = L.popup({ maxWidth: Math.min(330, window.innerWidth - 80), autoPanPaddingTopLeft: [window.innerWidth <= 900 ? 52 : 10, 110] })
+    const movilRec = window.innerWidth <= 900 && document.body.classList.contains('en-rec');   // en celular deja libre la tarjeta del recorrido
+    FICHA = L.popup({ maxWidth: Math.min(330, window.innerWidth - 80), autoPanPaddingTopLeft: [window.innerWidth <= 900 ? 52 : 10, movilRec ? 70 : 110], autoPanPaddingBottomRight: [10, movilRec ? 100 : 5] })
       .setLatLng(latlng).setContent(htmlCelda(p, lugar, latlng, pestana)).openOn(map);
     lluviaNASA(latlng);
   });
